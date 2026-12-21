@@ -47,6 +47,11 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
 - Proposed safety default: off until enabled in the config, local connections only, because an agent
   would otherwise have access to signed-in sessions and saved passwords.
 
+## Packaging
+- Native Arch Linux packages (`.pkg.tar.zst`, x86_64 and aarch64). No AppImage.
+- pacman manages updates, so the built-in updater is disabled in the package. This replaces the earlier
+  idea of pointing the native updater at the releases.
+
 ## Config
 `~/.config/canfa/config.json`, opened with a keybinding (e.g. Ctrl+,) in the system default editor.
 Contains: download folder, search engine, search suggestions, keybindings.

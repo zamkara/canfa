@@ -1,0 +1,45 @@
+# Repackages the output of `mach package`; nothing is compiled here.
+pkgname=canfa
+pkgver=${CANFA_VERSION:?}
+pkgrel=1
+pkgdesc="A Firefox-based browser as empty as a terminal"
+arch=(x86_64 aarch64)
+url="https://github.com/zamkara/canfa"
+license=(MPL-2.0)
+depends=(alsa-lib cairo dbus gdk-pixbuf2 glib2 gtk3 libx11 libxcb libxcomposite libxdamage
+         libxext libxfixes libxrandr pango ttf-font)
+options=(!strip !debug)
+source_x86_64=(canfa-x86_64.tar.xz)
+source_aarch64=(canfa-aarch64.tar.xz)
+sha256sums_x86_64=(SKIP)
+sha256sums_aarch64=(SKIP)
+
+package() {
+  install -d "$pkgdir/usr/lib" "$pkgdir/usr/bin"
+  cp -a "$srcdir/firefox" "$pkgdir/usr/lib/canfa"
+
+  # pacman owns the files, so the built-in updater is turned off.
+  install -d "$pkgdir/usr/lib/canfa/distribution"
+  echo '{"policies":{"DisableAppUpdate":true}}' > "$pkgdir/usr/lib/canfa/distribution/policies.json"
+
+  printf '#!/bin/sh\nexec /usr/lib/canfa/firefox --name canfa "$@"\n' > "$pkgdir/usr/bin/canfa"
+  chmod 755 "$pkgdir/usr/bin/canfa"
+
+  local size
+  for size in 16 32 48 64 128; do
+    install -Dm644 "$pkgdir/usr/lib/canfa/browser/chrome/icons/default/default$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/canfa.png"
+  done
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/canfa.desktop" <<DESKTOP
+[Desktop Entry]
+Name=Canfa
+Exec=canfa %U
+Icon=canfa
+Type=Application
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=canfa
+DESKTOP
+}

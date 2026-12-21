@@ -18,3 +18,4 @@ Every change is recorded here.
   - Leftover: promotions for the separate Mozilla VPN product remain.
 - Added `build.yml`: pinned upstream plus patches, sccache kept in the Actions cache, optional
   pre-release. Not run yet.
+- Added a PKGBUILD and an Arch packaging job. Tested locally (x86_64, artifact build): the package builds; it has not been installed or run.

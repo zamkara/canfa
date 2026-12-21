@@ -104,8 +104,43 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  release:
+  package:
+    name: Arch packages
     needs: build
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: tarballs
+      - name: Build pacman packages
+        run: |
+          useradd -m builder
+          base=$(cat .github/patches/upstream-base)
+          major=$(curl -fsSL "https://raw.githubusercontent.com/mozilla-firefox/firefox/$base/browser/config/version_display.txt")
+          export CANFA_VERSION="$major.r${{ github.run_number }}"
+          mkdir work out
+          cp .github/arch/PKGBUILD work/
+          cp tarballs/canfa-x86_64/*.tar.xz work/canfa-x86_64.tar.xz
+          cp tarballs/canfa-arm64/*.tar.xz work/canfa-aarch64.tar.xz
+          chown -R builder work out
+          cd work
+          # Prebuilt files only, so the aarch64 package can be assembled on x86_64.
+          for carch in x86_64 aarch64; do
+            sed "s/^CARCH=.*/CARCH=\"$carch\"/" /etc/makepkg.conf > "makepkg-$carch.conf"
+            runuser -u builder -- env CANFA_VERSION="$CANFA_VERSION" PKGDEST="$PWD/../out" \
+              makepkg --config "makepkg-$carch.conf" --nodeps --force --cleanbuild
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-packages
+          path: out/*.pkg.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+
+  release:
+    needs: package
     if: inputs.publish
     runs-on: ubuntu-24.04
     permissions:
@@ -113,8 +148,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          name: arch-packages
           path: packages
-          merge-multiple: true
       - name: Publish pre-release
         env:
           GH_TOKEN: ${{ github.token }}
