@@ -19,3 +19,4 @@ Every change is recorded here.
 - Added `build.yml`: pinned upstream plus patches, sccache kept in the Actions cache, optional
   pre-release. Not run yet.
 - Added a PKGBUILD and an Arch packaging job. Tested locally (x86_64, artifact build): the package builds; it has not been installed or run.
+- Baseline x86_64 build succeeded on the free runner: 63 minutes, 105 MB package.

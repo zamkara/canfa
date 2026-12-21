@@ -81,7 +81,7 @@ Locally it sits in `upstream/`, which git ignores.
 6. Release x86_64 and ARM64.
 
 ## Not yet proven
-- A full build fits within 6 hours on a free runner (estimate: yes, without PGO).
+- Measured x86_64 baseline (unmodified, no cache): 63 minutes total, 57 of them compiling; package 105 MB.
 - Size savings (rough estimate: 10-30%).
 - Firefox account sign-in on an unofficial build.
 - Maintaining the deletion patches as upstream changes is the largest long-term cost.
