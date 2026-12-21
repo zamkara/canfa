@@ -29,3 +29,6 @@ Every change is recorded here.
 - First `build` run succeeded (with `genai` and `ipprotection` removed): x86_64 103 minutes, arm64
   40 minutes, Arch packages for both built. Compiler cache filled (about 860 MiB per architecture);
   its speed-up is not yet measured. The packages have not been installed or run.
+- Removed Screenshots and Report Broken Site (browser and toolkit parts, 106+ files; first pass by
+  Antigravity, finished and merged by hand). Local artifact build and headless smoke run showed no new
+  errors. Leftover: Android code still refers to Report Broken Site.

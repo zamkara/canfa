@@ -230,6 +230,28 @@ index 4a7bac56a2..21d756f941 100644
      }
    }
  
+diff --git a/browser/actors/moz.build b/browser/actors/moz.build
+index 04f4e98640..0fea38c14e 100644
+--- a/browser/actors/moz.build
++++ b/browser/actors/moz.build
+@@ -71,9 +71,6 @@ with Files("PromptParent.sys.mjs"):
+ with Files("RefreshBlocker*.sys.mjs"):
+     BUG_COMPONENT = ("Firefox", "Security")
+ 
+-with Files("ScreenshotsComponentChild.sys.mjs"):
+-    BUG_COMPONENT = ("Firefox", "Screenshots")
+-
+ with Files("SearchSERPTelemetry*.sys.mjs"):
+     BUG_COMPONENT = ("Firefox", "Search")
+ 
+@@ -132,7 +129,6 @@ FINAL_TARGET_FILES.actors += [
+     "PromptParent.sys.mjs",
+     "RefreshBlockerChild.sys.mjs",
+     "RefreshBlockerParent.sys.mjs",
+-    "ScreenshotsComponentChild.sys.mjs",
+     "SearchSERPTelemetryChild.sys.mjs",
+     "SearchSERPTelemetryParent.sys.mjs",
+     "SpeechDispatcherChild.sys.mjs",
 diff --git a/browser/app/permissions b/browser/app/permissions
 index a3a8eeb54d..bd910feb84 100644
 --- a/browser/app/permissions
@@ -240,7 +262,7 @@ index a3a8eeb54d..bd910feb84 100644
  # autoplay video/audio
 -origin	autoplay-media	1	about:welcome
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index aae2a44d32..97c075147f 100644
+index aae2a44d32..957fb09384 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
 @@ -316,7 +316,6 @@ pref("browser.shell.setDefaultPDFHandler.onlyReplaceBrowsers", true);
@@ -352,7 +374,34 @@ index aae2a44d32..97c075147f 100644
  
  // The maximum age of history entries we'll import, in days.
  pref("browser.migrate.history.maxAgeInDays", 180);
-@@ -3297,7 +3249,6 @@ pref("network.trr_ui.fallback_was_checked", true);
+@@ -3252,26 +3204,6 @@ pref("browser.sessionstore.restore_tabs_lazily", true);
+ 
+ pref("browser.suppress_first_window_animation", true);
+ 
+-// Preference that determines whether Screenshots uses the dedicated browser component
+-pref("screenshots.browser.component.enabled", true);
+-
+-// Preference that determines what button to focus
+-pref("screenshots.browser.component.last-saved-method", "download");
+-
+-// Preference that prevents events from reaching the content page.
+-pref("screenshots.browser.component.preventContentEvents", true);
+-
+-// Determines the default save location for screenshots
+-// Valid values are 0, 1, 2, 3 and 4.
+-//   0 - Use the desktop as the default save location.
+-//   1 - Use the system's downloads folder as the default save location.
+-//   2 - Use the folder set in browser.screenshots.dir as the default save location.
+-//   3 - Use system's screenshot folder as the default save location.
+-//   4 - Use browser.download.folderList
+-// Options 2 and 3 will fallback to the system downloads folder if their specified folder is not found.
+-pref("browser.screenshots.folderList", 4);
+-pref("browser.screenshots.dir", "");
+-
+ // Enable/disable opening a tab into a mini window.
+ pref("browser.mini-window.enabled", true);
+ pref("browser.mini-window.log", false);
+@@ -3297,7 +3229,6 @@ pref("network.trr_ui.fallback_was_checked", true);
  //  *.liveReload - Switching a langpack will change the language without a restart.
  //  *.liveReloadBidirectional - Allows switching when moving between LTR and RTL
  //      languages without a full restart.
@@ -360,7 +409,7 @@ index aae2a44d32..97c075147f 100644
  //      to allow a user to change their language when there is a language mismatch between
  //      the app and browser.
  #if defined(RELEASE_OR_BETA) && !defined(MOZ_DEV_EDITION)
-@@ -3305,13 +3256,11 @@ pref("network.trr_ui.fallback_was_checked", true);
+@@ -3305,13 +3236,11 @@ pref("network.trr_ui.fallback_was_checked", true);
    pref("intl.multilingual.downloadEnabled", true);
    pref("intl.multilingual.liveReload", true);
    pref("intl.multilingual.liveReloadBidirectional", false);
@@ -374,7 +423,7 @@ index aae2a44d32..97c075147f 100644
  #endif
  
  // Enable personalized extension recommendations
-@@ -3868,7 +3817,6 @@ pref("browser.places.interactions.enabled", true);
+@@ -3868,7 +3797,6 @@ pref("browser.places.interactions.enabled", true);
  
  // If the user has seen the Firefox View feature tour this value reflects
  // the id of the last screen they saw and whether they completed the tour
@@ -382,7 +431,7 @@ index aae2a44d32..97c075147f 100644
  // Number of times the user visited about:firefoxview via the button/hidden tab in the past 30 days
  pref("browser.firefox-view.button-clicks", "{\"count\":0,\"lastCountTime\":\"\"}");
  
-@@ -4014,54 +3962,6 @@ pref("toolkit.contentRelevancy.log", false);
+@@ -4014,54 +3942,6 @@ pref("toolkit.contentRelevancy.log", false);
  // rotation altogether.
  pref("browser.contextual-services.contextId.rotation-in-days", 3);
  pref("browser.contextual-services.contextId.rust-component.enabled", true);
@@ -438,7 +487,7 @@ index aae2a44d32..97c075147f 100644
  // Pref to enable aboug:glean redesign.
  pref("about.glean.redesign.enabled", false);
 diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
-index d3dbc3a90e..52872da8f1 100644
+index d3dbc3a90e..b3f2c5e070 100644
 --- a/browser/base/content/appmenu-viewcache.inc.xhtml
 +++ b/browser/base/content/appmenu-viewcache.inc.xhtml
 @@ -21,9 +21,6 @@
@@ -451,7 +500,20 @@ index d3dbc3a90e..52872da8f1 100644
        <toolbaritem id="appMenu-fxa-status2"
                     closemenu="none"
                     class="subviewbutton toolbaritem-combined-buttons">
-@@ -663,9 +660,6 @@
+@@ -210,12 +207,6 @@
+                      key="key_preferencesCmdMac"
+ #endif
+                      />
+-      <toolbarbutton id="appMenu-report-broken-site-button"
+-                     class="subviewbutton subviewbutton-nav"
+-                     data-l10n-id="appmenuitem-report-broken-site"
+-                     closemenu="none"
+-                     disabled="true"
+-                     command="cmd_reportBrokenSite"/>
+       <toolbarbutton id="appMenu-more-button2"
+                      class="subviewbutton subviewbutton-nav"
+                      data-l10n-id="appmenuitem-more-tools"
+@@ -663,9 +654,6 @@
  
    <panelview id="PanelUI-fxa" class="PanelUI-subView">
      <vbox id="PanelUI-fxa-menu" class="panel-subview-body">
@@ -461,7 +523,7 @@ index d3dbc3a90e..52872da8f1 100644
        <hbox id="PanelUI-fxa-menu-signed-out-card"
              align="center"
              hidden="true">
-@@ -1061,48 +1055,6 @@
+@@ -1061,48 +1049,6 @@
      </vbox>
    </panelview>
  
@@ -510,11 +572,40 @@ index d3dbc3a90e..52872da8f1 100644
    <panelview id="ai-window-toggle-view" class="PanelUI-subView">
      <vbox class="panel-subview-body">
        <toolbarbutton id="ai-window-switch-classic"
+@@ -1158,6 +1104,4 @@
+       <html:tab-groups-list/>
+     </vbox>
+   </panelview>
+-
+-#include ../../components/reportbrokensite/content/reportBrokenSitePanel.inc.xhtml
+ </html:template>
 diff --git a/browser/base/content/browser-context.inc.xhtml b/browser/base/content/browser-context.inc.xhtml
-index bd7ff0c500..c18c0ac36c 100644
+index bd7ff0c500..08db227b0e 100644
 --- a/browser/base/content/browser-context.inc.xhtml
 +++ b/browser/base/content/browser-context.inc.xhtml
-@@ -394,13 +394,6 @@
+@@ -358,8 +358,7 @@
+                 intended-duplicate-accesskey="context-print-selection"/>
+       <menuseparator id="context-sep-pdfjs-redo"/>
+       <menuitem id="context-pdfjs-cut"
+-                data-l10n-id="text-action-cut"
+-                intended-duplicate-accesskey="context-take-screenshot"/>
++                data-l10n-id="text-action-cut"/>
+       <menuitem id="context-pdfjs-copy"
+                 data-l10n-id="text-action-copy"/>
+       <menuitem id="context-pdfjs-paste"
+@@ -381,11 +380,8 @@
+                 data-l10n-id="main-context-menu-pdfjs-save-page2"/>
+       <menuseparator id="context-sep-pdfjs-save-page"/>
+ 
+-      <menuitem id="context-take-screenshot"
+-                data-l10n-id="main-context-menu-take-screenshot"/>
+       <menuitem id="context-use-mini-window"
+                 data-l10n-id="main-context-menu-use-mini-window"/>
+-      <menuseparator id="context-sep-screenshots"/>
+       <menuitem id="context-add-engine"
+                 data-l10n-id="main-context-menu-add-engine"/>
+       <menuitem id="context-searchselect"/>
+@@ -394,13 +390,6 @@
                  data-l10n-id="main-context-menu-translate-selection"/>
        <menuitem id="context-translate-page"
                  data-l10n-id="main-context-menu-translate-page"/>
@@ -529,7 +620,7 @@ index bd7ff0c500..c18c0ac36c 100644
                  data-l10n-id="main-context-menu-create-aitab"
                  hidden="true"
 diff --git a/browser/base/content/browser-context.js b/browser/base/content/browser-context.js
-index 0f33b500f8..b7f634e296 100644
+index 0f33b500f8..3f0d10fa28 100644
 --- a/browser/base/content/browser-context.js
 +++ b/browser/base/content/browser-context.js
 @@ -73,9 +73,6 @@ document.addEventListener(
@@ -542,7 +633,17 @@ index 0f33b500f8..b7f634e296 100644
          case "context-stripOnShareLink":
            gContextMenu.copyStrippedLink();
            break;
-@@ -224,9 +221,6 @@ document.addEventListener(
+@@ -189,9 +186,6 @@ document.addEventListener(
+         case "context-print-selection":
+           gContextMenu.printSelection();
+           break;
+-        case "context-take-screenshot":
+-          gContextMenu.takeScreenshot();
+-          break;
+         case "context-use-mini-window":
+           gContextMenu.useMiniWindow();
+           break;
+@@ -224,9 +218,6 @@ document.addEventListener(
          case "context-translate-page":
            gContextMenu.translatePage(event).catch(console.error);
            break;
@@ -568,11 +669,43 @@ index 0463fafb8e..9f6819cf27 100644
      BrowserUtils.callModulesFromCategory(
        { categoryName: "browser-window-unload", jsGlobal: globalThis },
        window
+diff --git a/browser/base/content/browser-menubar.inc.xhtml b/browser/base/content/browser-menubar.inc.xhtml
+index 1465e97f99..df1eb2a3cb 100644
+--- a/browser/base/content/browser-menubar.inc.xhtml
++++ b/browser/base/content/browser-menubar.inc.xhtml
+@@ -464,11 +464,6 @@
+                 data-l10n-id="menu-get-help"
+                 appmenu-data-l10n-id="appmenu-get-help"
+                 />
+-      <menuitem id="help_reportBrokenSite"
+-                command="cmd_reportBrokenSite"
+-                data-l10n-id="menu-report-broken-site"
+-                disabled="true"
+-                appmenu-data-l10n-id="appmenuitem-report-broken-site"/>
+       <menuitem id="feedbackPage"
+                 data-l10n-id="menu-help-share-ideas"
+                 appmenu-data-l10n-id="appmenu-help-share-ideas"/>
 diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
-index 0b1d9fb110..27097c2b71 100644
+index 0b1d9fb110..13d03a6845 100644
 --- a/browser/base/content/browser-sets.inc.xhtml
 +++ b/browser/base/content/browser-sets.inc.xhtml
-@@ -315,14 +315,6 @@
+@@ -56,7 +56,6 @@
+ #ifdef XP_MACOSX
+     <command id="cmd_findSelection" />
+ #endif
+-    <command id="cmd_reportBrokenSite"/>
+     <command id="cmd_translate" />
+     <command id="cmd_openAboutTranslations" />
+     <command id="cmd_editPDF" />
+@@ -121,7 +120,6 @@
+ #if defined(XP_MACOSX) || defined(XP_WIN)
+     <command id="cmd_lockWindows" />
+ #endif
+-    <command id="Browser:Screenshot" />
+     <command id="History:UndoCloseTab" data-l10n-args='{"tabCount": 1}' />
+     <command id="History:UndoCloseWindow" />
+     <command id="History:RestoreLastClosedTabOrWindowOrSession" />
+@@ -315,14 +313,6 @@
      <key id="key_stop_mac" modifiers="accel" data-l10n-id="nav-stop-shortcut" command="Browser:Stop"/>
  #endif
  
@@ -587,11 +720,29 @@ index 0b1d9fb110..27097c2b71 100644
      <key id="viewOpenTabsSidebarKb"
           data-l10n-id="open-tabs-sidebar-shortcut2"
  #ifdef XP_MACOSX
+@@ -367,7 +357,6 @@
+     <key id="key_lockWindows" data-l10n-id="window-lock-shortcut" command="cmd_lockWindows"
+          modifiers="accel,shift" disabled="true"/>
+ #endif
+-    <key id="key_screenshot" data-l10n-id="screenshot-shortcut" command="Browser:Screenshot" modifiers="accel,shift"/>
+     <key id="key_searchTabs" data-l10n-id="search-tabs-shortcut" command="Browser:SearchTabs" modifiers="accel,shift"/>
+     <key id="key_sanitize" command="Tools:Sanitize" keycode="VK_DELETE" modifiers="accel,shift"/>
+ #ifdef XP_MACOSX
 diff --git a/browser/base/content/browser-sets.js b/browser/base/content/browser-sets.js
-index c58dbc7298..1720c61957 100644
+index c58dbc7298..30f3856800 100644
 --- a/browser/base/content/browser-sets.js
 +++ b/browser/base/content/browser-sets.js
-@@ -403,26 +403,6 @@ document.addEventListener(
+@@ -351,9 +351,6 @@ document.addEventListener(
+           case "cmd_lockWindows":
+             lazy.WindowLock.lockFromShortcut();
+             break;
+-          case "Browser:Screenshot":
+-            ScreenshotsUtils.notify(window, "Shortcut");
+-            break;
+           case "History:UndoCloseTab":
+             SessionWindowUI.undoCloseTab(window);
+             break;
+@@ -403,26 +400,6 @@ document.addEventListener(
          case "viewBookmarksToolbarKb":
            BookmarkingUI.toggleBookmarksToolbar("shortcut");
            break;
@@ -619,19 +770,30 @@ index c58dbc7298..1720c61957 100644
            if (SIDEBAR_REVAMP_ENABLED) {
              SidebarController.handleToolbarButtonClick().then(() => {
 diff --git a/browser/base/content/browser-siteProtections.js b/browser/base/content/browser-siteProtections.js
-index 8cfbd89f20..88395833a8 100644
+index 8cfbd89f20..44ffa3bf34 100644
 --- a/browser/base/content/browser-siteProtections.js
 +++ b/browser/base/content/browser-siteProtections.js
-@@ -7,8 +7,6 @@ ChromeUtils.defineESModuleGetters(this, {
+@@ -5,10 +5,6 @@
+ ChromeUtils.defineESModuleGetters(this, {
+   ContentBlockingAllowList:
      "moz-src:///toolkit/components/antitracking/ContentBlockingAllowList.sys.mjs",
-   ReportBrokenSite:
-     "moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs",
+-  ReportBrokenSite:
+-    "moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs",
 -  SpecialMessageActions:
 -    "resource://messaging-system/lib/SpecialMessageActions.sys.mjs",
  });
  
  XPCOMUtils.defineLazyServiceGetter(
-@@ -2801,16 +2799,9 @@ var gProtectionsHandler = {
+@@ -1828,8 +1824,6 @@ var gProtectionsHandler = {
+           delete this._protectionsPopupToggleDelayTimer;
+         }, this._protectionsPopupButtonDelay);
+       }
+-
+-      ReportBrokenSite.updateParentMenu(event);
+     }
+   },
+ 
+@@ -2801,16 +2795,9 @@ var gProtectionsHandler = {
        console.error(e);
        url = message.content.cta_url;
      }
@@ -731,10 +893,34 @@ index 5fa60a8b25..47e5830783 100644
      // it easier to test the various front-end states without having to actually
      // have UIState know about it.
 diff --git a/browser/base/content/browser-trustPanel.js b/browser/base/content/browser-trustPanel.js
-index fcde5c31b1..77ed81df04 100644
+index fcde5c31b1..fb804d94aa 100644
 --- a/browser/base/content/browser-trustPanel.js
 +++ b/browser/base/content/browser-trustPanel.js
-@@ -2612,8 +2612,6 @@ class TrustPanel {
+@@ -563,18 +563,6 @@ class TrustPanel {
+         .addEventListener("command", event =>
+           this.#showSiteIssueSubview(event)
+         );
+-      document
+-        .getElementById("trustpanel-report-broken-site-button")
+-        .addEventListener("command", event =>
+-          ReportBrokenSite.handleParentMenuButtonCommand(event.target)
+-        );
+-      document
+-        .getElementById("trustpanel-popup-multiView")
+-        .addEventListener("ViewShowing", event => {
+-          if (event.target.id == "report-broken-site-popup-reportSentView") {
+-            this.#closingReason = CLOSING_REASONS.REPORT_SENT;
+-          }
+-        });
+     }
+   }
+ 
+@@ -2607,13 +2595,9 @@ class TrustPanel {
+         once: true,
+       });
+     }
+-
+-    ReportBrokenSite.updateParentMenu(event);
    }
  
    #showSiteIssueSubview(event) {
@@ -744,10 +930,19 @@ index fcde5c31b1..77ed81df04 100644
        .getElementById("trustpanel-popup-multiView")
        .showSubView("trustpanel-siteIssueView", event.target);
 diff --git a/browser/base/content/browser.js b/browser/base/content/browser.js
-index a4bc1cc573..9c1dbe860e 100644
+index a4bc1cc573..d056084a05 100644
 --- a/browser/base/content/browser.js
 +++ b/browser/base/content/browser.js
-@@ -432,7 +432,7 @@ ChromeUtils.defineLazyGetter(this, "PopupNotifications", () => {
+@@ -80,8 +80,6 @@ ChromeUtils.defineESModuleGetters(this, {
+   SafeBrowsing:
+     "moz-src:///toolkit/components/url-classifier/SafeBrowsing.sys.mjs",
+   Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
+-  ScreenshotsUtils:
+-    "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
+   SearchUIUtils: "moz-src:///browser/components/search/SearchUIUtils.sys.mjs",
+   SelectableProfileService:
+     "resource:///modules/profiles/SelectableProfileService.sys.mjs",
+@@ -432,7 +430,7 @@ ChromeUtils.defineLazyGetter(this, "PopupNotifications", () => {
      // including the virtual focus in the results popup, and the URL is being
      // edited or the page proxy state is invalid while async tab switching.
      let shouldSuppress = () => {
@@ -756,10 +951,17 @@ index a4bc1cc573..9c1dbe860e 100644
        // popups like CFRs should not automatically be suppressed when the address
        // bar has focus on these pages as it disrupts user navigation using FN+F6.
        // See `UrlbarInput.setURI()` where pageproxystate is set to "invalid" for
-@@ -619,13 +619,6 @@ customElements.setElementCreationCallback("screenshots-buttons", () => {
-   );
- });
+@@ -612,20 +610,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
+   }
+ );
  
+-customElements.setElementCreationCallback("screenshots-buttons", () => {
+-  Services.scriptloader.loadSubScript(
+-    "chrome://browser/content/screenshots/screenshots-buttons.js",
+-    window
+-  );
+-});
+-
 -customElements.setElementCreationCallback("menu-message", () => {
 -  ChromeUtils.importESModule(
 -    "chrome://browser/content/asrouter/components/menu-message.mjs",
@@ -770,7 +972,7 @@ index a4bc1cc573..9c1dbe860e 100644
  customElements.setElementCreationCallback("webrtc-preview", () => {
    ChromeUtils.importESModule(
      "chrome://browser/content/webrtc/webrtc-preview.mjs",
-@@ -769,7 +762,6 @@ var gPageIcons = {
+@@ -769,7 +753,6 @@ var gPageIcons = {
    "about:home": "chrome://branding/content/icon32.png",
    "about:newtab": "chrome://branding/content/icon32.png",
    "about:opentabs": "chrome://branding/content/icon32.png",
@@ -778,7 +980,7 @@ index a4bc1cc573..9c1dbe860e 100644
    "about:privatebrowsing": "chrome://browser/skin/privatebrowsing/favicon.svg",
  };
  
-@@ -781,7 +773,6 @@ var gInitialPages = [
+@@ -781,7 +764,6 @@ var gInitialPages = [
    "about:opentabs",
    "about:privatebrowsing",
    "about:sessionrestore",
@@ -786,7 +988,7 @@ index a4bc1cc573..9c1dbe860e 100644
    "about:welcomeback",
    "chrome://browser/content/blanktab.html",
  ];
-@@ -3897,11 +3888,6 @@ function CanCloseWindow() {
+@@ -3897,11 +3879,6 @@ function CanCloseWindow() {
    return true;
  }
  
@@ -798,7 +1000,7 @@ index a4bc1cc573..9c1dbe860e 100644
  function WindowIsClosing(event) {
    let source;
    if (event) {
-@@ -3919,12 +3905,6 @@ function WindowIsClosing(event) {
+@@ -3919,12 +3896,6 @@ function WindowIsClosing(event) {
      return false;
    }
  
@@ -811,7 +1013,7 @@ index a4bc1cc573..9c1dbe860e 100644
    // In theory we should exit here and the Window's internal Close
    // method should trigger canClose on BrowserDOMWindow. However, by
    // that point it's too late to be able to show a prompt for
-@@ -3938,92 +3918,6 @@ function WindowIsClosing(event) {
+@@ -3938,92 +3909,6 @@ function WindowIsClosing(event) {
    // prompt even when it's not actually shown.
    window.skipNextCanClose = true;
  
@@ -904,7 +1106,7 @@ index a4bc1cc573..9c1dbe860e 100644
    // The quit request has yet to fire. If that request ultimately gets vetoed,
    // we don't want to leave skipNextCanClose set to true since the window would
    // survive with beforeunload permanently suppressed.
-@@ -5101,16 +4995,6 @@ var ConfirmationHint = {
+@@ -5101,16 +4986,6 @@ var ConfirmationHint = {
      MozXULElement.insertFTLIfNeeded("toolkit/branding/brandings.ftl");
      MozXULElement.insertFTLIfNeeded("browser/confirmationHints.ftl");
  
@@ -921,8 +1123,20 @@ index a4bc1cc573..9c1dbe860e 100644
      // Smart Window digest strings are still in preview.
      if (messageId === "confirmation-hint-digest-updated") {
        MozXULElement.insertFTLIfNeeded("preview/aiWindow.ftl");
+diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
+index 32d6987b65..2834b5604a 100644
+--- a/browser/base/content/browser.js.globals
++++ b/browser/base/content/browser.js.globals
+@@ -120,7 +120,6 @@
+   "ResetPBMPanel",
+   "SafeBrowsing",
+   "Sanitizer",
+-  "ScreenshotsUtils",
+   "SearchUIUtils",
+   "SessionStartup",
+   "SessionStore",
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
-index 556b2d44ea..ca71b46275 100644
+index 556b2d44ea..c1fb1ee318 100644
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
 @@ -71,9 +71,7 @@
@@ -935,7 +1149,16 @@ index 556b2d44ea..ca71b46275 100644
    <link rel="localization" href="browser/menubar.ftl"/>
    <link rel="localization" href="browser/openTabs.ftl"/>
    <link rel="localization" href="browser/originControls.ftl"/>
-@@ -108,9 +106,7 @@
+@@ -82,8 +80,6 @@
+   <link rel="localization" href="browser/places.ftl"/>
+   <link rel="localization" href="browser/preferences/containers.ftl"/>
+   <link rel="localization" href="browser/protectionsPanel.ftl"/>
+-  <link rel="localization" href="browser/reportBrokenSite.ftl"/>
+-  <link rel="localization" href="browser/screenshots.ftl"/>
+   <link rel="localization" href="browser/search.ftl"/>
+   <link rel="localization" href="browser/sharePanel.ftl"/>
+   <link rel="localization" href="browser/sidebarMenu.ftl"/>
+@@ -108,9 +104,7 @@
    <link rel="localization" href="preview/enUS-searchFeatures.ftl" />
    <link rel="localization" href="preview/interventions.ftl" />
    <link rel="localization" href="browser/miniWindow.ftl"/>
@@ -945,8 +1168,21 @@ index 556b2d44ea..ca71b46275 100644
    <link rel="localization" href="preview/remoteControl.ftl"/>
    <link rel="localization" href="preview/aiWindow.ftl"/>
    <link rel="localization" href="browser/aiWindow.ftl" />
+diff --git a/browser/base/content/macWindow.inc.xhtml b/browser/base/content/macWindow.inc.xhtml
+index bf9c45905a..8e6f7bf479 100644
+--- a/browser/base/content/macWindow.inc.xhtml
++++ b/browser/base/content/macWindow.inc.xhtml
+@@ -13,8 +13,6 @@
+   <html:link rel="localization" href="browser/browserSets.ftl"/>
+   <html:link rel="localization" href="browser/firefoxView.ftl"/>
+   <html:link rel="localization" href="browser/menubar.ftl"/>
+-  <html:link rel="localization" href="browser/reportBrokenSite.ftl"/>
+-  <html:link rel="localization" href="browser/screenshots.ftl"/>
+   <html:link rel="localization" href="browser/aiWindow.ftl"/>
+   <html:link rel="localization" href="toolkit/branding/brandings.ftl"/>
+   <html:link rel="localization" href="toolkit/global/textActions.ftl"/>
 diff --git a/browser/base/content/main-popupset.inc.xhtml b/browser/base/content/main-popupset.inc.xhtml
-index 8056357851..5f964333fa 100644
+index 8056357851..320404a0ce 100644
 --- a/browser/base/content/main-popupset.inc.xhtml
 +++ b/browser/base/content/main-popupset.inc.xhtml
 @@ -80,11 +80,6 @@
@@ -961,7 +1197,7 @@ index 8056357851..5f964333fa 100644
      <menuitem id="context_createAITab"
                hidden="true"
                data-l10n-id="tab-context-create-aitab"/>
-@@ -249,129 +244,6 @@
+@@ -249,136 +244,6 @@
           noautofocus="true"
           hidden="true" />
  
@@ -1088,9 +1324,16 @@ index 8056357851..5f964333fa 100644
 -      </vbox>
 -    </panel>
 -  </html:template>
- 
-   <html:template id="screenshotsPagePanelTemplate">
-     <box class="screenshotsPagePanel" hidden="true">
+-
+-  <html:template id="screenshotsPagePanelTemplate">
+-    <box class="screenshotsPagePanel" hidden="true">
+-      <screenshots-buttons></screenshots-buttons>
+-    </box>
+-  </html:template>
+-
+   <html:template id="invalidFormTemplate">
+     <!-- for invalid form error message -->
+     <panel id="invalid-form-popup" type="arrow" orient="vertical" noautofocus="true" level="parent" locationspecific="true">
 diff --git a/browser/base/content/navigator-toolbox.js b/browser/base/content/navigator-toolbox.js
 index 28d6343b34..068d553df2 100644
 --- a/browser/base/content/navigator-toolbox.js
@@ -1115,7 +1358,7 @@ index 28d6343b34..068d553df2 100644
            if (isLikeLeftClick) {
              gBrowser.openSplitViewMenu(element);
 diff --git a/browser/base/content/nsContextMenu.sys.mjs b/browser/base/content/nsContextMenu.sys.mjs
-index 00340aeb8d..8154518e6c 100644
+index 00340aeb8d..4cf3a74926 100644
 --- a/browser/base/content/nsContextMenu.sys.mjs
 +++ b/browser/base/content/nsContextMenu.sys.mjs
 @@ -17,8 +17,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
@@ -1127,7 +1370,18 @@ index 00340aeb8d..8154518e6c 100644
    LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
    LoginManagerContextMenu:
      "resource://gre/modules/LoginManagerContextMenu.sys.mjs",
-@@ -585,10 +583,6 @@ export class nsContextMenu {
+@@ -27,10 +25,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
+   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+-  ScreenshotsUtils:
+-    "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
+-  SELECTION_MODES:
+-    "moz-src:///browser/components/screenshots/ScreenshotsSelectionModes.sys.mjs",
+   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
+   SearchUIUtils: "moz-src:///browser/components/search/SearchUIUtils.sys.mjs",
+   SearchUtils: "moz-src:///toolkit/components/search/SearchUtils.sys.mjs",
+@@ -585,10 +579,6 @@ export class nsContextMenu {
        shouldShow && !isWindowPrivate && showContainers
      );
      this.showItem("context-openlinkincurrent", this.onPlainTextLink);
@@ -1138,7 +1392,7 @@ index 00340aeb8d..8154518e6c 100644
      let isHiddenTab = !!window.gBrowser?.getTabForBrowser(this.browser)?.hidden;
      let isPinnedTab = !!window.gBrowser?.getTabForBrowser(this.browser)?.pinned;
      this.showItem(
-@@ -982,23 +976,6 @@ export class nsContextMenu {
+@@ -982,23 +972,6 @@ export class nsContextMenu {
      this.showAndFormatSearchContextItem();
      this.showTranslateSelectionItem();
      this.showTranslatePageItem();
@@ -1162,7 +1416,65 @@ index 00340aeb8d..8154518e6c 100644
      this.showItem(
        "context-create-aitab",
        lazy.AIWindowMenu.canShowAITabMenu(this.window, [this.browser.currentURI])
-@@ -2424,12 +2401,6 @@ export class nsContextMenu {
+@@ -1482,35 +1455,11 @@ export class nsContextMenu {
+     }
+   }
+ 
+-  shouldShowTakeScreenshot() {
+-    let shouldShow =
+-      lazy.ScreenshotsUtils.screenshotsEnabled &&
+-      this.inTabBrowser &&
+-      !this.onTextInput &&
+-      !this.onLink &&
+-      !this.onPlainTextLink &&
+-      !this.onAudio &&
+-      !this.onEditable &&
+-      !this.onPassword;
+-
+-    return shouldShow;
+-  }
+-
+   initScreenshotItem() {
+-    let shouldShow = this.shouldShowTakeScreenshot();
+-
+-    this.showItem("context-sep-screenshots", shouldShow);
+-    this.showItem("context-take-screenshot", shouldShow);
+-
+     let miniWindowItem = this.document.getElementById(
+       "context-use-mini-window"
+     );
+-    let showMiniWindow =
+-      shouldShow &&
+-      Services.prefs.getBoolPref("browser.mini-window.enabled", false) &&
+-      !this.document.documentElement.hasAttribute("mini-window");
+-    this.showItem(miniWindowItem, showMiniWindow);
+-    this.#setFeatureBadge(miniWindowItem, showMiniWindow, BADGE_TYPE.BETA);
++    this.showItem(miniWindowItem, false);
+   }
+ 
+   initPasswordControlItems() {
+@@ -1763,19 +1712,7 @@ export class nsContextMenu {
+     });
+   }
+ 
+-  takeScreenshot() {
+-    Services.obs.notifyObservers(
+-      this.window,
+-      "menuitem-screenshot",
+-      "ContextMenu"
+-    );
+-  }
+-
+-  useMiniWindow() {
+-    lazy.ScreenshotsUtils.toggle(this.browser, "MiniWindowContextMenu", {
+-      mode: lazy.SELECTION_MODES.MINI_WINDOW,
+-    });
+-  }
++  useMiniWindow() {}
+ 
+   // View Partial Source
+   viewPartialSource() {
+@@ -2424,12 +2361,6 @@ export class nsContextMenu {
      );
    }
  
@@ -1175,7 +1487,7 @@ index 00340aeb8d..8154518e6c 100644
    /**
     * Copies a stripped version of a URI to the clipboard.
     * 'Stripped' means that query parameters for tracking/ link decoration
-@@ -2845,13 +2816,6 @@ export class nsContextMenu {
+@@ -2845,13 +2776,6 @@ export class nsContextMenu {
      return linkText;
    }
  
@@ -1253,7 +1565,7 @@ index c0a751a95b..56288e8150 100644
      // eslint-disable-next-line sdl/no-insecure-url
      "http://example.com/" + DUMMY,
 diff --git a/browser/base/content/test/browser-static/browser_all_files_referenced.js b/browser/base/content/test/browser-static/browser_all_files_referenced.js
-index 0cdf3eb715..0ebb33a131 100644
+index 0cdf3eb715..8f3bd8edd2 100644
 --- a/browser/base/content/test/browser-static/browser_all_files_referenced.js
 +++ b/browser/base/content/test/browser-static/browser_all_files_referenced.js
 @@ -37,21 +37,7 @@ var gExceptionPaths = [
@@ -1300,6 +1612,17 @@ index 0cdf3eb715..0ebb33a131 100644
    // Starting from here, files in the allowlist are bugs that need fixing.
    // Bug 1339424 (wontfix?)
    {
+@@ -286,10 +266,6 @@ var allowlist = [
+     file: "resource://gre/localization/en-US/toolkit/about/aboutWindowsMessages.ftl",
+     platforms: ["linux", "macosx"],
+   },
+-  // Bug 1721741:
+-  // (The references to these files are dynamically generated, so the test can't
+-  // find the references)
+-  { file: "chrome://browser/content/screenshots/copied-notification.svg" },
+ 
+   // toolkit/xre/MacRunFromDmgUtils.mm
+   { file: "resource://gre/localization/en-US/toolkit/global/run-from-dmg.ftl" },
 diff --git a/browser/base/content/test/browser-static/browser_sentence_case_strings.js b/browser/base/content/test/browser-static/browser_sentence_case_strings.js
 index 5b9e000271..f2071a9289 100644
 --- a/browser/base/content/test/browser-static/browser_sentence_case_strings.js
@@ -1407,18 +1730,27 @@ index 6fb89554be..cca55d38b6 100644
  // Interval: Time between checks for a new version (in seconds)
  pref("app.update.interval", 21600); // 6 hours
 diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
-index a1ee5ee8c0..3253ce7ee9 100644
+index a1ee5ee8c0..30116068fc 100644
 --- a/browser/components/BrowserComponents.manifest
 +++ b/browser/components/BrowserComponents.manifest
-@@ -77,7 +77,6 @@ category browser-window-load moz-src:///browser/components/customkeys/CustomKeys
+@@ -77,8 +77,6 @@ category browser-window-load moz-src:///browser/components/customkeys/CustomKeys
  
  category browser-window-delayed-startup moz-src:///browser/components/contentanalysis/content/ContentAnalysis.sys.mjs ContentAnalysis.initialize
  category browser-window-delayed-startup resource:///modules/HomePage.sys.mjs HomePage.delayedStartup
 -category browser-window-delayed-startup moz-src:///browser/components/genai/LinkPreview.sys.mjs LinkPreview.init
- category browser-window-delayed-startup moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs ReportBrokenSite.init
+-category browser-window-delayed-startup moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs ReportBrokenSite.init
  category browser-window-delayed-startup moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchUIUtils.init
  category browser-window-delayed-startup moz-src:///browser/components/sharing/SharePageAction.sys.mjs SharePageAction.init
-@@ -192,7 +191,6 @@ category browser-first-window-ready moz-src:///toolkit/profile/ProfilesDatastore
+ category browser-window-delayed-startup moz-src:///browser/components/taskbartabs/TaskbarTabsPageAction.sys.mjs TaskbarTabsPageAction.init
+@@ -139,7 +137,6 @@ category browser-window-location-change moz-src:///toolkit/components/pictureinp
+ 
+ category browser-window-unload-begin moz-src:///browser/modules/CustomTitlebar.sys.mjs CustomTitlebar.uninit
+ category browser-window-unload-begin moz-src:///browser/themes/ToolbarIconColor.sys.mjs ToolbarIconColor.uninit
+-category browser-window-unload-begin moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs ReportBrokenSite.uninit
+ category browser-window-unload-begin chrome://browser/content/browser.js gUIDensity.uninit
+ 
+ category browser-window-unload chrome://browser/content/downloads/indicator.js DownloadsButton.uninit
+@@ -192,7 +189,6 @@ category browser-first-window-ready moz-src:///toolkit/profile/ProfilesDatastore
  category browser-first-window-ready resource:///modules/profiles/SelectableProfileService.sys.mjs SelectableProfileService.init
  category browser-first-window-ready moz-src:///browser/components/protections/ContentBlockingPrefs.sys.mjs ContentBlockingPrefs.init
  category browser-first-window-ready moz-src:///toolkit/components/captchadetection/CaptchaDetectionPingUtils.sys.mjs CaptchaDetectionPingUtils.init
@@ -1426,7 +1758,7 @@ index a1ee5ee8c0..3253ce7ee9 100644
  category browser-first-window-ready moz-src:///browser/components/customizableui/SearchWidgetTracker.sys.mjs SearchWidgetTracker.init
  category browser-first-window-ready moz-src:///toolkit/components/widgets/WidgetManager.sys.mjs WidgetManager.init
  #ifdef MOZ_SANDBOX
-@@ -210,9 +208,7 @@ category browser-idle-startup resource://gre/modules/Blocklist.sys.mjs Blocklist
+@@ -210,9 +206,7 @@ category browser-idle-startup resource://gre/modules/Blocklist.sys.mjs Blocklist
  category browser-idle-startup moz-src:///security/manager/ssl/RemoteSecuritySettings.sys.mjs RemoteSecuritySettings.init
  category browser-idle-startup moz-src:///browser/components/tabbrowser/TabUnloader.sys.mjs TabUnloader.init
  category browser-idle-startup moz-src:///browser/components/tabbrowser/TabGroupsToolbarButton.sys.mjs TabGroupsToolbarButton.init
@@ -1436,7 +1768,7 @@ index a1ee5ee8c0..3253ce7ee9 100644
  category browser-idle-startup moz-src:///browser/components/urlbar/UrlbarSearchTermsPersistence.sys.mjs UrlbarSearchTermsPersistence.init
  category browser-idle-startup moz-src:///browser/components/search/SERPCategorization.sys.mjs SERPCategorization.init
  category browser-idle-startup moz-src:///toolkit/components/contentrelevancy/ContentRelevancyManager.sys.mjs ContentRelevancyManager.init
-@@ -221,7 +217,6 @@ category browser-idle-startup moz-src:///toolkit/components/contextualidentity/C
+@@ -221,7 +215,6 @@ category browser-idle-startup moz-src:///toolkit/components/contextualidentity/C
  #ifdef XP_WIN
  category browser-idle-startup resource:///modules/BrowserUsageTelemetry.sys.mjs BrowserUsageTelemetry.initNewProfileInstallationTelemetry
  #endif
@@ -1444,7 +1776,7 @@ index a1ee5ee8c0..3253ce7ee9 100644
  category browser-idle-startup resource://autofill/FormAutofillParent.sys.mjs FormAutofillStatus.loadStorageOnIdle
  #ifdef MOZ_UPDATER
  category browser-idle-startup resource://gre/modules/UpdateListener.sys.mjs UpdateListener.maybeShowUnsupportedNotification
-@@ -254,7 +249,6 @@ category browser-quit-application-granted moz-src:///browser/components/pagedata
+@@ -254,7 +247,6 @@ category browser-quit-application-granted moz-src:///browser/components/pagedata
  category browser-quit-application-granted resource://gre/modules/PageThumbs.sys.mjs PageThumbs.uninit
  category browser-quit-application-granted resource://gre/modules/NewTabUtils.sys.mjs NewTabUtils.uninit
  category browser-quit-application-granted resource://gre/modules/RFPHelper.sys.mjs RFPHelper.uninit
@@ -1452,7 +1784,7 @@ index a1ee5ee8c0..3253ce7ee9 100644
  category browser-quit-application-granted moz-src:///browser/components/search/SERPCategorization.sys.mjs SERPCategorization.uninit
  category browser-quit-application-granted moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs SearchSERPTelemetry.uninit
  #ifdef MOZ_UPDATER
-@@ -262,7 +256,6 @@ category browser-quit-application-granted resource://gre/modules/UpdateListener.
+@@ -262,7 +254,6 @@ category browser-quit-application-granted resource://gre/modules/UpdateListener.
  #endif
  category browser-quit-application-granted moz-src:///browser/components/urlbar/UrlbarSearchTermsPersistence.sys.mjs UrlbarSearchTermsPersistence.uninit
  category browser-quit-application-granted moz-src:///toolkit/components/widgets/WidgetManager.sys.mjs WidgetManager.uninit
@@ -1513,7 +1845,7 @@ index 76159057a7..52eb30c1a9 100644
  
    /* nsICommandLineHandler */
 diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/BrowserGlue.sys.mjs
-index afa6a6f9f3..5d0b1fec14 100644
+index afa6a6f9f3..44e9e3dc34 100644
 --- a/browser/components/BrowserGlue.sys.mjs
 +++ b/browser/components/BrowserGlue.sys.mjs
 @@ -9,11 +9,6 @@ const lazy = {};
@@ -1544,7 +1876,15 @@ index afa6a6f9f3..5d0b1fec14 100644
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ProfileDataUpgrader:
      "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs",
-@@ -69,9 +60,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+@@ -61,17 +52,12 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   SafeBrowsing:
+     "moz-src:///toolkit/components/url-classifier/SafeBrowsing.sys.mjs",
+   Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
+-  ScreenshotsUtils:
+-    "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
+   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
+   SearchSERPTelemetry:
+     "moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs",
    SessionStartup:
      "moz-src:///browser/components/sessionstore/SessionStartup.sys.mjs",
    ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
@@ -1554,7 +1894,7 @@ index afa6a6f9f3..5d0b1fec14 100644
    StartupOSIntegration:
      "moz-src:///browser/components/shell/StartupOSIntegration.sys.mjs",
    TelemetryReportingPolicy:
-@@ -824,7 +812,6 @@ BrowserGlue.prototype = {
+@@ -824,7 +810,6 @@ BrowserGlue.prototype = {
      }
      this._windowsWereRestored = true;
  
@@ -1562,7 +1902,21 @@ index afa6a6f9f3..5d0b1fec14 100644
      lazy.BrowserUsageTelemetry.init();
      lazy.SearchSERPTelemetry.init();
  
-@@ -1083,29 +1070,6 @@ BrowserGlue.prototype = {
+@@ -1019,13 +1004,6 @@ BrowserGlue.prototype = {
+         },
+       },
+ 
+-      {
+-        name: "BrowserGlue._monitorScreenshotsPref",
+-        task: () => {
+-          lazy.ScreenshotsUtils.monitorScreenshotsPref();
+-        },
+-      },
+-
+       {
+         name: "trackStartupCrashEndSetTimeout",
+         task: () => {
+@@ -1083,29 +1061,6 @@ BrowserGlue.prototype = {
          },
        },
  
@@ -1592,7 +1946,7 @@ index afa6a6f9f3..5d0b1fec14 100644
        {
          name: "BackgroundUpdate",
          condition: AppConstants.MOZ_UPDATE_AGENT && AppConstants.MOZ_UPDATER,
-@@ -1517,183 +1481,14 @@ BrowserGlue.prototype = {
+@@ -1517,183 +1472,14 @@ BrowserGlue.prototype = {
      }
    },
  
@@ -1780,7 +2134,7 @@ index afa6a6f9f3..5d0b1fec14 100644
  
    /**
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
-index afb228c91a..5f7835c89a 100644
+index afb228c91a..b03bb61b85 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
 @@ -130,22 +130,6 @@ let JSWINDOWACTORS = {
@@ -1976,7 +2330,51 @@ index afb228c91a..5f7835c89a 100644
      ],
      remoteTypes: ["privilegedabout"],
    },
-@@ -1038,28 +910,6 @@ let JSWINDOWACTORS = {
+@@ -899,43 +771,6 @@ let JSWINDOWACTORS = {
+     safeForUntrustedWebProcess: true,
+   },
+ 
+-  ScreenshotsComponent: {
+-    parent: {
+-      esModuleURI:
+-        "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource:///actors/ScreenshotsComponentChild.sys.mjs",
+-      events: {
+-        "Screenshots:Close": {},
+-        "Screenshots:Copy": {},
+-        "Screenshots:MiniWindow": {},
+-        "Screenshots:Download": {},
+-        "Screenshots:HidePanel": {},
+-        "Screenshots:OverlaySelection": {},
+-        "Screenshots:RecordEvent": {},
+-        "Screenshots:ShowPanel": {},
+-        "Screenshots:FocusPanel": {},
+-      },
+-    },
+-    enablePreference: "screenshots.browser.component.enabled",
+-    safeForUntrustedWebProcess: true,
+-  },
+-
+-  ScreenshotsHelper: {
+-    parent: {
+-      esModuleURI:
+-        "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI:
+-        "moz-src:///browser/components/screenshots/ScreenshotsHelperChild.sys.mjs",
+-    },
+-    allFrames: true,
+-    enablePreference: "screenshots.browser.component.enabled",
+-    safeForUntrustedWebProcess: true,
+-  },
+-
+   AboutStudies: {
+     parent: {
+       esModuleURI:
+@@ -1038,28 +873,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -5406,11 +5804,30 @@ index 293194153c..105a02fc9a 100644
 -
 -  sandbox.restore();
 -});
+diff --git a/browser/components/controlcenter/content/protectionsPanel.inc.xhtml b/browser/components/controlcenter/content/protectionsPanel.inc.xhtml
+index 21f4a5255d..fe2584260c 100644
+--- a/browser/components/controlcenter/content/protectionsPanel.inc.xhtml
++++ b/browser/components/controlcenter/content/protectionsPanel.inc.xhtml
+@@ -48,14 +48,6 @@
+           </hbox>
+         </vbox>
+ 
+-        <toolbarseparator observes="cmd_reportBrokenSite"></toolbarseparator>
+-        <toolbarbutton id="protections-popup-report-broken-site-button"
+-                     command="cmd_reportBrokenSite"
+-                     class="subviewbutton subviewbutton-nav"
+-                     data-l10n-id="protections-panel-report-broken-site"
+-                     disabled="true"
+-                     closemenu="none"/>
+-
+         <!-- Tracking Protection Section -->
+         <toolbarseparator></toolbarseparator>
+         <vbox id="tracking-protection-container" class="protections-popup-section">
 diff --git a/browser/components/controlcenter/content/trustPanel.inc.xhtml b/browser/components/controlcenter/content/trustPanel.inc.xhtml
-index 18a26ebb96..233326a32a 100644
+index 18a26ebb96..576bfd5734 100644
 --- a/browser/components/controlcenter/content/trustPanel.inc.xhtml
 +++ b/browser/components/controlcenter/content/trustPanel.inc.xhtml
-@@ -168,7 +168,6 @@
+@@ -168,20 +168,11 @@
            <label data-l10n-id="trustpanel-site-issue-steps-intro"></label>
            <html:ul id="trustpanel-site-issue-steps-list">
              <html:li data-l10n-id="trustpanel-site-issue-step-extensions"></html:li>
@@ -5418,6 +5835,19 @@ index 18a26ebb96..233326a32a 100644
              <html:li data-l10n-id="trustpanel-site-issue-step-etp"></html:li>
            </html:ul>
            <html:a is="moz-support-link" id="trustpanel-site-issue-learn-more" support-page="websites-look-wrong-or-appear-differently"></html:a>
+         </vbox>
+       </hbox>
+-      <toolbarseparator observes="cmd_reportBrokenSite"></toolbarseparator>
+-      <toolbarbutton id="trustpanel-report-broken-site-button" class="subviewbutton subviewbutton-iconic subviewbutton-nav" closemenu="none">
+-        <image class="toolbarbutton-icon" src="chrome://global/skin/icons/comment-24.svg"></image>
+-        <vbox class="toolbarbutton-text" flex="1">
+-          <label data-l10n-id="trustpanel-report-broken-site-button"></label>
+-          <label class="trustpanel-report-broken-site-description" data-l10n-id="trustpanel-report-broken-site-description"></label>
+-        </vbox>
+-      </toolbarbutton>
+     </panelview>
+ 
+     <panelview id="trustpanel-securityInformationView"
 diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
 index 07d46bd98d..d0737cec33 100644
 --- a/browser/components/customizableui/CustomizableUI.sys.mjs
@@ -5459,8 +5889,42 @@ index 07d46bd98d..d0737cec33 100644
        "fxa-toolbar-menu-button",
        lazy.resetPBMToolbarButtonEnabled ? "reset-pbm-toolbar-button" : null,
        lazy.fireButtonEnabled ? "fire-button" : null,
+diff --git a/browser/components/customizableui/CustomizableWidgets.sys.mjs b/browser/components/customizableui/CustomizableWidgets.sys.mjs
+index e4e70a48e1..343c68d945 100644
+--- a/browser/components/customizableui/CustomizableWidgets.sys.mjs
++++ b/browser/components/customizableui/CustomizableWidgets.sys.mjs
+@@ -18,10 +18,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   RecentlyClosedTabsAndWindowsMenuUtils:
+     "moz-src:///browser/components/sessionstore/RecentlyClosedTabsAndWindowsMenuUtils.sys.mjs",
+   Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
+-  ScreenshotsUtils:
+-    "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
+-  SELECTION_MODES:
+-    "moz-src:///browser/components/screenshots/ScreenshotsSelectionModes.sys.mjs",
+   SessionStore:
+     "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs",
+   SharingUtils: "moz-src:///browser/components/sharing/SharingUtils.sys.mjs",
+@@ -1170,18 +1166,3 @@ CustomizableWidgets.push({
+     node.setAttribute("aria-pressed", "false");
+   },
+ });
+-
+-if (Services.prefs.getBoolPref("browser.mini-window.enabled", false)) {
+-  CustomizableWidgets.push({
+-    id: "mini-window-button",
+-    l10nId: "toolbar-button-mini-window",
+-    onCommand(aEvent) {
+-      let win = aEvent.currentTarget.documentGlobal;
+-      lazy.ScreenshotsUtils.toggle(
+-        win.gBrowser.selectedBrowser,
+-        "MiniWindowToolbarButton",
+-        { mode: lazy.SELECTION_MODES.MINI_WINDOW }
+-      );
+-    },
+-  });
+-}
 diff --git a/browser/components/customizableui/content/panelUI.js b/browser/components/customizableui/content/panelUI.js
-index 186905c8c1..2febc71987 100644
+index 186905c8c1..3642dabde2 100644
 --- a/browser/components/customizableui/content/panelUI.js
 +++ b/browser/components/customizableui/content/panelUI.js
 @@ -9,8 +9,6 @@ ChromeUtils.importESModule(
@@ -5519,8 +5983,20 @@ index 186905c8c1..2febc71987 100644
      updateZoomUI(gBrowser.selectedBrowser);
    },
  
+@@ -835,10 +809,7 @@ const PanelUI = {
+       if (node.hidden) {
+         continue;
+       }
+-      if (
+-        node.id === "menu_referralsPage" ||
+-        node.id === "help_reportBrokenSite"
+-      ) {
++      if (node.id === "menu_referralsPage") {
+         continue;
+       }
+       remaining.add(node);
 diff --git a/browser/components/customizableui/test/browser.toml b/browser/components/customizableui/test/browser.toml
-index 127e0bcd38..2dcb32d90c 100644
+index 127e0bcd38..4970343a39 100644
 --- a/browser/components/customizableui/test/browser.toml
 +++ b/browser/components/customizableui/test/browser.toml
 @@ -300,8 +300,6 @@ https_first_disabled = true
@@ -5532,6 +6008,27 @@ index 127e0bcd38..2dcb32d90c 100644
  ["browser_menubar_visibility.js"]
  run-if = [
    "os != 'mac'", # no toggle-able menubar on macOS.
+@@ -374,8 +372,6 @@ skip-if = [
+ 
+ ["browser_reset_dom_events.js"]
+ 
+-["browser_screenshot_button_disabled.js"]
+-
+ ["browser_share_tab_button_linux.js"]
+ run-if = [
+   "os == 'linux'",
+diff --git a/browser/components/customkeys/CustomKeysParent.sys.mjs b/browser/components/customkeys/CustomKeysParent.sys.mjs
+index 82155453c7..1800127856 100644
+--- a/browser/components/customkeys/CustomKeysParent.sys.mjs
++++ b/browser/components/customkeys/CustomKeysParent.sys.mjs
+@@ -204,7 +204,6 @@ export class CustomKeysParent extends JSWindowActorParent {
+       add(cat, "key_findSelection", "customkeys-edit-find-selection");
+     }
+     cat = keys[toolsCat];
+-    add(cat, "key_screenshot", "customkeys-tools-screenshot");
+     // The shortcut is disabled unless locking windows is enabled in settings.
+     if (
+       !topWin.document
 diff --git a/browser/components/enterprisepolicies/Policies.sys.mjs b/browser/components/enterprisepolicies/Policies.sys.mjs
 index 15cd101b8e..871e1a9cd0 100644
 --- a/browser/components/enterprisepolicies/Policies.sys.mjs
@@ -5702,6 +6199,18 @@ index 13c52b50f8..989055bdde 100644
          "MoreFromMozilla": {
            "type": "boolean"
          },
+diff --git a/browser/components/enterprisepolicies/tests/moz.build b/browser/components/enterprisepolicies/tests/moz.build
+index cf7ed3dd6b..5f83475a01 100644
+--- a/browser/components/enterprisepolicies/tests/moz.build
++++ b/browser/components/enterprisepolicies/tests/moz.build
+@@ -7,7 +7,6 @@ BROWSER_CHROME_MANIFESTS += [
+     "browser/disable_app_update/browser.toml",
+     "browser/disable_default_bookmarks/browser.toml",
+     "browser/disable_forget_button/browser.toml",
+-    "browser/disable_fxscreenshots/browser.toml",
+     "browser/hardware_acceleration/browser.toml",
+     "browser/homepage_button/browser.toml",
+     "browser/managedbookmarks/browser.toml",
 diff --git a/browser/components/enterprisepolicies/tests/xpcshell/test_macos_policy_sources.js b/browser/components/enterprisepolicies/tests/xpcshell/test_macos_policy_sources.js
 index 85e47d5634..dd43ed5135 100644
 --- a/browser/components/enterprisepolicies/tests/xpcshell/test_macos_policy_sources.js
@@ -6088,7 +6597,7 @@ index 557e5a44e3..4a65218737 100644
  run-if = [
    "os == 'win'",
 diff --git a/browser/components/moz.build b/browser/components/moz.build
-index 8c024af924..790c81af23 100644
+index 8c024af924..ceb4111e2d 100644
 --- a/browser/components/moz.build
 +++ b/browser/components/moz.build
 @@ -24,10 +24,8 @@ with Files("controlcenter/**"):
@@ -6112,6 +6621,16 @@ index 8c024af924..790c81af23 100644
      "migration",
      "mozcachedohttp",
      "multilineeditor",
+@@ -62,9 +57,7 @@ DIRS += [
+     "qrcode",
+     "referrals",
+     "remotecontrol",
+-    "reportbrokensite",
+     "resistfingerprinting",
+-    "screenshots",
+     "search",
+     "sessionstore",
+     "sharing",
 diff --git a/browser/components/newtab/metrics.yaml b/browser/components/newtab/metrics.yaml
 index 188b0f8927..ccea3ea864 100644
 --- a/browser/components/newtab/metrics.yaml
@@ -12078,6 +12597,42 @@ index fcd93bc0f4..938c80f141 100644
    /**
     * Adds a new QuickAction.
     *
+diff --git a/browser/components/urlbar/QuickActionsLoaderDefault.sys.mjs b/browser/components/urlbar/QuickActionsLoaderDefault.sys.mjs
+index 1208f16c8c..2caddbe3ad 100644
+--- a/browser/components/urlbar/QuickActionsLoaderDefault.sys.mjs
++++ b/browser/components/urlbar/QuickActionsLoaderDefault.sys.mjs
+@@ -13,8 +13,6 @@ const lazy = XPCOMUtils.declareLazy({
+   ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
+   ResetProfile: "resource://gre/modules/ResetProfile.sys.mjs",
+   Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
+-  ScreenshotsUtils:
+-    "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
+   TranslationsParent: "resource://gre/actors/TranslationsParent.sys.mjs",
+   AUS: {
+     service: "@mozilla.org/updates/update-service;1",
+@@ -263,22 +261,6 @@ const DEFAULT_ACTIONS = {
+       );
+     },
+   },
+-  screenshot: {
+-    l10nCommands: ["quickactions-cmd-screenshot2"],
+-    label: "quickactions-screenshot3",
+-    icon: "chrome://browser/skin/screenshot.svg",
+-    isUnsupported: () => {
+-      return !lazy.ScreenshotsUtils.screenshotsEnabled;
+-    },
+-    onPick: (_queryContext, controller) => {
+-      Services.obs.notifyObservers(
+-        controller.browserWindow,
+-        "menuitem-screenshot",
+-        "QuickActions"
+-      );
+-      return { focusContent: true };
+-    },
+-  },
+   settings: {
+     l10nCommands: ["quickactions-cmd-settings2"],
+     icon: "chrome://global/skin/icons/settings.svg",
 diff --git a/browser/components/urlbar/UrlbarParentController.sys.mjs b/browser/components/urlbar/UrlbarParentController.sys.mjs
 index 76bd36f276..5deeccedc9 100644
 --- a/browser/components/urlbar/UrlbarParentController.sys.mjs
@@ -16868,7 +17423,7 @@ index bf7eccbfa7..27a2f3bdba 100644
      let message = await Promise.race([messagePromise, stopPromise]);
      childId = message.childId;
 diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
-index 52d3e20c67..f233bee986 100644
+index 52d3e20c67..0ed026f84f 100644
 --- a/toolkit/components/glean/metrics_index.py
 +++ b/toolkit/components/glean/metrics_index.py
 @@ -82,9 +82,7 @@ gecko_metrics = [
@@ -16898,7 +17453,23 @@ index 52d3e20c67..f233bee986 100644
      "browser/components/metrics.yaml",
      "browser/components/migration/metrics.yaml",
      "browser/components/miniwindow/metrics.yaml",
-@@ -227,7 +222,6 @@ gecko_pings = [
+@@ -138,7 +133,6 @@ firefox_desktop_metrics = [
+     "browser/components/profiles/metrics.yaml",
+     "browser/components/protections/metrics.yaml",
+     "browser/components/referrals/metrics.yaml",
+-    "browser/components/screenshots/metrics.yaml",
+     "browser/components/search/metrics.yaml",
+     "browser/components/sessionstore/metrics.yaml",
+     "browser/components/sharing/metrics.yaml",
+@@ -160,7 +154,6 @@ firefox_desktop_metrics = [
+     "toolkit/components/nimbus/metrics.yaml",
+     "toolkit/components/pictureinpicture/metrics.yaml",
+     "toolkit/components/places/metrics.yaml",
+-    "toolkit/components/reportbrokensite/metrics.yaml",
+     "toolkit/components/satchel/megalist/metrics.yaml",
+     "toolkit/components/search/metrics.yaml",
+     "toolkit/components/telemetry/metrics.yaml",
+@@ -227,7 +220,6 @@ gecko_pings = [
  # Pings that are sent by Firefox Desktop.
  # Order is lexicographical, enforced by t/c/glean/tests/pytest/test_yaml_indices.py
  firefox_desktop_pings = [
@@ -16906,6 +17477,14 @@ index 52d3e20c67..f233bee986 100644
      "browser/components/backup/pings.yaml",
      "browser/components/newtab/pings.yaml",
      "browser/components/profiles/pings.yaml",
+@@ -238,7 +230,6 @@ firefox_desktop_pings = [
+     "services/fxaccounts/pings.yaml",
+     "services/sync/pings.yaml",
+     "toolkit/components/nimbus/pings.yaml",
+-    "toolkit/components/reportbrokensite/pings.yaml",
+     "toolkit/components/telemetry/pings.yaml",
+     "toolkit/modules/pings.yaml",
+     "toolkit/mozapps/update/shared_pings.yaml",
 diff --git a/toolkit/components/glean/tags.yaml b/toolkit/components/glean/tags.yaml
 index e97da7012b..48eb1ea008 100644
 --- a/toolkit/components/glean/tags.yaml
@@ -16920,10 +17499,18 @@ index e97da7012b..48eb1ea008 100644
    description: The Bugzilla component which applies to this object.
  'Firefox :: Keyboard Navigation':
 diff --git a/toolkit/components/moz.build b/toolkit/components/moz.build
-index f584bc602a..2d9c973808 100644
+index f584bc602a..555b5e9e10 100644
 --- a/toolkit/components/moz.build
 +++ b/toolkit/components/moz.build
-@@ -154,12 +154,6 @@ if CONFIG["TARGET_OS"] not in ("Android", "iOS"):
+@@ -76,7 +76,6 @@ DIRS += [
+     "remotebrowserutils",
+     "reflect",
+     "reputationservice",
+-    "reportbrokensite",
+     "resistfingerprinting",
+     "search",
+     "sessionstore",
+@@ -154,12 +153,6 @@ if CONFIG["TARGET_OS"] not in ("Android", "iOS"):
  if CONFIG["MOZ_WIDGET_TOOLKIT"] not in ("android", "windows"):
      DIRS += ["aboutwebauthn"]
  
@@ -20666,6 +21253,35 @@ index 3a393a7538..75c11922ca 100644
 -    .accesskey = C
 -
  fp-neterror-denied-port-access = This address uses a network port which is normally used for purposes other than Web browsing. { -brand-short-name } has canceled the request for your protection.
+diff --git a/toolkit/modules/ActorManagerParent.sys.mjs b/toolkit/modules/ActorManagerParent.sys.mjs
+index 2a15a49a7f..da6a28e15c 100644
+--- a/toolkit/modules/ActorManagerParent.sys.mjs
++++ b/toolkit/modules/ActorManagerParent.sys.mjs
+@@ -560,24 +560,6 @@ let JSWINDOWACTORS = {
+     safeForUntrustedWebProcess: true,
+   },
+ 
+-  ReportBrokenSite: {
+-    parent: {
+-      esModuleURI: "resource://gre/actors/ReportBrokenSiteParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource://gre/actors/ReportBrokenSiteChild.sys.mjs",
+-    },
+-    matches: [
+-      "http://*/*",
+-      "https://*/*",
+-      "about:certerror?*",
+-      "about:neterror?*",
+-    ],
+-    messageManagerGroups: ["browsers"],
+-    allFrames: true,
+-    safeForUntrustedWebProcess: true,
+-  },
+-
+   TLSCertificateBinding: {
+     child: {
+       esModuleURI:
 diff --git a/toolkit/modules/RemotePageAccessManager.sys.mjs b/toolkit/modules/RemotePageAccessManager.sys.mjs
 index b6ed3c216a..206a84329c 100644
 --- a/toolkit/modules/RemotePageAccessManager.sys.mjs
