@@ -26,3 +26,6 @@ Every change is recorded here.
   Nimbus recipes read, and guarded one telemetry call that failed during shutdown.
   - Observed once: a headless run ignored SIGTERM during shutdown; cause not found.
 - Patches are now one cumulative `canfa.patch` plus `remove.txt`, both relative to `upstream-base`.
+- First `build` run succeeded (with `genai` and `ipprotection` removed): x86_64 103 minutes, arm64
+  40 minutes, Arch packages for both built. Compiler cache filled (about 860 MiB per architecture);
+  its speed-up is not yet measured. The packages have not been installed or run.
