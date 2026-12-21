@@ -20,3 +20,4 @@ Every change is recorded here.
   pre-release. Not run yet.
 - Added a PKGBUILD and an Arch packaging job. Tested locally (x86_64, artifact build): the package builds; it has not been installed or run.
 - Baseline x86_64 build succeeded on the free runner: 63 minutes, 105 MB package.
+- Baseline arm64 build succeeded: 71 minutes.
