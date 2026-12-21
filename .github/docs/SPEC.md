@@ -45,12 +45,15 @@ Note: the Nightly logo is a Mozilla trademark, so public releases using it may b
 The Firefox source ships an "unofficial" branding that can replace it freely.
 
 ## Repository
-    patches/     code changes
-    remove.txt   files and folders to delete
-    config/      mozconfig and defaults
-    .github/     x86_64 and ARM64 build workflow
+Only `README.md` and `.github/` at the root; everything else lives inside `.github/`.
+
+    .github/docs/       specification and change log
+    .github/patches/    code changes
+    .github/config/     mozconfig and defaults
+    .github/workflows/  x86_64 and ARM64 builds
 
 The full upstream source is fetched at build time, then patched.
+Locally it sits in `upstream/`, which git ignores.
 
 ## Stages
 1. Build unmodified Firefox on GitHub Actions; measure time, disk and package size.
