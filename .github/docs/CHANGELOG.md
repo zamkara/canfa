@@ -12,3 +12,7 @@ Every change is recorded here.
   Not yet checked by hand in a visible window.
   - Leftover: the settings pages still reference `genai` and will be broken in places until they are removed.
   - Leftover: AI tab group suggestions lose their opt-in panel; goes away with tab removal.
+- Removed IP Protection (built-in VPN) from desktop and shared toolkit (edit done by Codex, built and
+  smoke-tested afterwards). Local artifact build passes; no new startup errors in the second run.
+  - Leftover: Android (Fenix, GeckoView) still refers to the removed modules; to be deleted with `mobile/`.
+  - Leftover: promotions for the separate Mozilla VPN product remain.
