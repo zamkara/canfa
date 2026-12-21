@@ -40,6 +40,13 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
 - The native updater may also point at this repository's releases. It needs an update manifest and
   signed update packages (our own signing key).
 
+## Agent support (planned)
+- Canfa itself can be driven by AI agents: it ships an MCP server and skills, so no separate
+  agent-browser install or Chromium is needed.
+- Firefox speaks WebDriver BiDi, not CDP, so this is built on the engine's `remote/` component (kept).
+- Proposed safety default: off until enabled in the config, local connections only, because an agent
+  would otherwise have access to signed-in sessions and saved passwords.
+
 ## Config
 `~/.config/canfa/config.json`, opened with a keybinding (e.g. Ctrl+,) in the system default editor.
 Contains: download folder, search engine, search suggestions, keybindings.
