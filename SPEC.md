@@ -1,0 +1,67 @@
+# Canfa: initial specification
+
+A Firefox Nightly based browser (Gecko engine) as empty as a terminal. The name comes from "canvas".
+
+## Target
+- Linux, Wayland, Hyprland, with Omarchy as the primary target. Not required to work elsewhere.
+- x86_64 and ARM64, built on free GitHub runners (public repository).
+
+## Language
+English only, in the repository and in the browser. All other locales are removed.
+
+## Kept
+1. The complete web engine: websites must load and work correctly.
+2. Essential features without UI, controlled by a config file.
+3. Extensions.
+4. The built-in password manager.
+5. Firefox account and Sync.
+
+Also kept (assumption, to be confirmed): history, bookmarks, search suggestions.
+
+## Removed
+Everything else, with **the code deleted**, not hidden: tabs, toolbars, sidebar, settings pages,
+downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code for other platforms
+(Windows, macOS, Android, X11) as far as the build system allows.
+
+## Behavior
+- One window, one page. Ctrl+T opens a new window, managed by Hyprland.
+- The only UI element is the **native** Firefox address bar, shaped as a pill above the page
+  (like Dynamic Island). Full size at the top of a page, shrinks when scrolling down.
+  In an empty window the pill sits at the top.
+  Assumption: it expands again at the top of the page, on click, or with Ctrl+L.
+- Colors and background come from the active Omarchy theme.
+- Context menu: contextual items only (Back, Reload, Copy, Paste, open link in new window, save image),
+  Passwords, and Extensions > list of extensions (popup opens near the cursor).
+- Downloads go straight to the folder set in the config, without a dialog.
+- DNS is handled entirely by the system.
+
+## Config
+`~/.config/canfa/config.json`, opened with a keybinding (e.g. Ctrl+,) in the system default editor.
+Contains: download folder, search engine, search suggestions, keybindings.
+
+## Name and icon
+Canfa. The Nightly icon is used temporarily until Canfa has its own logo.
+Note: the Nightly logo is a Mozilla trademark, so public releases using it may be asked to be taken down.
+The Firefox source ships an "unofficial" branding that can replace it freely.
+
+## Repository
+    patches/     code changes
+    remove.txt   files and folders to delete
+    config/      mozconfig and defaults
+    .github/     x86_64 and ARM64 build workflow
+
+The full upstream source is fetched at build time, then patched.
+
+## Stages
+1. Build unmodified Firefox on GitHub Actions; measure time, disk and package size.
+2. Rename to Canfa.
+3. Remove tabs and toolbars, build the address bar pill.
+4. Context menu, extensions, config, Omarchy theme, downloads.
+5. Delete backend features step by step, building and testing at each step.
+6. Release x86_64 and ARM64.
+
+## Not yet proven
+- A full build fits within 6 hours on a free runner (estimate: yes, without PGO).
+- Size savings (rough estimate: 10-30%).
+- Firefox account sign-in on an unofficial build.
+- Maintaining the deletion patches as upstream changes is the largest long-term cost.
