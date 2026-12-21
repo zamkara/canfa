@@ -35,6 +35,11 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
 - Downloads go straight to the folder set in the config, without a dialog.
 - DNS is handled entirely by the system.
 
+## Install, update, uninstall
+- One script (`.github/install.sh`), run as a one-liner, to install, update and cleanly uninstall.
+- The native updater may also point at this repository's releases. It needs an update manifest and
+  signed update packages (our own signing key).
+
 ## Config
 `~/.config/canfa/config.json`, opened with a keybinding (e.g. Ctrl+,) in the system default editor.
 Contains: download folder, search engine, search suggestions, keybindings.
