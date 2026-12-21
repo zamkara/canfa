@@ -21,3 +21,8 @@ Every change is recorded here.
 - Added a PKGBUILD and an Arch packaging job. Tested locally (x86_64, artifact build): the package builds; it has not been installed or run.
 - Baseline x86_64 build succeeded on the free runner: 63 minutes, 105 MB package.
 - Baseline arm64 build succeeded: 71 minutes.
+- Removed the in-product messaging system (`asrouter`) and first-run onboarding (`aboutwelcome`), about
+  209,000 lines (edit by Codex, built and smoke-tested afterwards). Restored the targeting values that
+  Nimbus recipes read, and guarded one telemetry call that failed during shutdown.
+  - Observed once: a headless run ignored SIGTERM during shutdown; cause not found.
+- Patches are now one cumulative `canfa.patch` plus `remove.txt`, both relative to `upstream-base`.

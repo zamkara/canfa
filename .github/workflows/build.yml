@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -50,8 +50,8 @@ jobs:
           git remote add origin https://github.com/mozilla-firefox/firefox.git
           git fetch -q --depth 1 origin "$base"
           git checkout -q FETCH_HEAD
-          while read -r path; do git rm -rq "$path"; done < ../.github/patches/remove.txt
-          for patch in ../.github/patches/*.patch; do git apply --index "$patch"; done
+          git rm -rqf --pathspec-from-file=../.github/patches/remove.txt
+          git apply --index ../.github/patches/canfa.patch
           cp ../.github/config/mozconfig mozconfig
           echo "Upstream: $base" >> "$GITHUB_STEP_SUMMARY"
 
