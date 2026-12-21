@@ -1,0 +1,125 @@
+# Build Canfa: pinned upstream + .github/patches, with a compiler cache.
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the packages as a pre-release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    name: build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    env:
+      SCCACHE_DIR: ${{ github.workspace }}/.sccache
+      # The repository cache limit is 10 GB, shared by both architectures.
+      SCCACHE_CACHE_SIZE: 4G
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+
+      - name: Fetch pinned upstream and apply Canfa changes
+        run: |
+          base=$(cat .github/patches/upstream-base)
+          git init -q firefox
+          cd firefox
+          git remote add origin https://github.com/mozilla-firefox/firefox.git
+          git fetch -q --depth 1 origin "$base"
+          git checkout -q FETCH_HEAD
+          while read -r path; do git rm -rq "$path"; done < ../.github/patches/remove.txt
+          for patch in ../.github/patches/*.patch; do git apply --index "$patch"; done
+          cp ../.github/config/mozconfig mozconfig
+          echo "Upstream: $base" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Restore compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-${{ matrix.arch }}-${{ github.run_id }}
+          restore-keys: sccache-${{ matrix.arch }}-
+
+      - name: Bootstrap toolchain
+        working-directory: firefox
+        run: |
+          ./mach --no-interactive bootstrap --application-choice browser
+          echo "ac_add_options --with-ccache=$SCCACHE_PATH" >> mozconfig
+
+      - name: Build
+        working-directory: firefox
+        # Leaves time to save the cache if the job is about to hit the 6 hour limit.
+        timeout-minutes: 320
+        run: |
+          start=$(date +%s)
+          ./mach build
+          echo "Build: $(( ($(date +%s) - start) / 60 )) minutes" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Compiler cache statistics
+        if: always()
+        run: '"$SCCACHE_PATH" --show-stats | tee -a "$GITHUB_STEP_SUMMARY" || true'
+
+      - name: Save compiler cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-${{ matrix.arch }}-${{ github.run_id }}
+
+      - name: Package
+        working-directory: firefox
+        run: |
+          ./mach package
+          ls -lh obj-canfa/dist/*.tar.* | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canfa-${{ matrix.arch }}
+          path: firefox/obj-canfa/dist/*.tar.xz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum packages/* > SHA256SUMS
+          gh release create "nightly-${{ github.run_number }}" packages/* SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Canfa nightly ${{ github.run_number }}"

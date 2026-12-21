@@ -16,3 +16,5 @@ Every change is recorded here.
   smoke-tested afterwards). Local artifact build passes; no new startup errors in the second run.
   - Leftover: Android (Fenix, GeckoView) still refers to the removed modules; to be deleted with `mobile/`.
   - Leftover: promotions for the separate Mozilla VPN product remain.
+- Added `build.yml`: pinned upstream plus patches, sccache kept in the Actions cache, optional
+  pre-release. Not run yet.
