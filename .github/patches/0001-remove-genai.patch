@@ -1,0 +1,854 @@
+diff --git a/browser/base/content/browser-context.inc.xhtml b/browser/base/content/browser-context.inc.xhtml
+index bd7ff0c500..c18c0ac36c 100644
+--- a/browser/base/content/browser-context.inc.xhtml
++++ b/browser/base/content/browser-context.inc.xhtml
+@@ -394,13 +394,6 @@
+                 data-l10n-id="main-context-menu-translate-selection"/>
+       <menuitem id="context-translate-page"
+                 data-l10n-id="main-context-menu-translate-page"/>
+-      <menuitem id="context-turn-on-highlight-menu"
+-                data-l10n-id="main-context-menu-turn-on-actions-menu"
+-                hidden="true"/>
+-      <menuitem id="context-previewlink"
+-                data-l10n-id="main-context-menu-preview-link"
+-                />
+-      <menu id="context-ask-chat"/>
+       <menuitem id="context-create-aitab"
+                 data-l10n-id="main-context-menu-create-aitab"
+                 hidden="true"
+diff --git a/browser/base/content/browser-context.js b/browser/base/content/browser-context.js
+index 0f33b500f8..b7f634e296 100644
+--- a/browser/base/content/browser-context.js
++++ b/browser/base/content/browser-context.js
+@@ -73,9 +73,6 @@ document.addEventListener(
+         case "context-copylink":
+           gContextMenu.copyLink();
+           break;
+-        case "context-previewlink":
+-          gContextMenu.previewLink();
+-          break;
+         case "context-stripOnShareLink":
+           gContextMenu.copyStrippedLink();
+           break;
+@@ -224,9 +221,6 @@ document.addEventListener(
+         case "context-translate-page":
+           gContextMenu.translatePage(event).catch(console.error);
+           break;
+-        case "context-turn-on-highlight-menu":
+-          gContextMenu.turnOnHighlightMenu();
+-          break;
+         case "context-create-aitab":
+           gContextMenu.createAITab();
+           break;
+diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
+index 0463fafb8e..9f6819cf27 100644
+--- a/browser/base/content/browser-init.js
++++ b/browser/base/content/browser-init.js
+@@ -1142,11 +1142,6 @@ var gBrowserInit = {
+       gBrowser.removeTabsProgressListener(window.TabsProgressListener);
+     } catch (ex) {}
+ 
+-    // Bug 1952900 to allow switching to unload category without leaking
+-    ChromeUtils.importESModule(
+-      "moz-src:///browser/components/genai/LinkPreview.sys.mjs"
+-    ).LinkPreview.teardown(window);
+-
+     BrowserUtils.callModulesFromCategory(
+       { categoryName: "browser-window-unload", jsGlobal: globalThis },
+       window
+diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
+index 0b1d9fb110..27097c2b71 100644
+--- a/browser/base/content/browser-sets.inc.xhtml
++++ b/browser/base/content/browser-sets.inc.xhtml
+@@ -315,14 +315,6 @@
+     <key id="key_stop_mac" modifiers="accel" data-l10n-id="nav-stop-shortcut" command="Browser:Stop"/>
+ #endif
+ 
+-    <key id="viewGenaiChatSidebarKb"
+-         data-l10n-id="ai-chatbot-sidebar-shortcut"
+-#ifdef XP_MACOSX
+-         modifiers="control"
+-#else
+-         modifiers="accel,alt"
+-#endif
+-         />
+     <key id="viewOpenTabsSidebarKb"
+          data-l10n-id="open-tabs-sidebar-shortcut2"
+ #ifdef XP_MACOSX
+diff --git a/browser/base/content/browser-sets.js b/browser/base/content/browser-sets.js
+index c58dbc7298..1720c61957 100644
+--- a/browser/base/content/browser-sets.js
++++ b/browser/base/content/browser-sets.js
+@@ -403,26 +403,6 @@ document.addEventListener(
+         case "viewBookmarksToolbarKb":
+           BookmarkingUI.toggleBookmarksToolbar("shortcut");
+           break;
+-        case "viewGenaiChatSidebarKb": {
+-          const currentURI = window.gBrowser.selectedBrowser.currentURI;
+-          const isSmartWindowFullPageMode =
+-            AIWindow.isAIWindowContentPage(currentURI);
+-          if (AIWindow.isAIWindowActive(window) && !isSmartWindowFullPageMode) {
+-            lazy.AIWindowUI.toggleSidebar(window);
+-            break;
+-          }
+-
+-          const pref = "browser.ml.chat.enabled";
+-          const enabled = Services.prefs.getBoolPref(pref);
+-          Glean.genaiChatbot.keyboardShortcut.record({
+-            enabled,
+-            sidebar: SidebarController.currentID,
+-          });
+-          if (enabled) {
+-            SidebarController.toggle("viewGenaiChatSidebar");
+-          }
+-          break;
+-        }
+         case "toggleSidebarKb":
+           if (SIDEBAR_REVAMP_ENABLED) {
+             SidebarController.handleToolbarButtonClick().then(() => {
+diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
+index 556b2d44ea..84b189c826 100644
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -71,7 +71,6 @@
+   <link rel="localization" href="browser/browserSets.ftl"/>
+   <link rel="localization" href="browser/firefoxRelay.ftl"/>
+   <link rel="localization" href="browser/firefoxView.ftl"/>
+-  <link rel="localization" href="browser/genai.ftl"/>
+   <link rel="localization" href="browser/identityCredentialNotification.ftl" />
+   <link rel="localization" href="browser/ipProtection.ftl"/>
+   <link rel="localization" href="browser/menubar.ftl"/>
+@@ -110,7 +109,6 @@
+   <link rel="localization" href="browser/miniWindow.ftl"/>
+   <link rel="localization" href="preview/onboarding.ftl"/>
+   <link rel="localization" href="preview/smartTabGroups.ftl"/>
+-  <link rel="localization" href="preview/genai.ftl"/>
+   <link rel="localization" href="preview/remoteControl.ftl"/>
+   <link rel="localization" href="preview/aiWindow.ftl"/>
+   <link rel="localization" href="browser/aiWindow.ftl" />
+diff --git a/browser/base/content/main-popupset.inc.xhtml b/browser/base/content/main-popupset.inc.xhtml
+index 8056357851..5f964333fa 100644
+--- a/browser/base/content/main-popupset.inc.xhtml
++++ b/browser/base/content/main-popupset.inc.xhtml
+@@ -80,11 +80,6 @@
+     <menuitem id="context_duplicateTab" data-lazy-l10n-id="duplicate-tab" data-alt-l10n-id="duplicate-tab2"/>
+     <menuitem id="context_duplicateTabs" data-lazy-l10n-id="duplicate-tabs" data-alt-l10n-id="duplicate-tabs2"/>
+     <menuseparator id="context_tabStateSeparator"/>
+-    <menu id="context_askChat"/>
+-    <!-- Flat "Summarize with AI" item used by the alternate tab context menu layout
+-         in place of the #context_askChat submenu. Populated by
+-         GenAI.buildTabSummarizeItem; hidden by default. -->
+-    <menuitem id="context_askChatSummarize" hidden="true"/>
+     <menuitem id="context_createAITab"
+               hidden="true"
+               data-l10n-id="tab-context-create-aitab"/>
+@@ -249,129 +244,6 @@
+          noautofocus="true"
+          hidden="true" />
+ 
+-  <!-- Starting point for selection actions -->
+-  <panel class="panel-no-padding"
+-         id="selection-shortcut-action-panel"
+-         noautofocus="true"
+-         consumeoutsideclicks="never"
+-         nonnative=""
+-         type="arrow">
+-    <hbox class="panel-subview-body">
+-      <html:moz-button id="copy-action-button"
+-                       hidden="true"
+-                       type="icon ghost"
+-                       data-l10n-id="genai-shortcut-copy-button"/>
+-      <!-- The search label needs the engine and the selection, so it is set
+-           from GenAI.initializeSelectionShortcutPanel rather than here. -->
+-      <html:moz-button id="search-action-button"
+-                       hidden="true"
+-                       type="icon ghost"/>
+-      <html:moz-button id="ai-action-button"/>
+-      <html:span id="more-actions-separator"
+-                 class="more-actions-separator"
+-                 hidden="true"
+-                 aria-hidden="true"/>
+-      <html:span id="copy-action-confirmation"
+-                  class="copy-action-confirmation"
+-                  role="status"
+-                  aria-live="polite">
+-        <html:span class="copy-action-confirmation-icon" aria-hidden="true"/>
+-        <html:span class="copy-action-confirmation-text"/>
+-      </html:span>
+-      <html:moz-button id="more-actions-button"
+-                       hidden="true"
+-                       type="icon ghost"
+-                       data-l10n-id="genai-shortcut-more-actions-button"/>
+-    </hbox>
+-  </panel>
+-
+-
+-  <!-- Shortcut options for Gen AI action -->
+-  <panel class="panel-no-padding"
+-         id="chat-shortcuts-options-panel"
+-         noautofocus="true"
+-         nonnative=""
+-         type="arrow">
+-    <vbox class="panel-subview-body"/>
+-  </panel>
+-
+-  <panel id="selection-more-actions-panel"
+-         role="group"
+-         data-l10n-id="genai-more-actions-panel"
+-         noautofocus="true"
+-         nonnative=""
+-         type="arrow">
+-    <vbox class="panel-subview-body">
+-      <html:moz-toggle id="more-actions-ai-toggle"
+-                       inputlayout="inline-end"
+-                       data-l10n-attrs="label"/>
+-      <html:moz-toggle id="more-actions-search-toggle"
+-                       inputlayout="inline-end"
+-                       data-l10n-id="genai-more-actions-search"
+-                       data-l10n-attrs="label"/>
+-      <html:moz-toggle id="more-actions-copy-toggle"
+-                       inputlayout="inline-end"
+-                       data-l10n-id="genai-more-actions-copy"
+-                       data-l10n-attrs="label"/>
+-      <toolbarseparator/>
+-      <html:p id="more-actions-all-off-notice"
+-              class="more-actions-notice"
+-              role="status"
+-              hidden=""
+-              data-l10n-id="genai-more-actions-all-off-notice">
+-        <html:span class="more-actions-notice-chevron"
+-                   data-l10n-name="chevron"/>
+-      </html:p>
+-      <html:moz-button id="more-actions-manage-settings"
+-                       type="ghost"
+-                       data-l10n-id="genai-more-actions-manage-settings"
+-                       data-l10n-attrs="label"/>
+-    </vbox>
+-  </panel>
+-
+-  <!-- Feature callout for the selection actions. -->
+-  <html:template id="selectionCalloutTemplate">
+-    <panel id="selection-callout-panel"
+-           role="status"
+-           noautofocus="true"
+-           consumeoutsideclicks="never"
+-           nonnative="">
+-      <vbox class="panel-subview-body">
+-        <svg xmlns="http://www.w3.org/2000/svg"
+-             class="selection-callout-shape"
+-             aria-hidden="true">
+-          <defs>
+-            <linearGradient id="selection-callout-edge"
+-                            x1="0.2217" y1="-0.0354" x2="1.0972" y2="0.2903">
+-              <stop class="selection-callout-gradient-start" offset="0"/>
+-              <stop class="selection-callout-gradient-end" offset="0.711538"/>
+-            </linearGradient>
+-          </defs>
+-          <path class="selection-callout-edge"/>
+-        </svg>
+-        <html:div class="selection-callout-content">
+-          <html:p class="selection-callout-title"
+-                  data-l10n-id="genai-selection-callout-title"/>
+-          <html:div class="selection-callout-row">
+-            <html:div class="selection-callout-mark-column">
+-              <html:img class="selection-callout-mark"
+-                        src="chrome://branding/content/about-logo.svg"
+-                        alt=""/>
+-              <html:moz-badge class="selection-callout-new-badge"
+-                              type="new"/>
+-            </html:div>
+-            <html:p class="selection-callout-message"
+-                    data-l10n-id="genai-selection-callout-text">
+-              <html:span class="selection-callout-more-link"
+-                         role="button"
+-                         tabindex="0"
+-                         data-l10n-name="more-actions"/>
+-            </html:p>
+-          </html:div>
+-        </html:div>
+-      </vbox>
+-    </panel>
+-  </html:template>
+ 
+   <html:template id="screenshotsPagePanelTemplate">
+     <box class="screenshotsPagePanel" hidden="true">
+diff --git a/browser/base/content/nsContextMenu.sys.mjs b/browser/base/content/nsContextMenu.sys.mjs
+index 00340aeb8d..8154518e6c 100644
+--- a/browser/base/content/nsContextMenu.sys.mjs
++++ b/browser/base/content/nsContextMenu.sys.mjs
+@@ -17,8 +17,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+     "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
+   DevToolsShim: "chrome://devtools-startup/content/DevToolsShim.sys.mjs",
+   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
+-  GenAI: "moz-src:///browser/components/genai/GenAI.sys.mjs",
+-  LinkPreview: "moz-src:///browser/components/genai/LinkPreview.sys.mjs",
+   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
+   LoginManagerContextMenu:
+     "resource://gre/modules/LoginManagerContextMenu.sys.mjs",
+@@ -585,10 +583,6 @@ export class nsContextMenu {
+       shouldShow && !isWindowPrivate && showContainers
+     );
+     this.showItem("context-openlinkincurrent", this.onPlainTextLink);
+-    this.showItem(
+-      "context-previewlink",
+-      lazy.LinkPreview.shouldShowContextMenu(this)
+-    );
+     let isHiddenTab = !!window.gBrowser?.getTabForBrowser(this.browser)?.hidden;
+     let isPinnedTab = !!window.gBrowser?.getTabForBrowser(this.browser)?.pinned;
+     this.showItem(
+@@ -982,23 +976,6 @@ export class nsContextMenu {
+     this.showAndFormatSearchContextItem();
+     this.showTranslateSelectionItem();
+     this.showTranslatePageItem();
+-    this.showItem(
+-      "context-turn-on-highlight-menu",
+-      !(this.onLink || this.onPlainTextLink) &&
+-        this.isTextSelected &&
+-        !this.onTextInput &&
+-        lazy.GenAI.canTurnOnSelectionMenu(this.window)
+-    );
+-    if (this.onLink || this.onPlainTextLink) {
+-      this.showItem("context-ask-chat", false);
+-    } else {
+-      lazy.GenAI.buildAskChatMenu(document.getElementById("context-ask-chat"), {
+-        browser: this.browser,
+-        selectionInfo: this.selectionInfo,
+-        showItem: this.showItem.bind(this),
+-        source: "page",
+-      });
+-    }
+     this.showItem(
+       "context-create-aitab",
+       lazy.AIWindowMenu.canShowAITabMenu(this.window, [this.browser.currentURI])
+@@ -2424,12 +2401,6 @@ export class nsContextMenu {
+     );
+   }
+ 
+-  previewLink(url = this.linkURL) {
+-    // If we're in a view-source tab, remove the view-source: prefix
+-    url = url.replace(/^view-source:/, "");
+-    lazy.LinkPreview.handleContextMenuClick(url, this);
+-  }
+-
+   /**
+    * Copies a stripped version of a URI to the clipboard.
+    * 'Stripped' means that query parameters for tracking/ link decoration
+@@ -2845,13 +2816,6 @@ export class nsContextMenu {
+     return linkText;
+   }
+ 
+-  turnOnHighlightMenu() {
+-    lazy.GenAI.turnOnSelectionMenu(this.actor.manager, {
+-      screenXDevPx: this.screenXDevPx,
+-      screenYDevPx: this.screenYDevPx,
+-    });
+-  }
+-
+   /**
+    * Displays or hides the translate-selection item in the context menu.
+    */
+diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
+index a1ee5ee8c0..d0a7bb53ac 100644
+--- a/browser/components/BrowserComponents.manifest
++++ b/browser/components/BrowserComponents.manifest
+@@ -77,7 +77,6 @@ category browser-window-load moz-src:///browser/components/customkeys/CustomKeys
+ 
+ category browser-window-delayed-startup moz-src:///browser/components/contentanalysis/content/ContentAnalysis.sys.mjs ContentAnalysis.initialize
+ category browser-window-delayed-startup resource:///modules/HomePage.sys.mjs HomePage.delayedStartup
+-category browser-window-delayed-startup moz-src:///browser/components/genai/LinkPreview.sys.mjs LinkPreview.init
+ category browser-window-delayed-startup moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs ReportBrokenSite.init
+ category browser-window-delayed-startup moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchUIUtils.init
+ category browser-window-delayed-startup moz-src:///browser/components/sharing/SharePageAction.sys.mjs SharePageAction.init
+@@ -210,7 +209,6 @@ category browser-idle-startup resource://gre/modules/Blocklist.sys.mjs Blocklist
+ category browser-idle-startup moz-src:///security/manager/ssl/RemoteSecuritySettings.sys.mjs RemoteSecuritySettings.init
+ category browser-idle-startup moz-src:///browser/components/tabbrowser/TabUnloader.sys.mjs TabUnloader.init
+ category browser-idle-startup moz-src:///browser/components/tabbrowser/TabGroupsToolbarButton.sys.mjs TabGroupsToolbarButton.init
+-category browser-idle-startup moz-src:///browser/components/genai/GenAI.sys.mjs GenAI.init
+ category browser-idle-startup moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs QuickSuggest.init
+ category browser-idle-startup moz-src:///browser/components/urlbar/QuickActionsLoaderMessaging.sys.mjs QuickActionsLoaderMessaging.init
+ category browser-idle-startup moz-src:///browser/components/urlbar/UrlbarSearchTermsPersistence.sys.mjs UrlbarSearchTermsPersistence.init
+diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
+index afb228c91a..2e8fc2577f 100644
+--- a/browser/components/DesktopActorRegistry.sys.mjs
++++ b/browser/components/DesktopActorRegistry.sys.mjs
+@@ -623,63 +623,6 @@ let JSWINDOWACTORS = {
+     safeForUntrustedWebProcess: true,
+   },
+ 
+-  GenAI: {
+-    parent: {
+-      esModuleURI: "moz-src:///browser/components/genai/GenAIParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "moz-src:///browser/components/genai/GenAIChild.sys.mjs",
+-      events: {
+-        mousedown: {},
+-        mouseup: {},
+-      },
+-    },
+-    allFrames: true,
+-    onAddActor(register, unregister) {
+-      let isRegistered = false;
+-
+-      // Register the actor if an external chat provider is set, page summarization is enabled, shortcuts are enabled, or the selection menu is enabled.
+-      const maybeRegister = () => {
+-        if (
+-          Services.prefs.getCharPref("browser.ml.chat.provider", "") ||
+-          Services.prefs.getBoolPref("browser.ml.chat.page") ||
+-          Services.prefs.getBoolPref("browser.ml.chat.shortcuts") ||
+-          Services.prefs.getBoolPref("browser.ml.chat.shortcuts.smartwindow") ||
+-          (Services.prefs.getBoolPref(
+-            "browser.highlightToSearch.featureGate"
+-          ) &&
+-            Services.prefs.getBoolPref("browser.highlightToSearch.enabled"))
+-        ) {
+-          if (!isRegistered) {
+-            register();
+-            isRegistered = true;
+-          }
+-        } else if (isRegistered) {
+-          unregister();
+-          isRegistered = false;
+-        }
+-      };
+-
+-      Services.prefs.addObserver("browser.ml.chat.page", maybeRegister);
+-      Services.prefs.addObserver("browser.ml.chat.provider", maybeRegister);
+-      Services.prefs.addObserver("browser.ml.chat.shortcuts", maybeRegister);
+-      Services.prefs.addObserver(
+-        "browser.ml.chat.shortcuts.smartwindow",
+-        maybeRegister
+-      );
+-      Services.prefs.addObserver(
+-        "browser.highlightToSearch.featureGate",
+-        maybeRegister
+-      );
+-      Services.prefs.addObserver(
+-        "browser.highlightToSearch.enabled",
+-        maybeRegister
+-      );
+-      maybeRegister();
+-    },
+-    safeForUntrustedWebProcess: true,
+-  },
+-
+   LightweightTheme: {
+     child: {
+       esModuleURI: "resource:///actors/LightweightThemeChild.sys.mjs",
+@@ -703,7 +646,6 @@ let JSWINDOWACTORS = {
+       "chrome://browser/content/sidebar/sidebar-customize.html",
+       "chrome://browser/content/sidebar/sidebar-syncedtabs.html",
+       "chrome://browser/content/sidebar/sidebar-opentabs.html",
+-      "chrome://browser/content/genai/chat.html",
+       "about:firefoxview",
+       "about:editprofile",
+       "about:deleteprofile",
+@@ -735,34 +677,6 @@ let JSWINDOWACTORS = {
+     safeForUntrustedWebProcess: true,
+   },
+ 
+-  LinkPreview: {
+-    parent: {
+-      esModuleURI:
+-        "moz-src:///browser/components/genai/LinkPreviewParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI:
+-        "moz-src:///browser/components/genai/LinkPreviewChild.sys.mjs",
+-    },
+-    includeChrome: true,
+-    enablePreference: "browser.ml.linkPreview.enabled",
+-    safeForUntrustedWebProcess: true,
+-  },
+-
+-  PageAssist: {
+-    parent: {
+-      esModuleURI:
+-        "moz-src:///browser/components/genai/PageAssistParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI:
+-        "moz-src:///browser/components/genai/PageAssistChild.sys.mjs",
+-    },
+-    includeChrome: true,
+-    enablePreference: "browser.ml.pageAssist.enabled",
+-    safeForUntrustedWebProcess: true,
+-  },
+-
+   PageInfo: {
+     child: {
+       esModuleURI: "resource:///actors/PageInfoChild.sys.mjs",
+diff --git a/browser/components/moz.build b/browser/components/moz.build
+index 8c024af924..227033863f 100644
+--- a/browser/components/moz.build
++++ b/browser/components/moz.build
+@@ -40,7 +40,6 @@ DIRS += [
+     "enterprisepolicies",
+     "extensions",
+     "firefoxview",
+-    "genai",
+     "ipprotection",
+     "messagepreview",
+     "migration",
+diff --git a/browser/components/sidebar/browser-sidebar.js b/browser/components/sidebar/browser-sidebar.js
+index 1f2d3fe2ca..e43e4386c1 100644
+--- a/browser/components/sidebar/browser-sidebar.js
++++ b/browser/components/sidebar/browser-sidebar.js
+@@ -15,8 +15,6 @@ const { DeferredTask } = ChromeUtils.importESModule(
+ const toolsNameMap = {
+   viewOpenTabsSidebar: "opentabs",
+   viewBookmarksSidebar: "bookmarks",
+-  viewGenaiChatSidebar: "aichat",
+-  viewGenaiPageAssistSidebar: "aipageassist",
+   viewHistorySidebar: "history",
+   viewTabsSidebar: "syncedtabs",
+   viewCPMSidebar: "passwords",
+@@ -191,41 +189,6 @@ var SidebarController = {
+       ],
+     ]);
+ 
+-    this.registerPrefSidebar(
+-      "browser.ml.chat.enabled",
+-      "viewGenaiChatSidebar",
+-      {
+-        name: "aichat",
+-        elementId: "sidebar-switcher-genai-chat",
+-        url: "chrome://browser/content/genai/chat.html",
+-        keyId: "viewGenaiChatSidebarKb",
+-        menuId: "menu_genaiChatSidebar",
+-        menuL10nId: "menu-view-genai-chat",
+-        // Bug 1900915 to expose as conditional tool
+-        revampL10nId: "sidebar-menu-genai-chat-label",
+-        iconUrl: "chrome://global/skin/icons/highlights.svg",
+-        gleanClickEvent: Glean.sidebar.chatbotIconClick,
+-        toolContextMenuId: "aichat",
+-        hasCustomHeader: true,
+-        permissions: true,
+-        hideInAIWindow: true,
+-      }
+-    );
+-
+-    this.registerPrefSidebar(
+-      "browser.ml.pageAssist.enabled",
+-      "viewGenaiPageAssistSidebar",
+-      {
+-        name: "aipageassist",
+-        elementId: "sidebar-switcher-genai-page-assist",
+-        url: "chrome://browser/content/genai/pageAssist.html",
+-        menuId: "menu_genaiPageAssistSidebar",
+-        menuL10nId: "menu-view-genai-page-assist",
+-        revampL10nId: "sidebar-menu-genai-page-assist-label",
+-        iconUrl: "chrome://browser/skin/reader-mode.svg",
+-      }
+-    );
+-
+     this.registerPrefSidebar(
+       "browser.contextual-password-manager.enabled",
+       "viewCPMSidebar",
+diff --git a/browser/components/sidebar/sidebar-customize.html b/browser/components/sidebar/sidebar-customize.html
+index 39bb750807..3996bae0ea 100644
+--- a/browser/components/sidebar/sidebar-customize.html
++++ b/browser/components/sidebar/sidebar-customize.html
+@@ -14,7 +14,6 @@
+     <title data-l10n-id="sidebar-customize-title"></title>
+     <link rel="localization" href="branding/brand.ftl" />
+     <link rel="localization" href="browser/sidebar.ftl" />
+-    <link rel="localization" href="preview/genai.ftl" />
+     <link
+       rel="stylesheet"
+       href="chrome://browser/content/sidebar/sidebar.css"
+diff --git a/browser/components/sidebar/sidebar-customize.mjs b/browser/components/sidebar/sidebar-customize.mjs
+index 0f889f7750..ff0dce023c 100644
+--- a/browser/components/sidebar/sidebar-customize.mjs
++++ b/browser/components/sidebar/sidebar-customize.mjs
+@@ -15,8 +15,6 @@ const { XPCOMUtils } = ChromeUtils.importESModule(
+ );
+ 
+ const l10nMap = new Map([
+-  ["viewGenaiChatSidebar", "sidebar-menu-genai-chat-label"],
+-  ["viewGenaiPageAssistSidebar", "sidebar-menu-genai-page-assist-label"],
+   ["viewHistorySidebar", "sidebar-menu-history-label"],
+   ["viewTabsSidebar", "sidebar-menu-synced-tabs-label"],
+   ["viewBookmarksSidebar", "sidebar-menu-bookmarks-label"],
+@@ -148,11 +146,6 @@ export class SidebarCustomize extends SidebarPage {
+     e.preventDefault();
+     this.getWindow().SidebarController.toggleTool(commandID);
+     switch (commandID) {
+-      case "viewGenaiChatSidebar":
+-        Glean.sidebarCustomize.chatbotEnabled.record({
+-          checked: e.target.checked,
+-        });
+-        break;
+       case "viewTabsSidebar":
+         Glean.sidebarCustomize.syncedTabsEnabled.record({
+           checked: e.target.checked,
+diff --git a/browser/components/sidebar/sidebar-main.mjs b/browser/components/sidebar/sidebar-main.mjs
+index 527846059e..fdb79d9850 100644
+--- a/browser/components/sidebar/sidebar-main.mjs
++++ b/browser/components/sidebar/sidebar-main.mjs
+@@ -26,7 +26,6 @@ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
+   ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
+-  GenAI: "moz-src:///browser/components/genai/GenAI.sys.mjs",
+ });
+ 
+ /**
+@@ -59,7 +58,7 @@ export default class SidebarMain extends MozLitElement {
+   get fluentStrings() {
+     if (!this._fluentStrings) {
+       this._fluentStrings = new Localization(
+-        ["browser/sidebar.ftl", "preview/genai.ftl"],
++        ["browser/sidebar.ftl"],
+         true
+       );
+     }
+@@ -80,7 +79,6 @@ export default class SidebarMain extends MozLitElement {
+     this.contextMenuTarget = null;
+     this.expanded = false;
+     this.clickCounts = {
+-      genai: 0,
+       totalToolsMinusGenai: 0,
+     };
+     this.shouldShowOverflowButton = false;
+@@ -105,13 +103,6 @@ export default class SidebarMain extends MozLitElement {
+       openl10nId: "sidebar-menu-open-bookmarks-tooltip",
+       close10nId: "sidebar-menu-close-bookmarks-tooltip",
+     },
+-    viewGenaiChatSidebar: {
+-      shortcutId: "viewGenaiChatSidebarKb",
+-      openl10nId: "sidebar-menu-open-ai-chatbot-tooltip-generic",
+-      close10nId: "sidebar-menu-close-ai-chatbot-tooltip-generic",
+-      openProviderl10nId: "sidebar-menu-open-ai-chatbot-provider-tooltip",
+-      closeProviderl10nId: "sidebar-menu-close-ai-chatbot-provider-tooltip",
+-    },
+   };
+ 
+   connectedCallback() {
+@@ -415,15 +406,6 @@ export default class SidebarMain extends MozLitElement {
+       .forEach(node => node.remove());
+ 
+     const menuBuilders = {
+-      aichat: async () => {
+-        if (Services.prefs.getBoolPref("browser.ml.chat.page")) {
+-          await lazy.GenAI.buildAskChatMenu(this._contextMenu, {
+-            browser: window.gBrowser.selectedBrowser,
+-            selectionInfo: null,
+-            source: "tool",
+-          });
+-        }
+-      },
+     };
+ 
+     const builder = menuBuilders[toolId];
+@@ -677,11 +659,7 @@ export default class SidebarMain extends MozLitElement {
+   };
+ 
+   async checkShouldShowCalloutSurveys(view) {
+-    if (view == "viewGenaiChatSidebar") {
+-      this.clickCounts.genai++;
+-    } else {
+-      this.clickCounts.totalToolsMinusGenai++;
+-    }
++    this.clickCounts.totalToolsMinusGenai++;
+ 
+     await lazy.ASRouter.waitForInitialized;
+     lazy.ASRouter.sendTriggerMessage({
+@@ -786,15 +764,6 @@ export default class SidebarMain extends MozLitElement {
+   }
+ 
+   getEntrypointValues(action) {
+-    let providerInfo;
+-    if (action.view === "viewGenaiChatSidebar") {
+-      providerInfo = lazy.GenAI.currentChatProviderInfo;
+-      action.iconUrl = providerInfo.iconUrl;
+-      // Sets the tooltip text for the action based on the chatbot provider's name.
+-      // This tooltip text is also used to set the action label
+-      action.tooltiptext = providerInfo.name;
+-    }
+-
+     if (action.disabled || action.hidden) {
+       return null;
+     }
+@@ -819,17 +788,6 @@ export default class SidebarMain extends MozLitElement {
+       let l10nId = isActiveView ? close10nId : openl10nId;
+       let tooltipData = {};
+ 
+-      if (action.view === "viewGenaiChatSidebar") {
+-        const provider = providerInfo?.name;
+-
+-        if (provider) {
+-          tooltipData.provider = provider;
+-          l10nId = isActiveView
+-            ? tooltipInfo.closeProviderl10nId
+-            : tooltipInfo.openProviderl10nId;
+-        }
+-      }
+-
+       tooltipData.shortcut = lazy.ShortcutUtils.prettifyShortcut(shortcutKey);
+ 
+       tooltip = this.fluentStrings.formatValueSync(l10nId, tooltipData);
+diff --git a/browser/components/sidebar/sidebar-panel-header.mjs b/browser/components/sidebar/sidebar-panel-header.mjs
+index 9938965e16..bb64aa18cf 100644
+--- a/browser/components/sidebar/sidebar-panel-header.mjs
++++ b/browser/components/sidebar/sidebar-panel-header.mjs
+@@ -26,7 +26,7 @@ export class SidebarPanelHeader extends MozLitElement {
+     switcher: "sidebar-panel-switcher",
+   };
+ 
+-  #l10n = new Localization(["browser/sidebar.ftl", "preview/genai.ftl"], true);
++  #l10n = new Localization(["browser/sidebar.ftl"], true);
+ 
+   closeSidebarPanel(e) {
+     e.preventDefault();
+diff --git a/browser/components/storybook/.storybook/main.mjs b/browser/components/storybook/.storybook/main.mjs
+index 6be0fa3269..2c4296d678 100644
+--- a/browser/components/storybook/.storybook/main.mjs
++++ b/browser/components/storybook/.storybook/main.mjs
+@@ -50,8 +50,6 @@ const storyPatterns = [
+   `${projectRoot}/browser/components/webrtc/content/**/*.stories.mjs`,
+   // AI Window components stories
+   `${projectRoot}/browser/components/aiwindow/ui/**/*.stories.mjs`,
+-  // Genai components stories
+-  `${projectRoot}/browser/components/genai/content/**/*.stories.mjs`,
+   // Multiline editor components stories
+   `${projectRoot}/browser/components/multilineeditor/**/*.stories.@(mjs|md)`,
+   // Trust Panel components stories
+diff --git a/browser/components/tabbrowser/content/tab-context-menu.mjs b/browser/components/tabbrowser/content/tab-context-menu.mjs
+index 6aaee2217e..2b06c61b29 100644
+--- a/browser/components/tabbrowser/content/tab-context-menu.mjs
++++ b/browser/components/tabbrowser/content/tab-context-menu.mjs
+@@ -14,7 +14,6 @@ const lazy = XPCOMUtils.declareLazy({
+   ContentSharingUtils:
+     "moz-src:///browser/components/sharing/ContentSharingUtils.sys.mjs",
+   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
+-  GenAI: "moz-src:///browser/components/genai/GenAI.sys.mjs",
+   MenuSectionLayout: "resource:///modules/MenuSectionLayout.sys.mjs",
+   MiniWindowManager:
+     "moz-src:///browser/components/miniwindow/MiniWindowManager.sys.mjs",
+@@ -150,16 +149,8 @@ export const TabContextMenu = {
+         },
+         {
+           name: "ai",
+-          /*
+-           * #context_askChatSummarize is the alt layout's flat summarize item;
+-           * placed after the separator (hidden here) so #context_askChat keeps
+-           * #context_aiSeparator as its next sibling, which buildTabMenu toggles
+-           * together with the submenu.
+-           */
+           items: [
+-            "#context_askChat",
+             "#context_aiSeparator",
+-            "#context_askChatSummarize",
+             "#context_createAITab",
+           ],
+         },
+@@ -327,7 +318,6 @@ export const TabContextMenu = {
+           items: [
+             ["#context_bookmarkSelectedTabs", "#context_bookmarkTab"],
+             ["#context_addNote", "#context_editNote"],
+-            "#context_askChatSummarize",
+             "#context_createAITab",
+             "#context_tabToolsSeparator",
+           ],
+@@ -364,11 +354,6 @@ export const TabContextMenu = {
+             "#context_fullscreenExit",
+           ],
+         },
+-        {
+-          /* Items that have no place in this layout and should always be hidden */
+-          name: "unused",
+-          items: ["#context_askChat"],
+-        },
+         {
+           /*
+            * WebExtension menu items are appended to the end of the tab context
+@@ -929,22 +914,6 @@ export const TabContextMenu = {
+     contextUnpinSelectedTabs.hidden =
+       !this.contextTab.pinned || !this.multiselected;
+ 
+-    // Build Ask Chat items. The classic layout shows the full ask-chat submenu
+-    // (#context_askChat); the alt layout shows only a flat "Summarize Page" item
+-    // (#context_askChatSummarize). Hide whichever one this layout doesn't use so
+-    // a pref toggle reverses cleanly.
+-    if (!this._altTabContextMenu) {
+-      byId("context_askChatSummarize").hidden = true;
+-      lazy.GenAI.buildTabMenu(byId("context_askChat"), this);
+-    } else {
+-      byId("context_askChat").hidden = true;
+-      // In the alt layout #context_aiSeparator is reused as the divider after
+-      // the open-and-organize group, so keep it shown (the classic ask-chat
+-      // path would otherwise hide it together with #context_askChat).
+-      byId("context_aiSeparator").hidden = false;
+-      lazy.GenAI.buildTabSummarizeItem(byId("context_askChatSummarize"), this);
+-    }
+-
+     byId("context_createAITab").hidden = !lazy.AIWindowMenu.canShowAITabMenu(
+       window,
+       this.contextTabs.map(tab => tab.linkedBrowser.currentURI)
+diff --git a/browser/components/tabbrowser/content/tabgroup-menu.mjs b/browser/components/tabbrowser/content/tabgroup-menu.mjs
+index 7363eead43..7282f1bcf7 100644
+--- a/browser/components/tabbrowser/content/tabgroup-menu.mjs
++++ b/browser/components/tabbrowser/content/tabgroup-menu.mjs
+@@ -27,13 +27,6 @@ const lazy = XPCOMUtils.declareLazy({
+     "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs",
+ });
+ 
+-ChromeUtils.importESModule(
+-  "chrome://browser/content/genai/content/model-optin.mjs",
+-  {
+-    global: "current",
+-  }
+-);
+-
+ export class MozTabbrowserTabGroupMenu extends MozXULElement {
+   /** @type {TabGroupColor[]} */
+   static COLORS = [
+diff --git a/browser/locales/jar.mn b/browser/locales/jar.mn
+index 4dd0b3723f..45403c4701 100644
+--- a/browser/locales/jar.mn
++++ b/browser/locales/jar.mn
+@@ -11,7 +11,6 @@
+   preview/interventions.ftl                        (../components/urlbar/content/interventions.ftl)
+   preview/enUS-searchFeatures.ftl                  (../components/urlbar/content/enUS-searchFeatures.ftl)
+   preview/onboarding.ftl                           (../components/aboutwelcome/content/onboarding.ftl)
+-  preview/genai.ftl                                (../components/genai/content/genai.ftl)
+   preview/credentialChooser.ftl                    (../../toolkit/components/credentialmanagement/credentialChooser.ftl)
+   browser                                          (%browser/**/*.ftl)
+   preview/aiWindow.ftl                             (../locales-preview/aiWindow.ftl)
+diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
+index 52d3e20c67..6b70c9ec17 100644
+--- a/toolkit/components/glean/metrics_index.py
++++ b/toolkit/components/glean/metrics_index.py
+@@ -126,7 +126,6 @@ firefox_desktop_metrics = [
+     "browser/components/downloads/metrics.yaml",
+     "browser/components/extensions/metrics.yaml",
+     "browser/components/firefoxview/metrics.yaml",
+-    "browser/components/genai/metrics.yaml",
+     "browser/components/ipprotection/metrics.yaml",
+     "browser/components/metrics.yaml",
+     "browser/components/migration/metrics.yaml",
+diff --git a/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs b/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
+index a792ce1f03..9130161914 100644
+--- a/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
++++ b/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
+@@ -48,7 +48,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
+   FxAccounts: "resource://gre/modules/FxAccounts.sys.mjs",
+   // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
+-  GenAI: "moz-src:///browser/components/genai/GenAI.sys.mjs",
+   ICON_CATALOG:
+     // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
+     "moz-src:///browser/components/shell/CustomIconManager.sys.mjs",
+@@ -1248,11 +1247,6 @@ export const SpecialMessageActions = {
+         window.gURLBar.searchMode = action.data;
+         window.gURLBar.focus();
+         break;
+-      case "SUMMARIZE_PAGE": {
+-        const entry = action.data ?? "message";
+-        await lazy.GenAI.summarizeCurrentPage(window, entry);
+-        break;
+-      }
+       case "OPEN_ORGANIZE_TABS_PANEL":
+         lazy.AutoTabGrouping.toggleGroupTabsPanel(window, {
+           source: action.data?.source ?? "message",
