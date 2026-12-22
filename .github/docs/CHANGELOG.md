@@ -49,3 +49,9 @@ Every change is recorded here.
   bootstrap on the untouched tree first, then applies the removals, and builds with bootstrap disabled.
 - Merged Codex's AI Window, Mini Window, Sidebar and Firefox View removal. **Known broken:** the browser
   window no longer initializes tabs (`selectedTab is null`, `CustomizableUI is not defined`); to be fixed.
+- Third CI run: clang 20 now found (installed from apt.llvm.org); system development packages and
+  `cbindgen` added, since the bootstrap download path is gone with `taskcluster/`.
+- Merged Codex's Translations, Backup and Tab Notes removal and Antigravity's fixes for the window
+  initialisation after the sidebar removal (restored an over-deleted `CustomizableUI.sys.mjs`, removed the
+  vertical-tabs area). Local artifact build passes and the headless window starts with no new errors
+  besides DevTools registrations that come from the prebuilt C++ part.
