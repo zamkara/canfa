@@ -50,9 +50,6 @@ jobs:
           git remote add origin https://github.com/mozilla-firefox/firefox.git
           git fetch -q --depth 1 origin "$base"
           git checkout -q FETCH_HEAD
-          git rm -rqf --pathspec-from-file=../.github/patches/remove.txt
-          git apply --index ../.github/patches/canfa.patch
-          cp ../.github/config/mozconfig mozconfig
           echo "Upstream: $base" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: mozilla-actions/sccache-action@v0.0.9
@@ -64,10 +61,19 @@ jobs:
           key: sccache-${{ matrix.arch }}-${{ github.run_id }}
           restore-keys: sccache-${{ matrix.arch }}-
 
+      # Toolchain definitions live in the upstream CI task files, which Canfa removes,
+      # so the toolchains are fetched while the tree is still untouched.
       - name: Bootstrap toolchain
         working-directory: firefox
+        run: ./mach --no-interactive bootstrap --application-choice browser
+
+      - name: Apply Canfa changes
+        working-directory: firefox
         run: |
-          ./mach --no-interactive bootstrap --application-choice browser
+          git rm -rqf --pathspec-from-file=../.github/patches/remove.txt
+          git apply --index ../.github/patches/canfa.patch
+          cp ../.github/config/mozconfig mozconfig
+          echo "ac_add_options --disable-bootstrap" >> mozconfig
           echo "ac_add_options --with-ccache=$SCCACHE_PATH" >> mozconfig
 
       - name: Build

@@ -44,3 +44,8 @@ Every change is recorded here.
   (`taskcluster`, `mobile/android`, Talos, Raptor), so bootstrap crashed and no toolchain was fetched.
   Removed those entries. Also removed newtab, about:home registration and Pocket (Antigravity), and
   pruned build manifests and the Glean index of deleted files.
+- Second CI run failed again: bootstrap fetches toolchains (clang 20 and others) from definitions in the
+  upstream `taskcluster/` directory, which was removed, so only clang 18 was found. The workflow now runs
+  bootstrap on the untouched tree first, then applies the removals, and builds with bootstrap disabled.
+- Merged Codex's AI Window, Mini Window, Sidebar and Firefox View removal. **Known broken:** the browser
+  window no longer initializes tabs (`selectedTab is null`, `CustomizableUI is not defined`); to be fixed.
