@@ -930,7 +930,7 @@ index fcde5c31b1..fb804d94aa 100644
        .getElementById("trustpanel-popup-multiView")
        .showSubView("trustpanel-siteIssueView", event.target);
 diff --git a/browser/base/content/browser.js b/browser/base/content/browser.js
-index a4bc1cc573..d056084a05 100644
+index a4bc1cc573..d30839755c 100644
 --- a/browser/base/content/browser.js
 +++ b/browser/base/content/browser.js
 @@ -80,8 +80,6 @@ ChromeUtils.defineESModuleGetters(this, {
@@ -942,7 +942,15 @@ index a4bc1cc573..d056084a05 100644
    SearchUIUtils: "moz-src:///browser/components/search/SearchUIUtils.sys.mjs",
    SelectableProfileService:
      "resource:///modules/profiles/SelectableProfileService.sys.mjs",
-@@ -432,7 +430,7 @@ ChromeUtils.defineLazyGetter(this, "PopupNotifications", () => {
+@@ -111,7 +109,6 @@ ChromeUtils.defineESModuleGetters(this, {
+   ToolbarIconColor: "moz-src:///browser/themes/ToolbarIconColor.sys.mjs",
+   TranslationsParent: "resource://gre/actors/TranslationsParent.sys.mjs",
+   UIDensityTelemetry: "moz-src:///browser/modules/UIDensityTelemetry.sys.mjs",
+-  UITour: "moz-src:///browser/components/uitour/UITour.sys.mjs",
+   UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
+   URILoadingHelper: "resource:///modules/URILoadingHelper.sys.mjs",
+   UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
+@@ -432,7 +429,7 @@ ChromeUtils.defineLazyGetter(this, "PopupNotifications", () => {
      // including the virtual focus in the results popup, and the URL is being
      // edited or the page proxy state is invalid while async tab switching.
      let shouldSuppress = () => {
@@ -951,7 +959,7 @@ index a4bc1cc573..d056084a05 100644
        // popups like CFRs should not automatically be suppressed when the address
        // bar has focus on these pages as it disrupts user navigation using FN+F6.
        // See `UrlbarInput.setURI()` where pageproxystate is set to "invalid" for
-@@ -612,20 +610,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
+@@ -612,20 +609,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
    }
  );
  
@@ -972,7 +980,7 @@ index a4bc1cc573..d056084a05 100644
  customElements.setElementCreationCallback("webrtc-preview", () => {
    ChromeUtils.importESModule(
      "chrome://browser/content/webrtc/webrtc-preview.mjs",
-@@ -769,7 +753,6 @@ var gPageIcons = {
+@@ -769,7 +752,6 @@ var gPageIcons = {
    "about:home": "chrome://branding/content/icon32.png",
    "about:newtab": "chrome://branding/content/icon32.png",
    "about:opentabs": "chrome://branding/content/icon32.png",
@@ -980,7 +988,7 @@ index a4bc1cc573..d056084a05 100644
    "about:privatebrowsing": "chrome://browser/skin/privatebrowsing/favicon.svg",
  };
  
-@@ -781,7 +764,6 @@ var gInitialPages = [
+@@ -781,7 +763,6 @@ var gInitialPages = [
    "about:opentabs",
    "about:privatebrowsing",
    "about:sessionrestore",
@@ -988,7 +996,7 @@ index a4bc1cc573..d056084a05 100644
    "about:welcomeback",
    "chrome://browser/content/blanktab.html",
  ];
-@@ -3897,11 +3879,6 @@ function CanCloseWindow() {
+@@ -3897,11 +3878,6 @@ function CanCloseWindow() {
    return true;
  }
  
@@ -1000,7 +1008,7 @@ index a4bc1cc573..d056084a05 100644
  function WindowIsClosing(event) {
    let source;
    if (event) {
-@@ -3919,12 +3896,6 @@ function WindowIsClosing(event) {
+@@ -3919,12 +3895,6 @@ function WindowIsClosing(event) {
      return false;
    }
  
@@ -1013,7 +1021,7 @@ index a4bc1cc573..d056084a05 100644
    // In theory we should exit here and the Window's internal Close
    // method should trigger canClose on BrowserDOMWindow. However, by
    // that point it's too late to be able to show a prompt for
-@@ -3938,92 +3909,6 @@ function WindowIsClosing(event) {
+@@ -3938,92 +3908,6 @@ function WindowIsClosing(event) {
    // prompt even when it's not actually shown.
    window.skipNextCanClose = true;
  
@@ -1106,7 +1114,7 @@ index a4bc1cc573..d056084a05 100644
    // The quit request has yet to fire. If that request ultimately gets vetoed,
    // we don't want to leave skipNextCanClose set to true since the window would
    // survive with beforeunload permanently suppressed.
-@@ -5101,16 +4986,6 @@ var ConfirmationHint = {
+@@ -5101,16 +4985,6 @@ var ConfirmationHint = {
      MozXULElement.insertFTLIfNeeded("toolkit/branding/brandings.ftl");
      MozXULElement.insertFTLIfNeeded("browser/confirmationHints.ftl");
  
@@ -1124,7 +1132,7 @@ index a4bc1cc573..d056084a05 100644
      if (messageId === "confirmation-hint-digest-updated") {
        MozXULElement.insertFTLIfNeeded("preview/aiWindow.ftl");
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..2834b5604a 100644
+index 32d6987b65..2fb537f9eb 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -120,7 +120,6 @@
@@ -1135,6 +1143,14 @@ index 32d6987b65..2834b5604a 100644
    "SearchUIUtils",
    "SessionStartup",
    "SessionStore",
+@@ -138,7 +137,6 @@
+   "TelemetryEnvironment",
+   "TranslationsParent",
+   "UIDensityTelemetry",
+-  "UITour",
+   "UpdateUtils",
+   "URILoadingHelper",
+   "UrlbarPrefs",
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
 index 556b2d44ea..c1fb1ee318 100644
 --- a/browser/base/content/browser.xhtml
@@ -1182,7 +1198,7 @@ index bf9c45905a..8e6f7bf479 100644
    <html:link rel="localization" href="toolkit/branding/brandings.ftl"/>
    <html:link rel="localization" href="toolkit/global/textActions.ftl"/>
 diff --git a/browser/base/content/main-popupset.inc.xhtml b/browser/base/content/main-popupset.inc.xhtml
-index 8056357851..320404a0ce 100644
+index 8056357851..5ea06cc7ae 100644
 --- a/browser/base/content/main-popupset.inc.xhtml
 +++ b/browser/base/content/main-popupset.inc.xhtml
 @@ -80,11 +80,6 @@
@@ -1334,6 +1350,51 @@ index 8056357851..320404a0ce 100644
    <html:template id="invalidFormTemplate">
      <!-- for invalid form error message -->
      <panel id="invalid-form-popup" type="arrow" orient="vertical" noautofocus="true" level="parent" locationspecific="true">
+@@ -425,44 +290,6 @@
+     </panel>
+   </html:template>
+ 
+-  <html:template id="UITourTooltipTemplate">
+-    <!-- UI tour experience -->
+-    <panel id="UITourTooltip"
+-           type="arrow"
+-           noautofocus="true"
+-           noautohide="true"
+-           align="start"
+-           orient="vertical"
+-           role="alert">
+-     <vbox>
+-      <hbox id="UITourTooltipBody">
+-        <image id="UITourTooltipIcon"/>
+-        <vbox flex="1">
+-          <hbox id="UITourTooltipTitleContainer">
+-            <label id="UITourTooltipTitle" flex="1"/>
+-            <toolbarbutton id="UITourTooltipClose" class="close-icon"
+-                           data-l10n-id="ui-tour-info-panel-close"/>
+-          </hbox>
+-          <description id="UITourTooltipDescription" flex="1"/>
+-        </vbox>
+-      </hbox>
+-      <hbox id="UITourTooltipButtons" flex="1" align="center"/>
+-     </vbox>
+-    </panel>
+-  </html:template>
+-  <html:template id="UITourHighlightTemplate">
+-    <!-- type="default" forces frames to be created so that the panel's size can be determined -->
+-    <panel id="UITourHighlightContainer"
+-           type="default"
+-           noautofocus="true"
+-           noautohide="true"
+-           flip="none"
+-           consumeoutsideclicks="false"
+-           level="top">
+-      <box id="UITourHighlight"></box>
+-    </panel>
+-  </html:template>
+-
+   <html:template id="dialogStackTemplate">
+     <stack class="dialogStack tab-dialog-box" hidden="true">
+       <vbox class="dialogTemplate dialogOverlay" topmost="true" hidden="true">
 diff --git a/browser/base/content/navigator-toolbox.js b/browser/base/content/navigator-toolbox.js
 index 28d6343b34..068d553df2 100644
 --- a/browser/base/content/navigator-toolbox.js
@@ -2134,7 +2195,7 @@ index afa6a6f9f3..44e9e3dc34 100644
  
    /**
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
-index afb228c91a..b03bb61b85 100644
+index afb228c91a..b2f1572a0c 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
 @@ -130,22 +130,6 @@ let JSWINDOWACTORS = {
@@ -2403,6 +2464,29 @@ index afb228c91a..b03bb61b85 100644
    SwitchDocumentDirection: {
      child: {
        esModuleURI: "resource:///actors/SwitchDocumentDirectionChild.sys.mjs",
+@@ -1069,22 +882,6 @@ let JSWINDOWACTORS = {
+     safeForUntrustedWebProcess: true,
+   },
+ 
+-  UITour: {
+-    parent: {
+-      esModuleURI: "moz-src:///browser/components/uitour/UITourParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "moz-src:///browser/components/uitour/UITourChild.sys.mjs",
+-      events: {
+-        mozUITour: { wantUntrusted: true },
+-      },
+-    },
+-
+-    enablePreference: "browser.uitour.enabled",
+-    messageManagerGroups: ["browsers"],
+-    safeForUntrustedWebProcess: true,
+-  },
+-
+   Urlbar: {
+     parent: {
+       esModuleURI:
 diff --git a/browser/components/ProfileDataUpgrader.sys.mjs b/browser/components/ProfileDataUpgrader.sys.mjs
 index f6745f936c..e0b9561e49 100644
 --- a/browser/components/ProfileDataUpgrader.sys.mjs
@@ -2440,7 +2524,7 @@ index f6745f936c..e0b9561e49 100644
        existingDataVersion < 187 &&
        !Services.prefs.prefHasUserValue("sidebar.openTabsPanel.enabled")
 diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
-index d3f1d384a0..c895cfd6cd 100644
+index d3f1d384a0..e4ede31dd2 100644
 --- a/browser/components/about/AboutRedirector.cpp
 +++ b/browser/components/about/AboutRedirector.cpp
 @@ -15,13 +15,9 @@
@@ -2482,10 +2566,12 @@ index d3f1d384a0..c895cfd6cd 100644
      {"opentabs", "chrome://browser/content/tabbrowser/opentabs.html",
       nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
           nsIAboutModule::HIDE_FROM_ABOUTABOUT},
-@@ -162,11 +147,6 @@ static const RedirEntry kRedirMap[] = {
+@@ -160,13 +145,6 @@ static const RedirEntry kRedirMap[] = {
+     {"tabcrashed", "chrome://browser/content/aboutTabCrashed.xhtml",
+      nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
           nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::HIDE_FROM_ABOUTABOUT},
-     {"unloads", "chrome://browser/content/tabunloader/aboutUnloads.html",
-      nsIAboutModule::ALLOW_SCRIPT},
+-    {"unloads", "chrome://browser/content/tabunloader/aboutUnloads.html",
+-     nsIAboutModule::ALLOW_SCRIPT},
 -    {"welcome", "about:blank",
 -     nsIAboutModule::URI_MUST_LOAD_IN_CHILD |
 -         nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
@@ -2494,7 +2580,7 @@ index d3f1d384a0..c895cfd6cd 100644
      {"welcomeback", "chrome://browser/content/aboutWelcomeBack.xhtml",
       nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::HIDE_FROM_ABOUTABOUT |
           nsIAboutModule::IS_SECURE_CHROME_UI},
-@@ -249,15 +229,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+@@ -249,15 +227,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
      if (!strcmp(path.get(), redir.id)) {
        nsAutoCString url;
  
@@ -6597,7 +6683,7 @@ index 557e5a44e3..4a65218737 100644
  run-if = [
    "os == 'win'",
 diff --git a/browser/components/moz.build b/browser/components/moz.build
-index 8c024af924..ceb4111e2d 100644
+index 8c024af924..2cafc3471d 100644
 --- a/browser/components/moz.build
 +++ b/browser/components/moz.build
 @@ -24,10 +24,8 @@ with Files("controlcenter/**"):
@@ -6631,6 +6717,19 @@ index 8c024af924..ceb4111e2d 100644
      "search",
      "sessionstore",
      "sharing",
+@@ -73,12 +66,10 @@ DIRS += [
+     "syncedtabs",
+     "tabbrowser",
+     "tabnotes",
+-    "tabunloader",
+     "taskbartabs",
+     "textrecognition",
+     "topsites",
+     "translations",
+-    "uitour",
+     "urlbar",
+     "webrtc",
+     "widgets",
 diff --git a/browser/components/newtab/metrics.yaml b/browser/components/newtab/metrics.yaml
 index 188b0f8927..ccea3ea864 100644
 --- a/browser/components/newtab/metrics.yaml
@@ -9329,11 +9428,51 @@ index e3b5e4adc7..b3a9d95156 100644
        </html:moz-button-group>
        <separator class="thin" />
        <listheader>
+diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
+index 406e0540a7..4a6672c78a 100644
+--- a/browser/components/preferences/jar.mn
++++ b/browser/components/preferences/jar.mn
+@@ -34,7 +34,6 @@ browser.jar:
+    content/browser/preferences/config/passwords-autofill.mjs            (config/passwords-autofill.mjs)
+    content/browser/preferences/config/block-ai-confirmation-dialog.css  (config/block-ai-confirmation-dialog.css)
+    content/browser/preferences/config/home-startup.mjs                  (config/home-startup.mjs)
+-   content/browser/preferences/config/languages.mjs                     (config/languages.mjs)
+    content/browser/preferences/config/permissions-data.mjs              (config/permissions-data.mjs)
+    content/browser/preferences/config/notifications.mjs                 (config/notifications.mjs)
+    content/browser/preferences/config/notification-permissions.mjs      (config/notification-permissions.mjs)
+@@ -50,8 +49,6 @@ browser.jar:
+    content/browser/preferences/settings/passwords.mjs                   (settings/passwords.mjs)
+    content/browser/preferences/settings/permissions.mjs                 (settings/permissions.mjs)
+    content/browser/preferences/settings/privateBrowsing.mjs             (settings/privateBrowsing.mjs)
+-   content/browser/preferences/widgets/browser-language-restart-message.mjs          (widgets/browser-language-restart-message/browser-language-restart-message.mjs)
+-   content/browser/preferences/widgets/browser-language-restart-message.css          (widgets/browser-language-restart-message/browser-language-restart-message.css)
+    content/browser/preferences/widgets/extension-message.mjs            (widgets/extension-message/extension-message.mjs)
+    content/browser/preferences/widgets/extension-message.css            (widgets/extension-message/extension-message.css)
+    content/browser/preferences/widgets/placeholder-message.mjs          (widgets/placeholder-message/placeholder-message.mjs)
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index 2477b65cb2..3128297f07 100644
+index 2477b65cb2..403f65e54a 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
-@@ -438,7 +438,6 @@ const CONFIG_PANES = Object.freeze({
+@@ -337,18 +337,6 @@ const CONFIG_PANES = Object.freeze({
+     groupIds: ["defaultBrowserHome", "startupHome", "homepage", "home"],
+     module: "chrome://browser/content/preferences/config/home-startup.mjs",
+   },
+-  languages: {
+-    l10nId: "preferences-languages-header3",
+-    iconSrc: "chrome://browser/skin/translations.svg",
+-    groupIds: [
+-      "browserLanguage",
+-      "websiteLanguage",
+-      "translations",
+-      "spellCheck",
+-    ],
+-    module: "chrome://browser/content/preferences/config/languages.mjs",
+-    visible: () => srdSectionEnabled("languages"),
+-  },
+   manageAddresses: {
+     parent: "passwordsAutofill",
+     l10nId: "autofill-addresses-manage-addresses-title",
+@@ -438,7 +426,6 @@ const CONFIG_PANES = Object.freeze({
        "securityPrivacyStatus",
        "securityPrivacyWarnings",
        "etpStatus",
@@ -9341,7 +9480,7 @@ index 2477b65cb2..3128297f07 100644
        "cookiesAndSiteData",
        "history",
        "nonTechnicalPrivacy",
-@@ -508,11 +507,6 @@ const CONFIG_PANES = Object.freeze({
+@@ -508,11 +495,6 @@ const CONFIG_PANES = Object.freeze({
      module: "chrome://browser/content/preferences/config/translations.mjs",
      visible: () => srdSectionEnabled("translations"),
    },
@@ -11775,802 +11914,6 @@ index 0992250e8d..b65fdbe91e 100644
            }
          } else if (!button.hidden) {
            // There are no translations visible, hide the button.
-diff --git a/browser/components/uitour/UITour.sys.mjs b/browser/components/uitour/UITour.sys.mjs
-index 48b02de5d1..7a28b67290 100644
---- a/browser/components/uitour/UITour.sys.mjs
-+++ b/browser/components/uitour/UITour.sys.mjs
-@@ -12,7 +12,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
-     "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
-   AppProvidedConfigEngine:
-     "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
--  ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
-   BrowserUsageTelemetry: "resource:///modules/BrowserUsageTelemetry.sys.mjs",
-   CustomizableUI:
-     "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
-@@ -65,11 +64,6 @@ const SHOWABLE_PANELS = [
-   { name: "Sync", panelId: "PanelUI-remotetabs", widgetId: "sync-button" },
-   { name: "FxA", panelId: "PanelUI-fxa", widgetId: "fxa-toolbar-menu-button" },
-   { name: "Forget", panelId: "PanelUI-panicView", widgetId: "panic-button" },
--  {
--    name: "VPN",
--    panelId: "PanelUI-ipprotection",
--    widgetId: "ipprotection-button",
--  },
-   {
-     name: "Bookmarks",
-     panelId: "PanelUI-bookmarks",
-@@ -2083,11 +2077,6 @@ export var UITour = {
-       appinfo.profileCreatedWeeksAgo = createdWeeksAgo;
-       appinfo.profileResetWeeksAgo = resetWeeksAgo;
- 
--      try {
--        await lazy.ASRouter.waitForInitialized;
--        appinfo.previousSessionEnd = lazy.ASRouter.state.previousSessionEnd;
--      } catch (e) {}
--
-       this.sendPageCallback(aBrowser, aCallbackID, appinfo);
-     })().catch(err => {
-       lazy.log.error(err);
-diff --git a/browser/components/uitour/test/browser_UITour.js b/browser/components/uitour/test/browser_UITour.js
-index ae7b082678..3aec55de5c 100644
---- a/browser/components/uitour/test/browser_UITour.js
-+++ b/browser/components/uitour/test/browser_UITour.js
-@@ -9,7 +9,6 @@ var gContentAPI;
- ChromeUtils.defineESModuleGetters(this, {
-   AppProvidedConfigEngine:
-     "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
--  ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
-   ProfileAge: "resource://gre/modules/ProfileAge.sys.mjs",
-   UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
-   CustomizableUITestUtils:
-@@ -21,747 +20,3 @@ let gCUITestUtils = new CustomizableUITestUtils(window);
- function test() {
-   UITourTest();
- }
--
--var tests = [
--  function test_untrusted_host(done) {
--    loadUITourTestPage(function () {
--      CustomizableUI.addWidgetToArea(
--        "bookmarks-menu-button",
--        CustomizableUI.AREA_NAVBAR,
--        0
--      );
--      registerCleanupFunction(() =>
--        CustomizableUI.removeWidgetFromArea("bookmarks-menu-button")
--      );
--      let bookmarksMenu = document.getElementById("bookmarks-menu-button");
--      is(bookmarksMenu.open, false, "Bookmark menu should initially be closed");
--
--      gContentAPI.showMenu("bookmarks");
--      is(
--        bookmarksMenu.open,
--        false,
--        "Bookmark menu should not open on a untrusted host"
--      );
--
--      done();
--    }, "http://mochi.test:8888/");
--  },
--  function test_testing_host(done) {
--    // Add two testing origins intentionally surrounded by whitespace to be ignored.
--    Services.prefs.setCharPref(
--      "browser.uitour.testingOrigins",
--      "https://test1.example.org, https://test2.example.org:443 "
--    );
--
--    registerCleanupFunction(() => {
--      Services.prefs.clearUserPref("browser.uitour.testingOrigins");
--    });
--    function callback(result) {
--      ok(result, "Callback should be called on a testing origin");
--      done();
--    }
--
--    loadUITourTestPage(function () {
--      gContentAPI.getConfiguration("appinfo", callback);
--    }, "https://test2.example.org/");
--  },
--  function test_unsecure_host(done) {
--    loadUITourTestPage(function () {
--      let bookmarksMenu = document.getElementById("bookmarks-menu-button");
--      is(bookmarksMenu.open, false, "Bookmark menu should initially be closed");
--
--      gContentAPI.showMenu("bookmarks");
--      is(
--        bookmarksMenu.open,
--        false,
--        "Bookmark menu should not open on a unsecure host"
--      );
--
--      done();
--    }, "http://example.org/");
--  },
--  function test_disabled(done) {
--    Services.prefs.setBoolPref("browser.uitour.enabled", false);
--
--    let bookmarksMenu = document.getElementById("bookmarks-menu-button");
--    is(bookmarksMenu.open, false, "Bookmark menu should initially be closed");
--
--    gContentAPI.showMenu("bookmarks").then(() => {
--      is(
--        bookmarksMenu.open,
--        false,
--        "Bookmark menu should not open when feature is disabled"
--      );
--
--      Services.prefs.setBoolPref("browser.uitour.enabled", true);
--    });
--    done();
--  },
--  function test_highlight(done) {
--    function test_highlight_2() {
--      let highlight = document.getElementById("UITourHighlight");
--      gContentAPI.hideHighlight();
--
--      waitForElementToBeHidden(
--        highlight,
--        test_highlight_3,
--        "Highlight should be hidden after hideHighlight()"
--      );
--    }
--    function test_highlight_3() {
--      is_element_hidden(
--        highlight,
--        "Highlight should be hidden after hideHighlight()"
--      );
--
--      gContentAPI.showHighlight("urlbar");
--      waitForElementToBeVisible(
--        highlight,
--        test_highlight_4,
--        "Highlight should be shown after showHighlight()"
--      );
--    }
--    function test_highlight_4() {
--      let highlight = document.getElementById("UITourHighlight");
--      gContentAPI.showHighlight("backForward");
--      waitForElementToBeVisible(
--        highlight,
--        done,
--        "Highlight should be shown after showHighlight()"
--      );
--    }
--
--    let highlight = document.getElementById("UITourHighlight");
--    is_element_hidden(highlight, "Highlight should initially be hidden");
--
--    gContentAPI.showHighlight("urlbar");
--    waitForElementToBeVisible(
--      highlight,
--      test_highlight_2,
--      "Highlight should be shown after showHighlight()"
--    );
--  },
--  function test_highlight_toolbar_button(done) {
--    function check_highlight_size() {
--      let panel = highlight.parentElement;
--      let anchor = panel.anchorNode;
--      let anchorRect = anchor.getBoundingClientRect();
--      info(
--        "addons target: width: " +
--          anchorRect.width +
--          " height: " +
--          anchorRect.height
--      );
--      let dimension = anchorRect.width;
--      let highlightRect = highlight.getBoundingClientRect();
--      info(
--        "highlight: width: " +
--          highlightRect.width +
--          " height: " +
--          highlightRect.height
--      );
--      is(
--        Math.round(highlightRect.width),
--        dimension,
--        "The width of the highlight should be equal to the width of the target"
--      );
--      is(
--        Math.round(highlightRect.height),
--        dimension,
--        "The height of the highlight should be equal to the width of the target"
--      );
--      is(
--        highlight.classList.contains("rounded-highlight"),
--        true,
--        "Highlight should be rounded-rectangle styled"
--      );
--      CustomizableUI.removeWidgetFromArea("home-button");
--      done();
--    }
--    info("Adding home button.");
--    CustomizableUI.addWidgetToArea("home-button", "nav-bar");
--    // Force the button to get layout so we can show the highlight.
--    document.getElementById("home-button").clientHeight;
--    let highlight = document.getElementById("UITourHighlight");
--    is_element_hidden(highlight, "Highlight should initially be hidden");
--
--    gContentAPI.showHighlight("home");
--    waitForElementToBeVisible(
--      highlight,
--      check_highlight_size,
--      "Highlight should be shown after showHighlight()"
--    );
--  },
--  function test_highlight_addons_auto_open_close(done) {
--    let highlight = document.getElementById("UITourHighlight");
--    gContentAPI.showHighlight("addons");
--    waitForElementToBeVisible(
--      highlight,
--      function checkPanelIsOpen() {
--        isnot(PanelUI.panel.state, "closed", "Panel should have opened");
--        isnot(
--          highlight.classList.contains("rounded-highlight"),
--          true,
--          "Highlight should not be round-rectangle styled."
--        );
--
--        let hiddenPromise = promisePanelElementHidden(window, PanelUI.panel);
--        // Move the highlight outside which should close the app menu.
--        gContentAPI.showHighlight("appMenu");
--        hiddenPromise.then(() => {
--          waitForElementToBeVisible(
--            highlight,
--            function checkPanelIsClosed() {
--              isnot(
--                PanelUI.panel.state,
--                "open",
--                "Panel should have closed after the highlight moved elsewhere."
--              );
--              done();
--            },
--            "Highlight should move to the appMenu button"
--          );
--        });
--      },
--      "Highlight should be shown after showHighlight() for fixed panel items"
--    );
--  },
--  function test_highlight_addons_manual_open_close(done) {
--    let highlight = document.getElementById("UITourHighlight");
--    // Manually open the app menu then show a highlight there. The menu should remain open.
--    let shownPromise = promisePanelShown(window);
--    gContentAPI.showMenu("appMenu");
--    shownPromise
--      .then(() => {
--        isnot(PanelUI.panel.state, "closed", "Panel should have opened");
--        gContentAPI.showHighlight("addons");
--
--        waitForElementToBeVisible(
--          highlight,
--          function checkPanelIsStillOpen() {
--            isnot(PanelUI.panel.state, "closed", "Panel should still be open");
--
--            // Move the highlight outside which shouldn't close the app menu since it was manually opened.
--            gContentAPI.showHighlight("appMenu");
--            waitForElementToBeVisible(
--              highlight,
--              function () {
--                isnot(
--                  PanelUI.panel.state,
--                  "closed",
--                  "Panel should remain open since UITour didn't open it in the first place"
--                );
--                gContentAPI.hideMenu("appMenu");
--                done();
--              },
--              "Highlight should move to the appMenu button"
--            );
--          },
--          "Highlight should be shown after showHighlight() for fixed panel items"
--        );
--      })
--      .catch(console.error);
--  },
--  function test_highlight_effect(done) {
--    function waitForHighlightWithEffect(highlightEl, effect, next, error) {
--      return TestUtils.waitForCondition(
--        () => highlightEl.getAttribute("active") == effect,
--        error
--      ).then(next, reason => ok(false, reason));
--    }
--    function checkDefaultEffect() {
--      is(
--        highlight.getAttribute("active"),
--        "none",
--        "The default should be no effect"
--      );
--
--      gContentAPI.showHighlight("urlbar", "none");
--      waitForHighlightWithEffect(
--        highlight,
--        "none",
--        checkZoomEffect,
--        "There should be no effect"
--      );
--    }
--    function checkZoomEffect() {
--      gContentAPI.showHighlight("urlbar", "zoom");
--      waitForHighlightWithEffect(
--        highlight,
--        "zoom",
--        () => {
--          let style = window.getComputedStyle(highlight);
--          is(
--            style.animationName,
--            "uitour-zoom",
--            "The animation-name should be uitour-zoom"
--          );
--          checkSameEffectOnDifferentTarget();
--        },
--        "There should be a zoom effect"
--      );
--    }
--    function checkSameEffectOnDifferentTarget() {
--      gContentAPI.showHighlight("appMenu", "wobble");
--      waitForHighlightWithEffect(
--        highlight,
--        "wobble",
--        () => {
--          highlight.addEventListener(
--            "animationstart",
--            function () {
--              ok(
--                true,
--                "Animation occurred again even though the effect was the same"
--              );
--              checkRandomEffect();
--            },
--            { once: true }
--          );
--          gContentAPI.showHighlight("backForward", "wobble");
--        },
--        "There should be a wobble effect"
--      );
--    }
--    function checkRandomEffect() {
--      function waitForActiveHighlight(highlightEl, next, error) {
--        return TestUtils.waitForCondition(
--          () => highlightEl.hasAttribute("active"),
--          error
--        ).then(next, reason => ok(false, reason));
--      }
--
--      gContentAPI.hideHighlight();
--      gContentAPI.showHighlight("urlbar", "random");
--      waitForActiveHighlight(
--        highlight,
--        () => {
--          ok(
--            highlight.hasAttribute("active"),
--            "The highlight should be active"
--          );
--          isnot(
--            highlight.getAttribute("active"),
--            "none",
--            "A random effect other than none should have been chosen"
--          );
--          isnot(
--            highlight.getAttribute("active"),
--            "random",
--            "The random effect shouldn't be 'random'"
--          );
--          isnot(
--            UITour.highlightEffects.indexOf(highlight.getAttribute("active")),
--            -1,
--            "Check that a supported effect was randomly chosen"
--          );
--          done();
--        },
--        "There should be an active highlight with a random effect"
--      );
--    }
--
--    let highlight = document.getElementById("UITourHighlight");
--    is_element_hidden(highlight, "Highlight should initially be hidden");
--
--    gContentAPI.showHighlight("urlbar");
--    waitForElementToBeVisible(
--      highlight,
--      checkDefaultEffect,
--      "Highlight should be shown after showHighlight()"
--    );
--  },
--  function test_highlight_effect_unsupported(done) {
--    function checkUnsupportedEffect() {
--      is(
--        highlight.getAttribute("active"),
--        "none",
--        "No effect should be used when an unsupported effect is requested"
--      );
--      done();
--    }
--
--    let highlight = document.getElementById("UITourHighlight");
--    is_element_hidden(highlight, "Highlight should initially be hidden");
--
--    gContentAPI.showHighlight("urlbar", "__UNSUPPORTED__");
--    waitForElementToBeVisible(
--      highlight,
--      checkUnsupportedEffect,
--      "Highlight should be shown after showHighlight()"
--    );
--  },
--  function test_info_1(done) {
--    let popup = document.getElementById("UITourTooltip");
--    let title = document.getElementById("UITourTooltipTitle");
--    let desc = document.getElementById("UITourTooltipDescription");
--    let icon = document.getElementById("UITourTooltipIcon");
--    let buttons = document.getElementById("UITourTooltipButtons");
--
--    popup.addEventListener(
--      "popupshown",
--      function () {
--        is(
--          popup.anchorNode,
--          document.getElementById("urlbar-container"),
--          "Popup should be anchored to the urlbar container"
--        );
--        is(title.textContent, "test title", "Popup should have correct title");
--        is(
--          desc.textContent,
--          "test text",
--          "Popup should have correct description text"
--        );
--        is(icon.src, "", "Popup should have no icon");
--        is(buttons.hasChildNodes(), false, "Popup should have no buttons");
--
--        popup.addEventListener(
--          "popuphidden",
--          function () {
--            popup.addEventListener(
--              "popupshown",
--              function () {
--                done();
--              },
--              { once: true }
--            );
--
--            gContentAPI.showInfo("urlbar", "test title", "test text");
--          },
--          { once: true }
--        );
--        gContentAPI.hideInfo();
--      },
--      { once: true }
--    );
--
--    gContentAPI.showInfo("urlbar", "test title", "test text");
--  },
--  taskify(async function test_info_2() {
--    let popup = document.getElementById("UITourTooltip");
--    let title = document.getElementById("UITourTooltipTitle");
--    let desc = document.getElementById("UITourTooltipDescription");
--    let icon = document.getElementById("UITourTooltipIcon");
--    let buttons = document.getElementById("UITourTooltipButtons");
--
--    await showInfoPromise("urlbar", "urlbar title", "urlbar text");
--
--    is(
--      popup.anchorNode,
--      document.getElementById("urlbar-container"),
--      "Popup should be anchored to the urlbar container"
--    );
--    is(title.textContent, "urlbar title", "Popup should have correct title");
--    is(
--      desc.textContent,
--      "urlbar text",
--      "Popup should have correct description text"
--    );
--    is(icon.src, "", "Popup should have no icon");
--    is(buttons.hasChildNodes(), false, "Popup should have no buttons");
--
--    // Place the search bar in the navigation toolbar temporarily.
--    await gCUITestUtils.addSearchBar();
--
--    await showInfoPromise("search", "search title", "search text");
--
--    is(
--      popup.anchorNode,
--      Services.prefs.getBoolPref("browser.search.widget.new")
--        ? document.getElementById("searchbar-new")
--        : document.getElementById("searchbar"),
--      "Popup should be anchored to the searchbar"
--    );
--    is(title.textContent, "search title", "Popup should have correct title");
--    is(
--      desc.textContent,
--      "search text",
--      "Popup should have correct description text"
--    );
--
--    gCUITestUtils.removeSearchBar();
--  }),
--  function test_getConfigurationVersion(done) {
--    function callback(result) {
--      Assert.notStrictEqual(
--        typeof result.version,
--        "undefined",
--        "Check version isn't undefined."
--      );
--      is(
--        result.version,
--        Services.appinfo.version,
--        "Should have the same version property."
--      );
--      is(
--        result.defaultUpdateChannel,
--        UpdateUtils.getUpdateChannel(false),
--        "Should have the correct update channel."
--      );
--      done();
--    }
--
--    gContentAPI.getConfiguration("appinfo", callback);
--  },
--  function test_getConfigurationDistribution(done) {
--    gContentAPI.getConfiguration("appinfo", result => {
--      Assert.notStrictEqual(
--        typeof result.distribution,
--        "undefined",
--        "Check distribution isn't undefined."
--      );
--      // distribution id defaults to "default" for most builds,
--      // "mozilla-MSIX" for MSIX builds, and "mozilla-official" for
--      // official Mozilla builds.
--      let expectedDistribution = "default";
--      if (
--        AppConstants.platform === "win" &&
--        Services.sysinfo.getProperty("hasWinPackageId")
--      ) {
--        expectedDistribution = "mozilla-MSIX";
--      } else if (AppConstants.BUILT_BY_MOZILLA) {
--        expectedDistribution = "mozilla-official";
--      }
--      is(
--        result.distribution,
--        expectedDistribution,
--        "Should have expected distribution value."
--      );
--
--      let defaults = Services.prefs.getDefaultBranch("distribution.");
--      let originalDistributionID = defaults.getCharPref("id", null);
--      registerCleanupFunction(() => {
--        if (originalDistributionID === null) {
--          defaults.deleteBranch("id");
--        } else {
--          defaults.setCharPref("id", originalDistributionID);
--        }
--      });
--      let testDistributionID = "TestDistribution";
--      defaults.setCharPref("id", testDistributionID);
--      gContentAPI.getConfiguration("appinfo", result2 => {
--        Assert.notStrictEqual(
--          typeof result2.distribution,
--          "undefined",
--          "Check distribution isn't undefined."
--        );
--        is(
--          result2.distribution,
--          testDistributionID,
--          "Should have the distribution as set in preference."
--        );
--
--        done();
--      });
--    });
--  },
--  function test_getConfigurationProfileAge(done) {
--    gContentAPI.getConfiguration("appinfo", result => {
--      Assert.strictEqual(
--        typeof result.profileCreatedWeeksAgo,
--        "number",
--        "profileCreatedWeeksAgo should be number."
--      );
--      Assert.strictEqual(
--        result.profileResetWeeksAgo,
--        null,
--        "profileResetWeeksAgo should be null."
--      );
--
--      // Set profile reset date to 15 days ago.
--      ProfileAge().then(profileAccessor => {
--        let originalTimes = { ...profileAccessor._times };
--        registerCleanupFunction(() => {
--          profileAccessor._times = originalTimes;
--          return profileAccessor.writeTimes();
--        });
--        profileAccessor.recordProfileReset(
--          Date.now() - 15 * 24 * 60 * 60 * 1000
--        );
--        gContentAPI.getConfiguration("appinfo", result2 => {
--          Assert.strictEqual(
--            typeof result2.profileResetWeeksAgo,
--            "number",
--            "profileResetWeeksAgo should be number."
--          );
--          is(
--            result2.profileResetWeeksAgo,
--            2,
--            "profileResetWeeksAgo should be 2."
--          );
--          done();
--        });
--      });
--    });
--  },
--  taskify(async function test_getConfigurationActivitySignals() {
--    await ASRouter.waitForInitialized;
--
--    let previousSessionEnd = Date.now() - 42 * 24 * 60 * 60 * 1000;
--    let originalPreviousSessionEnd = ASRouter.state.previousSessionEnd;
--    await ASRouter.setState({ previousSessionEnd });
--    registerCleanupFunction(() =>
--      ASRouter.setState({ previousSessionEnd: originalPreviousSessionEnd })
--    );
--
--    let result = await new Promise(resolve =>
--      gContentAPI.getConfiguration("appinfo", resolve)
--    );
--
--    is(
--      result.previousSessionEnd,
--      previousSessionEnd,
--      "previousSessionEnd should reflect ASRouter state."
--    );
--  }),
--  function test_addToolbarButton(done) {
--    let placement = CustomizableUI.getPlacementOfWidget("panic-button");
--    is(placement, null, "default UI has panic button in the palette");
--
--    gContentAPI.getConfiguration("availableTargets", data => {
--      let available = data.targets.includes("forget");
--      ok(!available, "Forget button should not be available by default");
--
--      gContentAPI.addNavBarWidget("forget", () => {
--        info("addNavBarWidget callback successfully called");
--
--        let updatedPlacement =
--          CustomizableUI.getPlacementOfWidget("panic-button");
--        is(updatedPlacement.area, CustomizableUI.AREA_NAVBAR);
--
--        gContentAPI.getConfiguration("availableTargets", data2 => {
--          let updatedAvailable = data2.targets.includes("forget");
--          ok(updatedAvailable, "Forget button should now be available");
--
--          // Cleanup
--          CustomizableUI.removeWidgetFromArea("panic-button");
--          done();
--        });
--      });
--    });
--  },
--  taskify(async function test_search() {
--    let defaultEngine = await SearchService.getDefault();
--    let visibleEngines = await SearchService.getVisibleEngines();
--    let expectedEngines = visibleEngines
--      .filter(engine => engine instanceof AppProvidedConfigEngine)
--      .map(engine => "searchEngine-" + engine.id);
--
--    let data = await new Promise(resolve =>
--      gContentAPI.getConfiguration("search", resolve)
--    );
--    let engines = data.engines;
--    ok(Array.isArray(engines), "data.engines should be an array");
--    is(
--      engines.sort().toString(),
--      expectedEngines.sort().toString(),
--      "Engines should be as expected"
--    );
--
--    is(
--      data.searchEngineIdentifier,
--      defaultEngine.id,
--      "the searchEngineIdentifier property should contain the defaultEngine's id"
--    );
--
--    let someOtherEngineID = data.engines.filter(
--      t => t != "searchEngine-" + defaultEngine.id
--    )[0];
--    someOtherEngineID = someOtherEngineID.replace(/^searchEngine-/, "");
--
--    Services.telemetry.clearEvents();
--    Services.fog.testResetFOG();
--
--    await new Promise(resolve => {
--      let observe = function (subject, topic, verb) {
--        Services.obs.removeObserver(observe, "browser-search-engine-modified");
--        info("browser-search-engine-modified: " + verb);
--        if (verb == "engine-default") {
--          is(
--            SearchService.defaultEngine.id,
--            someOtherEngineID,
--            "correct engine was switched to"
--          );
--          resolve();
--        }
--      };
--      Services.obs.addObserver(observe, "browser-search-engine-modified");
--      registerCleanupFunction(async () => {
--        await SearchService.setDefault(
--          defaultEngine,
--          SearchService.CHANGE_REASON.UNKNOWN
--        );
--      });
--
--      gContentAPI.setDefaultSearchEngine(someOtherEngineID);
--    });
--
--    let engine = SearchService.getEngineById(someOtherEngineID);
--
--    let submissionUrl = engine
--      .getSubmission("dummy")
--      .uri.spec.replace("dummy", "");
--
--    let snapshot = await Glean.searchEngineDefault.changed.testGetValue();
--    delete snapshot[0].timestamp;
--    Assert.deepEqual(
--      snapshot[0],
--      {
--        category: "search.engine.default",
--        name: "changed",
--        extra: {
--          change_reason: "uitour",
--          previous_engine_id: defaultEngine.telemetryId,
--          new_engine_id: engine.telemetryId,
--          new_display_name: engine.name,
--          new_load_path: engine._loadPath,
--          // Glean has a limit of 100 characters.
--          new_submission_url: submissionUrl.slice(0, 100),
--        },
--      },
--      "Should have received the correct event details"
--    );
--  }),
--  taskify(async function test_treatment_tag() {
--    await gContentAPI.setTreatmentTag("foobar", "baz");
--    await gContentAPI.getTreatmentTag("foobar", data => {
--      is(data.value, "baz", "set and retrieved treatmentTag");
--    });
--  }),
--  taskify(async function test_set_newtab_wallpaper() {
--    const ENABLED_PREF =
--      "browser.newtabpage.activity-stream.newtabWallpapers.user.enabled";
--    const WALLPAPER_PREF =
--      "browser.newtabpage.activity-stream.newtabWallpapers.wallpaper";
--    const INITIAL_WALLPAPER_PREF =
--      "browser.newtabpage.activity-stream.newtabWallpapers.initialWallpaper";
--    registerCleanupFunction(() => {
--      Services.prefs.clearUserPref(ENABLED_PREF);
--      Services.prefs.clearUserPref(WALLPAPER_PREF);
--      Services.prefs.clearUserPref(INITIAL_WALLPAPER_PREF);
--    });
--
--    Services.prefs.setBoolPref(ENABLED_PREF, false);
--    await gContentAPI.setNewtabWallpaper("moon");
--    await TestUtils.waitForCondition(
--      () => Services.prefs.getStringPref(WALLPAPER_PREF, "") == "moon",
--      "Wallpaper pref should be set to 'moon'"
--    );
--    is(
--      Services.prefs.getStringPref(WALLPAPER_PREF, ""),
--      "moon",
--      "wallpaper pref was set"
--    );
--    ok(
--      Services.prefs.getBoolPref(ENABLED_PREF, false),
--      "wallpaper feature was force-enabled"
--    );
--  }),
--
--  // Make sure this test is last in the file so the appMenu gets left open and done will confirm it got tore down.
--  taskify(async function cleanupMenus() {
--    let shownPromise = promisePanelShown(window);
--    gContentAPI.showMenu("appMenu");
--    await shownPromise;
--  }),
--];
 diff --git a/browser/components/urlbar/ActionsProviderQuickActions.sys.mjs b/browser/components/urlbar/ActionsProviderQuickActions.sys.mjs
 index fcd93bc0f4..938c80f141 100644
 --- a/browser/components/urlbar/ActionsProviderQuickActions.sys.mjs
@@ -12724,18 +12067,94 @@ index b908fb19a7..212661d5b5 100644
        (this.disableTipsForCurrentSession &&
          !lazy.UrlbarPrefs.get("searchTips.test.ignoreShowLimits"))
      ) {
+diff --git a/browser/components/urlbar/UrlbarProvidersManager.sys.mjs b/browser/components/urlbar/UrlbarProvidersManager.sys.mjs
+index 2b541f6e94..f306d3ccb5 100644
+--- a/browser/components/urlbar/UrlbarProvidersManager.sys.mjs
++++ b/browser/components/urlbar/UrlbarProvidersManager.sys.mjs
+@@ -162,12 +162,6 @@ var localProviderModules = [
+       "moz-src:///browser/components/urlbar/UrlbarProviderPrivateSearch.sys.mjs",
+     supportedSAPs: ["searchbar", "urlbar"],
+   },
+-  {
+-    name: "UrlbarProviderQuickSuggest",
+-    module:
+-      "moz-src:///browser/components/urlbar/UrlbarProviderQuickSuggest.sys.mjs",
+-    supportedSAPs: ["newtab_searchbar", "smartbar", "urlbar"],
+-  },
+   {
+     name: "UrlbarProviderRecentSearches",
+     module:
 diff --git a/browser/components/urlbar/moz.build b/browser/components/urlbar/moz.build
-index 5783b75d4a..9310744508 100644
+index 5783b75d4a..4e206e2625 100644
 --- a/browser/components/urlbar/moz.build
 +++ b/browser/components/urlbar/moz.build
-@@ -18,7 +18,6 @@ MOZ_SRC_FILES += [
+@@ -16,10 +16,7 @@ MOZ_SRC_FILES += [
+     "ActionsProviderTabGroups.sys.mjs",
+     "actors/UrlbarChild.sys.mjs",
      "actors/UrlbarParent.sys.mjs",
-     "MerinoClient.sys.mjs",
+-    "MerinoClient.sys.mjs",
      "QuickActionsLoaderDefault.sys.mjs",
 -    "QuickActionsLoaderMessaging.sys.mjs",
-     "QuickSuggest.sys.mjs",
+-    "QuickSuggest.sys.mjs",
      "SmartbarMentionsPanelSearch.sys.mjs",
      "UrlbarMuxerStandard.sys.mjs",
+     "UrlbarNewTabComponentRegistrant.sys.mjs",
+@@ -43,7 +40,6 @@ MOZ_SRC_FILES += [
+     "UrlbarProviderOpenTabs.sys.mjs",
+     "UrlbarProviderPlaces.sys.mjs",
+     "UrlbarProviderPrivateSearch.sys.mjs",
+-    "UrlbarProviderQuickSuggest.sys.mjs",
+     "UrlbarProviderRecentSearches.sys.mjs",
+     "UrlbarProviderRemoteTabs.sys.mjs",
+     "UrlbarProviderRestrictKeywords.sys.mjs",
+@@ -67,36 +63,12 @@ MOZ_SRC_FILES += [
+ ]
+ 
+ MOZ_SRC_FILES += [
+-    "private/AddonSuggestions.sys.mjs",
+-    "private/AmpSuggestions.sys.mjs",
+-    "private/DynamicSuggestions.sys.mjs",
+-    "private/FlightStatusSuggestions.sys.mjs",
+     "private/GeolocationUtils.sys.mjs",
+-    "private/ImportantDatesSuggestions.sys.mjs",
+-    "private/ImpressionCaps.sys.mjs",
+-    "private/MarketSuggestions.sys.mjs",
+-    "private/MDNSuggestions.sys.mjs",
+-    "private/MLSuggest.sys.mjs",
+-    "private/RealtimeSuggestProvider.sys.mjs",
+-    "private/SportsSuggestions.sys.mjs",
+-    "private/SuggestBackendMerino.sys.mjs",
+-    "private/SuggestBackendMl.sys.mjs",
+-    "private/SuggestBackendRust.sys.mjs",
+-    "private/SuggestFeature.sys.mjs",
+-    "private/TemporalSuggestions.sys.mjs",
+-    "private/WeatherSuggestions.sys.mjs",
+-    "private/WikipediaSuggestions.sys.mjs",
+-    "private/YelpRealtimeSuggestions.sys.mjs",
+-    "private/YelpSuggestions.sys.mjs",
+ ]
+ 
+ TESTING_JS_MODULES += [
+     "tests/NewtabSearchbarContentTestUtils.sys.mjs",
+     "tests/NewtabSearchbarTestUtils.sys.mjs",
+-    "tests/quicksuggest/GeolocationTestUtils.sys.mjs",
+-    "tests/quicksuggest/MerinoTestUtils.sys.mjs",
+-    "tests/quicksuggest/QuickSuggestTestUtils.sys.mjs",
+-    "tests/quicksuggest/RemoteSettingsServer.sys.mjs",
+     "tests/UrlbarTestUtils.sys.mjs",
+ ]
+ BROWSER_CHROME_MANIFESTS += [
+@@ -122,10 +94,8 @@ BROWSER_CHROME_MANIFESTS += [
+     "tests/browser/browserDisableAPZ.toml",
+     "tests/browser/browserSidebarRevamp.toml",
+     "tests/browser/searchbar/browser.toml",
+-    "tests/quicksuggest/browser/browser.toml",
+ ]
+ XPCSHELL_TESTS_MANIFESTS += [
+-    "tests/quicksuggest/unit/xpcshell.toml",
+     "tests/unit/xpcshell.toml",
+ ]
+ 
 diff --git a/browser/components/urlbar/tests/browser-quickactions/browser.toml b/browser/components/urlbar/tests/browser-quickactions/browser.toml
 index 811df9583f..e8a682bc44 100644
 --- a/browser/components/urlbar/tests/browser-quickactions/browser.toml
@@ -12953,7 +12372,7 @@ index 173a707a5e..263cb7fc5b 100644
    try {
      setSignedIn(false);
 diff --git a/browser/docs/index.md b/browser/docs/index.md
-index 738d775411..92f573d9d9 100644
+index 738d775411..58e7c694f4 100644
 --- a/browser/docs/index.md
 +++ b/browser/docs/index.md
 @@ -20,7 +20,6 @@ components/enterprisepolicies/docs/index
@@ -12964,7 +12383,7 @@ index 738d775411..92f573d9d9 100644
  installer/windows/installer/index
  components/attribution/docs/index
  /toolkit/mozapps/defaultagent/default-browser-agent/index
-@@ -28,7 +27,6 @@ components/migration/docs/index
+@@ -28,12 +27,10 @@ components/migration/docs/index
  components/miniwindow/docs/index
  components/pagedata/docs/index
  places/index
@@ -12972,6 +12391,11 @@ index 738d775411..92f573d9d9 100644
  search/index
  components/sessionstore/docs/index
  components/tabbrowser/docs/index
+ touchbar/index
+-components/uitour/docs/index
+ branding/docs/index
+ components/storybook/docs/README.storybook.stories
+ components/storybook/docs/README.reusable-widgets.stories
 diff --git a/browser/extensions/formautofill/test/browser/browser_creditCard_primaryPassword.js b/browser/extensions/formautofill/test/browser/browser_creditCard_primaryPassword.js
 index 3eda23e1ed..806527adaa 100644
 --- a/browser/extensions/formautofill/test/browser/browser_creditCard_primaryPassword.js
@@ -15766,6 +15190,22 @@ index 4dd0b3723f..cd7d50f6cc 100644
    preview/credentialChooser.ftl                    (../../toolkit/components/credentialmanagement/credentialChooser.ftl)
    browser                                          (%browser/**/*.ftl)
    preview/aiWindow.ftl                             (../locales-preview/aiWindow.ftl)
+diff --git a/browser/locales/moz.build b/browser/locales/moz.build
+index abe8769f00..88775ec532 100644
+--- a/browser/locales/moz.build
++++ b/browser/locales/moz.build
+@@ -20,11 +20,5 @@ if CONFIG["MOZ_UPDATER"]:
+ with Files("**"):
+     BUG_COMPONENT = ("Firefox Build System", "General")
+ 
+-with Files("all-locales"):
+-    BUG_COMPONENT = ("Core", "Internationalization: Localization")
+-
+ with Files("en-US/**"):
+     BUG_COMPONENT = ("Core", "Internationalization: Localization")
+-
+-with Files("shipped-locales"):
+-    BUG_COMPONENT = ("Core", "Internationalization: Localization")
 diff --git a/browser/modules/AboutNewTab.sys.mjs b/browser/modules/AboutNewTab.sys.mjs
 index fde4f9eb76..5db134d281 100644
 --- a/browser/modules/AboutNewTab.sys.mjs
@@ -16177,6 +15617,18 @@ index be3136ecf3..7822b24c3a 100644
    );
    let ctx = new TargetingContext({}, { source: "test-leak-check" });
    let value;
+diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
+index 6aac596d43..a1ef2c15ae 100644
+--- a/browser/themes/shared/browser-shared.css
++++ b/browser/themes/shared/browser-shared.css
+@@ -34,7 +34,6 @@
+ @import url("chrome://browser/skin/smartwindowGroupTabs.css");
+ @import url("chrome://browser/skin/smartwindowMonitor.css");
+ @import url("chrome://browser/skin/customizableui/customizeMode.css");
+-@import url("chrome://browser/skin/UITour.css");
+ @import url("chrome://browser/skin/formautofill-notification.css");
+ @import url("chrome://browser/skin/windowLock.css");
+ 
 diff --git a/browser/themes/shared/customizableui/panelUI-shared.css b/browser/themes/shared/customizableui/panelUI-shared.css
 index 6859dae292..1f0b1a3ba1 100644
 --- a/browser/themes/shared/customizableui/panelUI-shared.css
@@ -16281,6 +15733,18 @@ index 6859dae292..1f0b1a3ba1 100644
 -#PanelUI-ipprotection-locations {
 -  max-height: 43em;
 -}
+diff --git a/browser/themes/shared/jar.inc.mn b/browser/themes/shared/jar.inc.mn
+index f20540f396..a67e5b4e1f 100644
+--- a/browser/themes/shared/jar.inc.mn
++++ b/browser/themes/shared/jar.inc.mn
+@@ -72,7 +72,6 @@
+   skin/classic/browser/urlbar/view-proton.css                  (../shared/urlbar/view-proton.css)
+   skin/classic/browser/urlbar.css                              (../shared/urlbar.css)
+   skin/classic/browser/star-button.css                         (../shared/star-button.css)
+-  skin/classic/browser/UITour.css                              (../shared/UITour.css)
+   skin/classic/browser/windowLock.css                          (../shared/windowLock.css)
+   skin/classic/browser/webRTC-indicator.css                    (../shared/webRTC-indicator.css)
+   skin/classic/browser/webRTC-menubar-indicator.css            (../shared/webRTC-menubar-indicator.css)
 diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
 index f370d81d8a..1576441dcd 100644
 --- a/browser/themes/shared/preferences/preferences.css
@@ -16515,6 +15979,246 @@ index bb53e13ad1..cb2d9a579c 100644
      "browser.smartwindow.enabled",
    ]) {
      Services.prefs.clearUserPref(pref);
+diff --git a/devtools/moz.build b/devtools/moz.build
+index 537b92a674..33bb45efa2 100644
+--- a/devtools/moz.build
++++ b/devtools/moz.build
+@@ -2,22 +2,11 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-if CONFIG["MOZ_DEVTOOLS"] == "all":
+-    DIRS += [
+-        "client",
+-    ]
+-
+-# `platform` contains all native components
+ DIRS += [
+-    "platform",
+-    "server",
+     "shared",
+     "startup",
+ ]
+ 
+-# /browser uses DIST_SUBDIR.  We opt-in to this treatment when building
+-# DevTools for the browser to keep the root omni.ja slim for use by external XUL
+-# apps.
+ if CONFIG["MOZ_BUILD_APP"] == "browser":
+     DIST_SUBDIR = "browser"
+     export("DIST_SUBDIR")
+@@ -25,30 +14,3 @@ if CONFIG["MOZ_BUILD_APP"] == "browser":
+ with Files("**"):
+     BUG_COMPONENT = ("DevTools", "General")
+     SCHEDULES.exclusive = ["linux", "macosx", "windows"]
+-
+-with Files("**/docs/**"):
+-    SCHEDULES.exclusive = ["docs"]
+-
+-with Files("**/gtest/**"):
+-    SCHEDULES.exclusive = ["gtest"]
+-
+-with Files("docs/**"):
+-    BUG_COMPONENT = ("DevTools", "General")
+-
+-with Files("docs/tools/memory-panel.md"):
+-    BUG_COMPONENT = ("DevTools", "Memory")
+-
+-with Files("docs/tools/debugger-panel.md"):
+-    BUG_COMPONENT = ("DevTools", "Debugger")
+-
+-with Files("docs/backend/debugger-api.md"):
+-    BUG_COMPONENT = ("DevTools", "Debugger")
+-
+-with Files("docs/tools/console-panel.md"):
+-    BUG_COMPONENT = ("DevTools", "Console")
+-
+-with Files("docs/tools/inspector-panel.md"):
+-    BUG_COMPONENT = ("DevTools", "Inspector")
+-
+-SPHINX_TREES["/devtools"] = "docs/contributor"
+-SPHINX_TREES["/devtools-user"] = "docs/user"
+diff --git a/devtools/shared/jar.mn b/devtools/shared/jar.mn
+index 16bcd24294..10e8b0bfe8 100644
+--- a/devtools/shared/jar.mn
++++ b/devtools/shared/jar.mn
+@@ -4,13 +4,4 @@
+ 
+ devtools.jar:
+ %   content devtools %content/
+-%   resource devtools-webextension-fallback %webextension-fallback/
+-    webextension-fallback/webextension-fallback.html (webextension-fallback.html)
+ %   resource devtools %modules/devtools/
+-%   resource devtools-highlighter-styles resource://devtools/server/actors/highlighters/css/ contentaccessible=yes
+-%   resource devtools-shared-images resource://devtools/shared/images/ contentaccessible=true
+-%   content devtools-jsonview-styles %modules/devtools/client/jsonview/css/ contentaccessible=yes
+-# The typical approach would be to list all the resource files in this manifest
+-# for installation.  Instead of doing this, use the DevToolsModules syntax via
+-# moz.build files to do the installation so that we can enforce correct paths
+-# based on source tree location.
+diff --git a/devtools/shared/moz.build b/devtools/shared/moz.build
+index f0a98913ee..1902c1ad8c 100644
+--- a/devtools/shared/moz.build
++++ b/devtools/shared/moz.build
+@@ -5,85 +5,21 @@
+ include("../templates.mozbuild")
+ 
+ DIRS += [
+-    "css",
+-    "commands",
+-    "compatibility",
+-    "discovery",
+-    "heapsnapshot",
+-    "images",
+-    "inspector",
+-    "jsbeautify",
+-    "layout",
+     "loader",
+-    "locales",
+     "network-observer",
+-    "node-properties",
+     "performance-new",
+     "platform",
+-    "protocol",
+     "security",
+-    "sprintfjs",
+-    "specs",
+-    "storage",
+-    "test-helpers",
+-    "tests/objects",
+-    "transport",
+     "webconsole",
+-    "worker",
+ ]
+ 
+-if CONFIG["MOZ_BUILD_APP"] != "mobile/android":
+-    BROWSER_CHROME_MANIFESTS += ["tests/browser/browser.toml"]
+-
+-BROWSER_CHROME_MANIFESTS += ["test-helpers/browser.toml"]
+-
+-MOCHITEST_CHROME_MANIFESTS += ["tests/chrome/chrome.toml"]
+-XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+-
+ JAR_MANIFESTS += ["jar.mn"]
+ 
+ DevToolsModules(
+-    "accessibility.js",
+-    "async-storage.js",
+-    "async-utils.js",
+-    "constants.js",
+-    "debounce.js",
+     "DevToolsInfaillibleUtils.sys.mjs",
+-    "DevToolsUtils.js",
+-    "dom-helpers.js",
+-    "dom-node-constants.js",
+-    "dom-node-filter-constants.js",
+-    "event-emitter.js",
+-    "extend.js",
+     "flags.js",
+-    "generate-uuid.js",
+-    "highlighters.mjs",
+-    "indentation.js",
+-    "indexed-db.js",
+     "l10n.js",
+-    "mdn.mjs",
+-    "natural-sort.js",
+-    "path.js",
+-    "picker-constants.js",
+-    "plural-form.js",
+-    "protocol.js",
+-    "string.js",
+-    "system.js",
+-    "ThreadSafeDevToolsUtils.js",
+-    "throttle.js",
+-    "validate-breakpoint.sys.mjs",
+ )
+ 
+ with Files("**"):
+     BUG_COMPONENT = ("DevTools", "General")
+-
+-LICENSED_UNDER += ["mit"]
+-LICENSED_UNDER["mit"].paths = [
+-    "natural-sort.js",
+-    "node-properties/node-properties.js",
+-]
+-
+-LICENSED_UNDER += ["sprintf.js"]
+-LICENSED_UNDER["sprintf.js"].paths = [
+-    "sprintfjs/sprintf.js",
+-]
+diff --git a/devtools/shared/network-observer/moz.build b/devtools/shared/network-observer/moz.build
+index c18164f433..6cef8cf198 100644
+--- a/devtools/shared/network-observer/moz.build
++++ b/devtools/shared/network-observer/moz.build
+@@ -2,10 +2,6 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]
+-
+-XPCSHELL_TESTS_MANIFESTS += ["test/xpcshell/xpcshell.toml"]
+-
+ DevToolsModules(
+     "ChannelMap.sys.mjs",
+     "NetworkAuthListener.sys.mjs",
+diff --git a/devtools/shared/security/moz.build b/devtools/shared/security/moz.build
+index fc6bfd800e..6c809000d0 100644
+--- a/devtools/shared/security/moz.build
++++ b/devtools/shared/security/moz.build
+@@ -2,9 +2,6 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-MOCHITEST_CHROME_MANIFESTS += ["tests/chrome/chrome.toml"]
+-XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+-
+ DevToolsModules(
+     "auth.js",
+     "DevToolsSocketStatus.sys.mjs",
+diff --git a/devtools/shared/webconsole/moz.build b/devtools/shared/webconsole/moz.build
+index 88bc0ae58f..6ddb194546 100644
+--- a/devtools/shared/webconsole/moz.build
++++ b/devtools/shared/webconsole/moz.build
+@@ -2,11 +2,6 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-if CONFIG["OS_TARGET"] != "Android":
+-    MOCHITEST_CHROME_MANIFESTS += ["test/chrome/chrome.toml"]
+-    XPCSHELL_TESTS_MANIFESTS += ["test/xpcshell/xpcshell.toml"]
+-    BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]
+-
+ # Compute where to put transpiled files into omni.ja package
+ # All DevTools modules are used via resource://devtools/ URI
+ # See devtools/shared/jar.mn for how this resource is mapped into jar package.
+diff --git a/devtools/startup/moz.build b/devtools/startup/moz.build
+index 720572828c..527b359d11 100644
+--- a/devtools/startup/moz.build
++++ b/devtools/startup/moz.build
+@@ -3,24 +3,3 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ JAR_MANIFESTS += ["jar.mn"]
+-
+-# Register the startup components only for 'all' builds.
+-if CONFIG["MOZ_DEVTOOLS"] == "all":
+-    MOZ_SRC_FILES += [
+-        "AboutDebuggingRegistration.sys.mjs",
+-        "AboutDevToolsToolboxRegistration.sys.mjs",
+-        "DevToolsStartup.sys.mjs",
+-    ]
+-
+-    DIRS += [
+-        "locales",
+-    ]
+-
+-XPCOM_MANIFESTS += [
+-    "components.conf",
+-]
+-
+-XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+-
+-if CONFIG["MOZ_BUILD_APP"] != "mobile/android":
+-    BROWSER_CHROME_MANIFESTS += ["tests/browser/browser.toml"]
 diff --git a/docs/conf.py b/docs/conf.py
 index aa3676a9cf..75bbc5d7be 100644
 --- a/docs/conf.py
@@ -16698,6 +16402,42 @@ index c6d2281bbf..30b7f8e86c 100644
    "install",
    "persist-data-on-shutdown",
  ];
+diff --git a/js/app.mozbuild b/js/app.mozbuild
+index 213fba82c2..90473b3b41 100644
+--- a/js/app.mozbuild
++++ b/js/app.mozbuild
+@@ -6,10 +6,6 @@ if CONFIG["COMPILE_ENVIRONMENT"]:
+     DIRS += [
+         "/js/src",
+     ]
+-else:
+-    TEST_DIRS += [
+-        "/js/src/tests",
+-    ]
+ 
+ DIRS += [
+     "/config/external/fdlibm",
+diff --git a/js/src/moz.build b/js/src/moz.build
+index 0a04d19625..7ad2b2849b 100644
+--- a/js/src/moz.build
++++ b/js/src/moz.build
+@@ -56,16 +56,6 @@ if not CONFIG["JS_DISABLE_SHELL"]:
+     if CONFIG["JS_MINIDUMPS"]:
+         DIRS += ["minidump"]
+ 
+-    TEST_DIRS += [
+-        "gdb",
+-        "jsapi-tests",
+-        "tests",
+-    ]
+-
+-    if CONFIG["FUZZING_INTERFACES"]:
+-        TEST_DIRS += [
+-            "fuzz-tests",
+-        ]
+ 
+ LegacyTest(
+     f"%{CONFIG['PYTHON3']}",
 diff --git a/mots.yaml b/mots.yaml
 index de2d85342e..f2376b799b 100644
 --- a/mots.yaml
@@ -16731,6 +16471,20 @@ index de2d85342e..f2376b799b 100644
        - name: In-product Messaging
          description: The system for delivering in-product messaging and onboarding,
            including ASRouter, about:welcome, and reusable messaging templates like
+diff --git a/moz.build b/moz.build
+index 19c3ba8b18..60b0817781 100644
+--- a/moz.build
++++ b/moz.build
+@@ -347,9 +347,6 @@ DIRS += [
+ if CONFIG["MOZ_APPSERVICES_IN_TREE"]:
+     DIRS += ["third_party/application-services"]
+ 
+-if not CONFIG["JS_STANDALONE"]:
+-    DIRS += ["taskcluster"]
+-
+ if not CONFIG["JS_STANDALONE"] or not CONFIG["MOZ_BUILD_APP"]:
+     CONFIGURE_DEFINE_FILES += [
+         "mozilla-config.h",
 diff --git a/netwerk/test/browser/head_local_network_access.js b/netwerk/test/browser/head_local_network_access.js
 index 356ecbc9e0..80866c5088 100644
 --- a/netwerk/test/browser/head_local_network_access.js
@@ -16757,6 +16511,20 @@ index eb754e9939..8313b9bc4b 100644
  */
  
  "use strict";
+diff --git a/python/mach/mach/command_util.py b/python/mach/mach/command_util.py
+index 55dac31843..6c40cc7fb2 100644
+--- a/python/mach/mach/command_util.py
++++ b/python/mach/mach/command_util.py
+@@ -103,9 +103,6 @@ MACH_COMMANDS = {
+     "data-review": MachCommandReference(
+         "toolkit/components/glean/build_scripts/mach_commands.py"
+     ),
+-    "devtools-compat-test": MachCommandReference("devtools/mach_commands.py"),
+-    "devtools-node-test": MachCommandReference("devtools/mach_commands.py"),
+-    "devtools-update-compat-data": MachCommandReference("devtools/mach_commands.py"),
+     "doc": MachCommandReference("tools/moztreedocs/mach_commands.py"),
+     "doctor": MachCommandReference("python/mozbuild/mozbuild/mach_commands.py"),
+     "dte-ui-test": MachCommandReference("testing/dte-ui-test/mach_commands.py"),
 diff --git a/services/settings/UptakeTelemetry.sys.mjs b/services/settings/UptakeTelemetry.sys.mjs
 index 68ed4220f7..13f2f744be 100644
 --- a/services/settings/UptakeTelemetry.sys.mjs
@@ -16793,215 +16561,6 @@ index 9a22a03b26..66bd70c763 100644
        "browser/components/nimbus/content/about-studies/about-studies.css",
        "browser/components/places/content/clearDataForSite.css",
        "browser/components/places/metadataViewer/interactionsViewer.css",
-diff --git a/taskcluster/config.yml b/taskcluster/config.yml
-index fb25d0ce00..7698c42c2f 100644
---- a/taskcluster/config.yml
-+++ b/taskcluster/config.yml
-@@ -330,7 +330,6 @@ treeherder:
-         'feature-importer': 'feature-importer'
-         'feature-listentopage': 'feature-listentopage'
-         'feature-intent': 'feature-intent'
--        'feature-ipprotection': 'feature-ipprotection'
-         'feature-keyboardshortcut': 'feature-keyboardshortcut'
-         'feature-logins': 'feature-logins'
-         'feature-media': 'feature-media'
-diff --git a/taskcluster/kinds/build-extensions/kind.yml b/taskcluster/kinds/build-extensions/kind.yml
-index 4d39cd6d83..a78deba954 100644
---- a/taskcluster/kinds/build-extensions/kind.yml
-+++ b/taskcluster/kinds/build-extensions/kind.yml
-@@ -40,9 +40,6 @@ tasks:
-                 - name: public/browser-extensions/webcompat.xpi
-                   path: /builds/worker/workspace/obj-build/dist/xpi-stage/webcompat@mozilla.org.xpi
-                   type: file
--                - name: public/browser-extensions/ipp-activator.xpi
--                  path: /builds/worker/workspace/obj-build/dist/xpi-stage/ipp-activator@mozilla.com.xpi
--                  type: file
-             docker-image: {in-tree: debian12-amd64-build}
-             env:
-                 MOZ_OBJDIR: ../../workspace/obj-build
-diff --git a/taskcluster/kinds/source-test/node.yml b/taskcluster/kinds/source-test/node.yml
-index 86bfb537cf..6df919734d 100644
---- a/taskcluster/kinds/source-test/node.yml
-+++ b/taskcluster/kinds/source-test/node.yml
-@@ -66,81 +66,6 @@ newtab-unit-tests-ccov:
-     # coverage on searchfox depending on whether the latest
-     # push contained patches touching these files or not.
- 
--messagingsystem-unit-tests:
--    description: messagingsystem unit tests
--    treeherder:
--        symbol: node(messagingsystem)
--    require-build:
--        by-project:
--            autoland:
--                linux2404-64/opt: build-linux64/opt
--            try:
--                linux2404-64/opt: build-linux64/opt
--            default:
--                linux2404-64/opt: build-linux64-shippable/opt
--    fetches:
--        build:
--            - target.tar.xz
--        toolchain:
--            - linux64-node
--            - node-modules
--            - aboutwelcome-node-modules
--            - asrouter-node-modules
--    run:
--        command: >
--            cd /builds/worker/checkouts/gecko &&
--            cp -r $MOZ_FETCHES_DIR/node_modules node_modules &&
--            cd /builds/worker/checkouts/gecko/browser/components/aboutwelcome &&
--            cp -r $MOZ_FETCHES_DIR/aboutwelcome/node_modules node_modules &&
--            cd /builds/worker/checkouts/gecko/browser/components/asrouter &&
--            cp -r $MOZ_FETCHES_DIR/asrouter/node_modules node_modules &&
--            FIREFOX_BIN=$MOZ_FETCHES_DIR/firefox/firefox PATH=$PATH:$MOZ_FETCHES_DIR/node/bin node bin/try-runner.js
--    when:
--        files-changed:
--            - "browser/components/aboutwelcome/**"
--            - "browser/components/asrouter/**"
--
--messagingsystem-unit-tests-ccov:
--    description: messaging system unit tests code coverage
--    attributes:
--        ccov: true
--    treeherder:
--        symbol: node(messagingsystem-ccov)
--    worker:
--        artifacts:
--            - name: public/code-coverage-grcov.zip
--              path: /builds/worker/checkouts/gecko/browser/components/asrouter/logs/coverage/code-coverage-grcov.zip
--              type: file
--    require-build:
--        by-project:
--            try:
--                linux2404-64/opt: build-linux64/opt
--            default:
--                linux2404-64/opt: build-linux64-shippable/opt
--    fetches:
--        build:
--            - target.tar.xz
--        toolchain:
--            - linux64-node
--            - node-modules
--            - aboutwelcome-node-modules
--            - asrouter-node-modules
--    run:
--        command: >
--            cd /builds/worker/checkouts/gecko &&
--            cp -r $MOZ_FETCHES_DIR/node_modules node_modules &&
--            cd /builds/worker/checkouts/gecko/browser/components/aboutwelcome &&
--            cp -r $MOZ_FETCHES_DIR/aboutwelcome/node_modules node_modules &&
--            cd /builds/worker/checkouts/gecko/browser/components/asrouter &&
--            cp -r $MOZ_FETCHES_DIR/asrouter/node_modules node_modules &&
--            FIREFOX_BIN=$MOZ_FETCHES_DIR/firefox/firefox PATH=$PATH:$MOZ_FETCHES_DIR/node/bin node bin/try-runner.js
--    # This should only run on mozilla-central, as the bot will only parse mozilla-central
--    # coverage anyways.
--    run-on-projects: ["mozilla-central"]
--    # Note the lack of a "when" rule here. This is to avoid seeing fluctuating
--    # coverage on searchfox depending on whether the latest
--    # push contained patches touching these files or not.
--
- devtools-tests:
-     description: devtools node-based tests (for instance jest)
-     attributes:
-diff --git a/taskcluster/kinds/source-test/python.yml b/taskcluster/kinds/source-test/python.yml
-index 7ef03e335e..a8d7b49f67 100644
---- a/taskcluster/kinds/source-test/python.yml
-+++ b/taskcluster/kinds/source-test/python.yml
-@@ -625,49 +625,6 @@ nimbus:
-             - 'toolkit/components/nimbus/lib/TargetingContextRecorder.sys.mjs'
-             - 'toolkit/components/nimbus/test/python/**/*'
- 
--fxms-schemas:
--    description: >
--        Ensure messaging-system schemas are up-to-date and run Experimenter
--        integration tests.
--    platform:
--        - linux2404-64/opt
--    treeherder:
--        symbol: py3(fxms)
--    require-build:
--        by-project:
--            try:
--                linux2404-64/opt: build-linux64/opt
--            default:
--                linux2404-64/opt: build-linux64/opt
--    fetches:
--        build:
--            - artifact: target.tar.xz
--            - artifact: target.common.tests.tar.zst
--    worker:
--        by-platform:
--            linux2404-64.*:
--                docker-image: {in-tree: "ubuntu2404-test"}
--                max-run-time: 3600
--    run:
--        using: run-task
--        cwd: '{checkout}'
--        command: >
--            ./mach python -- browser/components/asrouter/content-src/schemas/make_schemas.py \
--                --check \
--                --xpcshell ${MOZ_FETCHES_DIR}/bin/xpcshell \
--                --gre-dir ${MOZ_FETCHES_DIR}/firefox &&
--            ./mach python-test --subsuite fxms
--    when:
--        files-changed:
--            - 'browser/components/asrouter/content-src/schemas/extract-test-corpus.js'
--            - 'browser/components/asrouter/content-src/schemas/make_schemas.py'
--            - 'browser/components/asrouter/content-src/schemas/test/**'
--            - 'browser/components/asrouter/content-src/**/*.schema.json'
--            - 'browser/components/asrouter/modules/FeatureCalloutMessages.sys.mjs'
--            - 'browser/components/asrouter/modules/OnboardingMessageProvider.sys.mjs'
--            - 'browser/components/asrouter/modules/PanelTestProvider.sys.mjs'
--            - 'toolkit/components/messaging-system/schemas/MultiStageProtonScreenSchemas/MultiStageProtonScreenSchemas.json'
--
- awsy:
-     description: testing/awsy unit tests
-     platform:
-diff --git a/taskcluster/kinds/toolchain/misc.yml b/taskcluster/kinds/toolchain/misc.yml
-index 7e894d22ec..920f4410dc 100644
---- a/taskcluster/kinds/toolchain/misc.yml
-+++ b/taskcluster/kinds/toolchain/misc.yml
-@@ -348,38 +348,6 @@ puppeteer-build:
-         toolchain:
-             - linux64-node
- 
--aboutwelcome-node-modules:
--    description: "npm install aboutwelcome node_modules"
--    treeherder:
--        symbol: TL(aboutwelcome-node)
--    run:
--        script: generic-node-modules.sh
--        arguments: ['aboutwelcome', 'browser/components/aboutwelcome/']
--        sparse-profile: null
--        resources:
--            - 'browser/components/aboutwelcome/package.json'
--            - 'browser/components/aboutwelcome/package-lock.json'
--        toolchain-artifact: public/build/aboutwelcome-node-modules.tar.zst
--    fetches:
--        toolchain:
--            - linux64-node
--
--asrouter-node-modules:
--    description: "npm install asrouter node_modules"
--    treeherder:
--        symbol: TL(asrouter-node)
--    run:
--        script: generic-node-modules.sh
--        arguments: ['asrouter', 'browser/components/asrouter/']
--        sparse-profile: null
--        resources:
--            - 'browser/components/asrouter/package.json'
--            - 'browser/components/asrouter/package-lock.json'
--        toolchain-artifact: public/build/asrouter-node-modules.tar.zst
--    fetches:
--        toolchain:
--            - linux64-node
--
- eslint-plugin-mozilla:
-     description: "npm install eslint-plugin-mozilla node_modules"
-     treeherder:
 diff --git a/testing/geckodriver/src/prefs.rs b/testing/geckodriver/src/prefs.rs
 index f69a611873..f5e1ab6244 100644
 --- a/testing/geckodriver/src/prefs.rs
@@ -17097,18 +16656,6 @@ index 70cb17cc7c..0455dd60e9 100644
  user_pref("browser.search.suggest.timeout", 10000); // use a 10s suggestion timeout in tests
  user_pref("browser.shell.checkDefaultBrowser", false);
  // Keep Smart Window model requests that no test mocks off the network.
-diff --git a/testing/raptor/raptor/raptor.toml b/testing/raptor/raptor/raptor.toml
-index f4f2c128f6..6427ea24d3 100644
---- a/testing/raptor/raptor/raptor.toml
-+++ b/testing/raptor/raptor/raptor.toml
-@@ -104,7 +104,6 @@
- ["include:tests/custom/browsertime-webcodecs.toml"]
- # WebCodecs tests
- 
--["include:tests/custom/browsertime-welcome.toml"]
- # First-install pageload test
- 
- ["include:tests/scenario/idle.toml"]
 diff --git a/toolkit/actors/NetErrorParent.sys.mjs b/toolkit/actors/NetErrorParent.sys.mjs
 index e0ce51d3a1..751e16de21 100644
 --- a/toolkit/actors/NetErrorParent.sys.mjs
@@ -17423,10 +16970,32 @@ index bf7eccbfa7..27a2f3bdba 100644
      let message = await Promise.race([messagePromise, stopPromise]);
      childId = message.childId;
 diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
-index 52d3e20c67..0ed026f84f 100644
+index 52d3e20c67..544fca2dcd 100644
 --- a/toolkit/components/glean/metrics_index.py
 +++ b/toolkit/components/glean/metrics_index.py
-@@ -82,9 +82,7 @@ gecko_metrics = [
+@@ -15,13 +15,6 @@
+ gecko_metrics = [
+     "accessible/metrics.yaml",
+     "browser/base/content/metrics.yaml",
+-    "devtools/client/accessibility/metrics.yaml",
+-    "devtools/client/framework/metrics.yaml",
+-    "devtools/client/inspector/metrics.yaml",
+-    "devtools/client/responsive/metrics.yaml",
+-    "devtools/client/shared/metrics.yaml",
+-    "devtools/client/webconsole/metrics.yaml",
+-    "devtools/shared/heapsnapshot/metrics.yaml",
+     "docshell/base/metrics.yaml",
+     "dom/base/use_counter_metrics.yaml",
+     "dom/cache/metrics.yaml",
+@@ -52,7 +45,6 @@ gecko_metrics = [
+     "js/src/metrics.yaml",
+     "js/xpconnect/metrics.yaml",
+     "layout/base/metrics.yaml",
+-    "mobile/shared/modules/geckoview/metrics.yaml",
+     "modules/libjar/metrics.yaml",
+     "modules/libpref/metrics.yaml",
+     "netwerk/cache2/metrics.yaml",
+@@ -82,9 +74,7 @@ gecko_metrics = [
      "toolkit/components/formautofill/metrics.yaml",
      "toolkit/components/gecko-trace/generated-metrics.yaml",
      "toolkit/components/glean/metrics.yaml",
@@ -17436,7 +17005,7 @@ index 52d3e20c67..0ed026f84f 100644
      "toolkit/components/ml/metrics.yaml",
      "toolkit/components/pageextractor/metrics.yaml",
      "toolkit/components/passwordmgr/metrics.yaml",
-@@ -116,7 +114,6 @@ gecko_metrics = [
+@@ -116,7 +106,6 @@ gecko_metrics = [
  firefox_desktop_metrics = [
      "browser/actors/metrics.yaml",
      "browser/components/aiwindow/metrics.yaml",
@@ -17444,7 +17013,7 @@ index 52d3e20c67..0ed026f84f 100644
      "browser/components/attribution/metrics.yaml",
      "browser/components/backup/metrics.yaml",
      "browser/components/contextualidentity/metrics.yaml",
-@@ -126,8 +123,6 @@ firefox_desktop_metrics = [
+@@ -126,8 +115,6 @@ firefox_desktop_metrics = [
      "browser/components/downloads/metrics.yaml",
      "browser/components/extensions/metrics.yaml",
      "browser/components/firefoxview/metrics.yaml",
@@ -17453,7 +17022,7 @@ index 52d3e20c67..0ed026f84f 100644
      "browser/components/metrics.yaml",
      "browser/components/migration/metrics.yaml",
      "browser/components/miniwindow/metrics.yaml",
-@@ -138,7 +133,6 @@ firefox_desktop_metrics = [
+@@ -138,7 +125,6 @@ firefox_desktop_metrics = [
      "browser/components/profiles/metrics.yaml",
      "browser/components/protections/metrics.yaml",
      "browser/components/referrals/metrics.yaml",
@@ -17461,7 +17030,7 @@ index 52d3e20c67..0ed026f84f 100644
      "browser/components/search/metrics.yaml",
      "browser/components/sessionstore/metrics.yaml",
      "browser/components/sharing/metrics.yaml",
-@@ -160,7 +154,6 @@ firefox_desktop_metrics = [
+@@ -160,7 +146,6 @@ firefox_desktop_metrics = [
      "toolkit/components/nimbus/metrics.yaml",
      "toolkit/components/pictureinpicture/metrics.yaml",
      "toolkit/components/places/metrics.yaml",
@@ -17469,7 +17038,7 @@ index 52d3e20c67..0ed026f84f 100644
      "toolkit/components/satchel/megalist/metrics.yaml",
      "toolkit/components/search/metrics.yaml",
      "toolkit/components/telemetry/metrics.yaml",
-@@ -227,7 +220,6 @@ gecko_pings = [
+@@ -227,7 +212,6 @@ gecko_pings = [
  # Pings that are sent by Firefox Desktop.
  # Order is lexicographical, enforced by t/c/glean/tests/pytest/test_yaml_indices.py
  firefox_desktop_pings = [
@@ -17477,7 +17046,7 @@ index 52d3e20c67..0ed026f84f 100644
      "browser/components/backup/pings.yaml",
      "browser/components/newtab/pings.yaml",
      "browser/components/profiles/pings.yaml",
-@@ -238,7 +230,6 @@ firefox_desktop_pings = [
+@@ -238,7 +222,6 @@ firefox_desktop_pings = [
      "services/fxaccounts/pings.yaml",
      "services/sync/pings.yaml",
      "toolkit/components/nimbus/pings.yaml",
@@ -21253,6 +20822,22 @@ index 3a393a7538..75c11922ca 100644
 -    .accesskey = C
 -
  fp-neterror-denied-port-access = This address uses a network port which is normally used for purposes other than Web browsing. { -brand-short-name } has canceled the request for your protection.
+diff --git a/toolkit/locales/moz.build b/toolkit/locales/moz.build
+index 0929f51367..8d363ba5a5 100644
+--- a/toolkit/locales/moz.build
++++ b/toolkit/locales/moz.build
+@@ -10,11 +10,6 @@ if CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
+ 
+ JAR_MANIFESTS += ["jar.mn"]
+ 
+-GeneratedFile("multilocale.txt", script="gen_multilocale.py")
+-FINAL_TARGET_FILES.res += [
+-    "!multilocale.txt",
+-]
+-
+ LOCALIZED_GENERATED_FILES += ["default.locale"]
+ default_locale = LOCALIZED_GENERATED_FILES["default.locale"]
+ default_locale.script = "generate_default_locale.py"
 diff --git a/toolkit/modules/ActorManagerParent.sys.mjs b/toolkit/modules/ActorManagerParent.sys.mjs
 index 2a15a49a7f..da6a28e15c 100644
 --- a/toolkit/modules/ActorManagerParent.sys.mjs
@@ -21675,17 +21260,26 @@ index f9ed983ac1..67da7a1eff 100644
            A profile created for a background task
          unknown
 diff --git a/toolkit/toolkit.mozbuild b/toolkit/toolkit.mozbuild
-index 125a6ab2f7..5a71b6f1cd 100644
+index 125a6ab2f7..5da1571b97 100644
 --- a/toolkit/toolkit.mozbuild
 +++ b/toolkit/toolkit.mozbuild
-@@ -5,7 +5,6 @@
+@@ -5,16 +5,12 @@
  include("/js/app.mozbuild")
  
  PYTHON_UNITTEST_MANIFESTS += [
 -    "/browser/components/asrouter/content-src/schemas/test/python.toml",
      "/browser/components/newtab/test/python/python.toml",
-     "/js/src/tests/test/python.toml",
+-    "/js/src/tests/test/python.toml",
      "/layout/tools/reftest/selftest/python.toml",
+     "/testing/awsy/tests/python.toml",
+     "/testing/condprofile/condprof/tests/python.toml",
+     "/testing/marionette/harness/marionette_harness/tests/harness_unit/python.toml",
+     "/testing/mochitest/tests/python/python.toml",
+-    "/testing/raptor/test/python.toml",
+-    "/testing/talos/talos/unittests/python.toml",
+ ]
+ 
+ DIRS += [
 diff --git a/tools/@types/generated/lib.gecko.glean.d.ts b/tools/@types/generated/lib.gecko.glean.d.ts
 index 74467a5b66..9bb2637158 100644
 --- a/tools/@types/generated/lib.gecko.glean.d.ts

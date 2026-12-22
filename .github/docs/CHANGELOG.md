@@ -32,3 +32,11 @@ Every change is recorded here.
 - Removed Screenshots and Report Broken Site (browser and toolkit parts, 106+ files; first pass by
   Antigravity, finished and merged by hand). Local artifact build and headless smoke run showed no new
   errors. Leftover: Android code still refers to Report Broken Site.
+- Large removal pass (about 303,000 files, 21.9 million lines in total against the upstream base):
+  Android and iOS code (`mobile/`) and Gradle files; CI task definitions (`taskcluster/`, except one file
+  that `toolkit/moz.configure` reads); web-platform tests; JS engine tests and jit-tests; WebKit perf
+  tests; Talos, Raptor and perfdocs; DevTools client, server and docs; Tab Unloader, UITour, Quick Suggest
+  and Merino ads; every non-English locale and the language picker (the last three by Antigravity).
+  `remove.txt` now lists whole directories instead of single files.
+  - Local artifact build passes; headless run starts. New load errors still to fix: `DevToolsStartup`,
+    devtools JSON viewer sniffer, `QuickSuggest` and `MerinoClient` (callers remain).
