@@ -64,3 +64,9 @@ Every change is recorded here.
   manifest registrations are now removed from every `moz.build` (tests are not built or shipped).
   Local artifact build passes. Known startup noise to clean: `Glean.gleanDistribution.ext`,
   `Glean.pinnedTabs`, Nimbus `browserSettings` targeting, `ModelHub`, `StartupRecorder` registrations.
+- Sixth CI run failed in the IPDL step: `PContent` still includes `PHeapSnapshotTempFileHelper` from
+  DevTools, and `PUtilityProcess` includes `PHWInference` from the ML component. Restored the native
+  (C++, IDL, IPDL) parts of `devtools/platform`, `devtools/shared/heapsnapshot` and `toolkit/components/ml`;
+  their JavaScript stays deleted. Full local configure and the export phase now pass (a full local
+  configure with a placeholder `nasm` is used only to catch such errors early). Removing the native
+  parts for real needs the C++ callers in `dom/ipc`, `ipc/glue` and `dom/onnx` cleaned first.

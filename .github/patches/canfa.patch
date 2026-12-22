@@ -31363,10 +31363,10 @@ index 0e3ff4891c..5d5dcd3629 100644
  if CONFIG["CC_TYPE"] in ("clang", "gcc") and CONFIG["MOZ_OPTIMIZE"]:
      CFLAGS += ["-O3"]
 diff --git a/devtools/moz.build b/devtools/moz.build
-index 537b92a674..33bb45efa2 100644
+index 537b92a674..2e9457b7f4 100644
 --- a/devtools/moz.build
 +++ b/devtools/moz.build
-@@ -2,22 +2,11 @@
+@@ -2,22 +2,12 @@
  # License, v. 2.0. If a copy of the MPL was not distributed with this
  # file, You can obtain one at http://mozilla.org/MPL/2.0/.
  
@@ -31377,7 +31377,7 @@ index 537b92a674..33bb45efa2 100644
 -
 -# `platform` contains all native components
  DIRS += [
--    "platform",
+     "platform",
 -    "server",
      "shared",
      "startup",
@@ -31389,7 +31389,7 @@ index 537b92a674..33bb45efa2 100644
  if CONFIG["MOZ_BUILD_APP"] == "browser":
      DIST_SUBDIR = "browser"
      export("DIST_SUBDIR")
-@@ -25,30 +14,3 @@ if CONFIG["MOZ_BUILD_APP"] == "browser":
+@@ -25,30 +15,3 @@ if CONFIG["MOZ_BUILD_APP"] == "browser":
  with Files("**"):
      BUG_COMPONENT = ("DevTools", "General")
      SCHEDULES.exclusive = ["linux", "macosx", "windows"]
@@ -31420,6 +31420,34 @@ index 537b92a674..33bb45efa2 100644
 -
 -SPHINX_TREES["/devtools"] = "docs/contributor"
 -SPHINX_TREES["/devtools-user"] = "docs/user"
+diff --git a/devtools/platform/moz.build b/devtools/platform/moz.build
+index 20a18b904e..05a74237eb 100644
+--- a/devtools/platform/moz.build
++++ b/devtools/platform/moz.build
+@@ -2,7 +2,6 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+ 
+ XPIDL_SOURCES += [
+     "IJSDebugger.idl",
+diff --git a/devtools/shared/heapsnapshot/moz.build b/devtools/shared/heapsnapshot/moz.build
+index 22c747845c..1625191a5a 100644
+--- a/devtools/shared/heapsnapshot/moz.build
++++ b/devtools/shared/heapsnapshot/moz.build
+@@ -5,11 +5,7 @@
+ with Files("**"):
+     BUG_COMPONENT = ("DevTools", "Memory")
+ 
+-TEST_DIRS += ["tests/gtest"]
+ 
+-XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+-MOCHITEST_CHROME_MANIFESTS += ["tests/chrome/chrome.toml"]
+-BROWSER_CHROME_MANIFESTS += ["tests/browser/browser.toml"]
+ 
+ EXPORTS.mozilla.devtools += [
+     "AutoMemMap.h",
 diff --git a/devtools/shared/jar.mn b/devtools/shared/jar.mn
 index 16bcd24294..10e8b0bfe8 100644
 --- a/devtools/shared/jar.mn
@@ -31439,10 +31467,10 @@ index 16bcd24294..10e8b0bfe8 100644
 -# moz.build files to do the installation so that we can enforce correct paths
 -# based on source tree location.
 diff --git a/devtools/shared/moz.build b/devtools/shared/moz.build
-index f0a98913ee..1902c1ad8c 100644
+index f0a98913ee..7c8c91fc69 100644
 --- a/devtools/shared/moz.build
 +++ b/devtools/shared/moz.build
-@@ -5,85 +5,21 @@
+@@ -5,85 +5,22 @@
  include("../templates.mozbuild")
  
  DIRS += [
@@ -31459,6 +31487,7 @@ index f0a98913ee..1902c1ad8c 100644
 -    "locales",
      "network-observer",
 -    "node-properties",
++    "heapsnapshot",
      "performance-new",
      "platform",
 -    "protocol",
@@ -39107,19 +39136,104 @@ index e7291a55e6..dc419c6140 100644
  
  EXPORTS += [
      "nsMediaSniffer.h",
+diff --git a/toolkit/components/ml/actors/moz.build b/toolkit/components/ml/actors/moz.build
+index 63437e84d7..b8ad6ba865 100644
+--- a/toolkit/components/ml/actors/moz.build
++++ b/toolkit/components/ml/actors/moz.build
+@@ -3,6 +3,4 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ MOZ_SRC_FILES += [
+-    "MLEngineChild.sys.mjs",
+-    "MLEngineParent.sys.mjs",
+ ]
+diff --git a/toolkit/components/ml/driver/moz.build b/toolkit/components/ml/driver/moz.build
+index a1dd5c4448..9aeeb2127d 100644
+--- a/toolkit/components/ml/driver/moz.build
++++ b/toolkit/components/ml/driver/moz.build
+@@ -6,7 +6,6 @@
+ # only shipped on Nightly.
+ if CONFIG["NIGHTLY_BUILD"]:
+     MOZ_SRC_FILES += [
+-        "AIDriver.sys.mjs",
+     ]
+ 
+ with Files("**"):
+diff --git a/toolkit/components/ml/moz.build b/toolkit/components/ml/moz.build
+index 03ef8bb5a1..97dad9f7a6 100644
+--- a/toolkit/components/ml/moz.build
++++ b/toolkit/components/ml/moz.build
+@@ -2,20 +2,15 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-SPHINX_TREES["/toolkit/components/ml"] = "docs"
+-
+ if CONFIG["ONNX_RUNTIME"]:
+     FINAL_TARGET_FILES += ["%" + CONFIG["ONNX_RUNTIME"]]
+ 
+-JAR_MANIFESTS += ["jar.mn"]
+-
+ with Files("**"):
+     BUG_COMPONENT = ("Core", "Machine Learning: On Device")
+ 
+ DIRS += [
+     "actors",
+     "driver",
+-    "tests",
+ ]
+ 
+ # ggml has no armv7-android CPU backend variant upstream, so there is no
+@@ -27,17 +22,8 @@ if CONFIG["MOZ_WIDGET_TOOLKIT"] != "android":
+         "ipc",
+         "textgeneration",
+     ]
+-    if CONFIG["ENABLE_TESTS"]:
+-        TEST_DIRS += ["tests/gtest"]
+ 
+-XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+ 
+-BROWSER_CHROME_MANIFESTS += [
+-    "tests/browser/browser.toml",
+-    "tests/browser/perftest.toml",
+-    "tests/browser_eval/eval.toml",
+-    "tests/browser_models/browser_models.toml",
+-]
+ 
+ XPIDL_SOURCES += [
+     "nsIMLModelHub.idl",
+@@ -45,11 +31,6 @@ XPIDL_SOURCES += [
+     "nsIMLUtils.idl",
+ ]
+ 
+-MOZ_SRC_FILES += [
+-    "MLModelHubService.sys.mjs",
+-    "textgeneration/TextGenerationEngine.sys.mjs",
+-]
+-
+ UNIFIED_SOURCES += [
+     "MLUtils.cpp",
+ ]
+@@ -75,14 +56,3 @@ XPIDL_MODULE = "ml"
+ include("/ipc/chromium/chromium-config.mozbuild")
+ 
+ FINAL_LIBRARY = "xul"
+-
+-LICENSED_UNDER += ["apache"]
+-LICENSED_UNDER["apache"].paths = [
+-    "vendor/openai/dist/openai.mjs",
+-    "vendor/transformers.js",
+-]
+-if CONFIG["NIGHTLY_BUILD"]:
+-    LICENSED_UNDER["apache"].paths += [
+-        "vendor/openai/dist/openai-dev.mjs",
+-        "vendor/transformers-dev.js",
+-    ]
 diff --git a/toolkit/components/moz.build b/toolkit/components/moz.build
-index f584bc602a..8c17070ce3 100644
+index f584bc602a..e837ca0d3e 100644
 --- a/toolkit/components/moz.build
 +++ b/toolkit/components/moz.build
-@@ -57,7 +57,6 @@ DIRS += [
-     "kvstore",
-     "media",
-     "mediasniffer",
--    "ml",
-     "mozintl",
-     "mozprotocol",
-     "pageextractor",
-@@ -76,7 +75,6 @@ DIRS += [
+@@ -76,7 +76,6 @@ DIRS += [
      "remotebrowserutils",
      "reflect",
      "reputationservice",
@@ -39127,7 +39241,7 @@ index f584bc602a..8c17070ce3 100644
      "resistfingerprinting",
      "search",
      "sessionstore",
-@@ -85,7 +83,6 @@ DIRS += [
+@@ -85,7 +84,6 @@ DIRS += [
      "startup",
      "statusfilter",
      "telemetry",
@@ -39135,7 +39249,7 @@ index f584bc602a..8c17070ce3 100644
      "thumbnails",
      "timermanager",
      "tooltiptext",
-@@ -154,12 +151,6 @@ if CONFIG["TARGET_OS"] not in ("Android", "iOS"):
+@@ -154,12 +152,6 @@ if CONFIG["TARGET_OS"] not in ("Android", "iOS"):
  if CONFIG["MOZ_WIDGET_TOOLKIT"] not in ("android", "windows"):
      DIRS += ["aboutwebauthn"]
  
@@ -39148,7 +39262,7 @@ index f584bc602a..8c17070ce3 100644
  DIRS += ["nimbus"]
  
  if CONFIG["MOZ_BACKGROUNDTASKS"]:
-@@ -168,8 +159,6 @@ if CONFIG["MOZ_BACKGROUNDTASKS"]:
+@@ -168,8 +160,6 @@ if CONFIG["MOZ_BACKGROUNDTASKS"]:
  if CONFIG["MOZ_UNIFFI_FIXTURES"]:
      DIRS += ["uniffi-bindgen-gecko-js/tests"]
  
