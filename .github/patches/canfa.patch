@@ -32840,6 +32840,28 @@ index 7114624b7f..5033b36cd9 100644
  
  TESTING_JS_MODULES.dom.indexedDB.test.modules += [
      "modules/system/IndexedDBUtils.sys.mjs",
+diff --git a/dom/ipc/WindowGlobalParent.cpp b/dom/ipc/WindowGlobalParent.cpp
+index de28377597..bea996ae0c 100644
+--- a/dom/ipc/WindowGlobalParent.cpp
++++ b/dom/ipc/WindowGlobalParent.cpp
+@@ -72,7 +72,6 @@
+ #include "mozilla/glean/DomMetrics.h"
+ #include "mozilla/glean/DomSecurityMetrics.h"
+ #include "mozilla/glean/DomUseCounterMetrics.h"
+-#include "mozilla/glean/GeckoviewMetrics.h"
+ #include "mozilla/glean/NetwerkProtocolHttpMetrics.h"
+ #include "mozilla/ipc/ProtocolUtils.h"
+ #include "mozilla/net/CookieCommons.h"
+@@ -332,9 +331,6 @@ void WindowGlobalParent::OriginCounter::UpdateSiteOriginsFrom(
+ }
+ 
+ void WindowGlobalParent::OriginCounter::Accumulate() {
+-  mozilla::glean::geckoview::per_document_site_origins.AccumulateSingleSample(
+-      mMaxOrigins);
+-
+   mMaxOrigins = 0;
+   mOriginMap.Clear();
+ }
 diff --git a/dom/ipc/moz.build b/dom/ipc/moz.build
 index 797fad22c6..215a40676a 100644
 --- a/dom/ipc/moz.build
@@ -38886,10 +38908,10 @@ index 2e7a1843ed..41b54c3c48 100644
  FINAL_LIBRARY = "xul"
  
 diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
-index 52d3e20c67..81dbd702d3 100644
+index 52d3e20c67..4311e9d882 100644
 --- a/toolkit/components/glean/metrics_index.py
 +++ b/toolkit/components/glean/metrics_index.py
-@@ -15,13 +15,6 @@
+@@ -15,12 +15,6 @@
  gecko_metrics = [
      "accessible/metrics.yaml",
      "browser/base/content/metrics.yaml",
@@ -38899,11 +38921,10 @@ index 52d3e20c67..81dbd702d3 100644
 -    "devtools/client/responsive/metrics.yaml",
 -    "devtools/client/shared/metrics.yaml",
 -    "devtools/client/webconsole/metrics.yaml",
--    "devtools/shared/heapsnapshot/metrics.yaml",
+     "devtools/shared/heapsnapshot/metrics.yaml",
      "docshell/base/metrics.yaml",
      "dom/base/use_counter_metrics.yaml",
-     "dom/cache/metrics.yaml",
-@@ -52,7 +45,6 @@ gecko_metrics = [
+@@ -52,7 +46,6 @@ gecko_metrics = [
      "js/src/metrics.yaml",
      "js/xpconnect/metrics.yaml",
      "layout/base/metrics.yaml",
@@ -38911,7 +38932,7 @@ index 52d3e20c67..81dbd702d3 100644
      "modules/libjar/metrics.yaml",
      "modules/libpref/metrics.yaml",
      "netwerk/cache2/metrics.yaml",
-@@ -82,10 +74,7 @@ gecko_metrics = [
+@@ -82,10 +75,7 @@ gecko_metrics = [
      "toolkit/components/formautofill/metrics.yaml",
      "toolkit/components/gecko-trace/generated-metrics.yaml",
      "toolkit/components/glean/metrics.yaml",
@@ -38922,7 +38943,7 @@ index 52d3e20c67..81dbd702d3 100644
      "toolkit/components/pageextractor/metrics.yaml",
      "toolkit/components/passwordmgr/metrics.yaml",
      "toolkit/components/pdfjs/metrics.yaml",
-@@ -97,7 +86,6 @@ gecko_metrics = [
+@@ -97,7 +87,6 @@ gecko_metrics = [
      "toolkit/components/satchel/metrics.yaml",
      "toolkit/components/startup/metrics.yaml",
      "toolkit/components/thumbnails/metrics.yaml",
@@ -38930,7 +38951,7 @@ index 52d3e20c67..81dbd702d3 100644
      "toolkit/components/url-classifier/metrics.yaml",
      "toolkit/content/metrics.yaml",
      "toolkit/content/widgets/metrics.yaml",
-@@ -115,41 +103,26 @@ gecko_metrics = [
+@@ -115,41 +104,26 @@ gecko_metrics = [
  # Order is lexicographical, enforced by t/c/glean/tests/pytest/test_yaml_indices.py
  firefox_desktop_metrics = [
      "browser/actors/metrics.yaml",
@@ -38972,7 +38993,7 @@ index 52d3e20c67..81dbd702d3 100644
      "browser/extensions/search-detection/metrics.yaml",
      "browser/modules/metrics.yaml",
      "dom/media/platforms/wmf/metrics.yaml",
-@@ -160,8 +133,6 @@ firefox_desktop_metrics = [
+@@ -160,8 +134,6 @@ firefox_desktop_metrics = [
      "toolkit/components/nimbus/metrics.yaml",
      "toolkit/components/pictureinpicture/metrics.yaml",
      "toolkit/components/places/metrics.yaml",
@@ -38981,7 +39002,7 @@ index 52d3e20c67..81dbd702d3 100644
      "toolkit/components/search/metrics.yaml",
      "toolkit/components/telemetry/metrics.yaml",
      "toolkit/modules/metrics.yaml",
-@@ -227,9 +198,6 @@ gecko_pings = [
+@@ -227,9 +199,6 @@ gecko_pings = [
  # Pings that are sent by Firefox Desktop.
  # Order is lexicographical, enforced by t/c/glean/tests/pytest/test_yaml_indices.py
  firefox_desktop_pings = [
@@ -38991,7 +39012,7 @@ index 52d3e20c67..81dbd702d3 100644
      "browser/components/profiles/pings.yaml",
      "browser/components/referrals/pings.yaml",
      "browser/components/search/pings.yaml",
-@@ -238,7 +206,6 @@ firefox_desktop_pings = [
+@@ -238,7 +207,6 @@ firefox_desktop_pings = [
      "services/fxaccounts/pings.yaml",
      "services/sync/pings.yaml",
      "toolkit/components/nimbus/pings.yaml",

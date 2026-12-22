@@ -70,3 +70,6 @@ Every change is recorded here.
   their JavaScript stays deleted. Full local configure and the export phase now pass (a full local
   configure with a placeholder `nasm` is used only to catch such errors early). Removing the native
   parts for real needs the C++ callers in `dom/ipc`, `ipc/glue` and `dom/onnx` cleaned first.
+- Local full-build check found two more C++ breakages, fixed: the heap snapshot Glean metrics were missing
+  from the index, and `WindowGlobalParent.cpp` recorded a GeckoView metric (the YAML went away with
+  `mobile/`).
