@@ -40,3 +40,7 @@ Every change is recorded here.
   `remove.txt` now lists whole directories instead of single files.
   - Local artifact build passes; headless run starts. New load errors still to fix: `DevToolsStartup`,
     devtools JSON viewer sniffer, `QuickSuggest` and `MerinoClient` (callers remain).
+- First large-removal CI run failed: `mach` still listed command modules from deleted directories
+  (`taskcluster`, `mobile/android`, Talos, Raptor), so bootstrap crashed and no toolchain was fetched.
+  Removed those entries. Also removed newtab, about:home registration and Pocket (Antigravity), and
+  pruned build manifests and the Glean index of deleted files.

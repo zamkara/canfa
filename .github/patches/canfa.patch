@@ -262,7 +262,7 @@ index a3a8eeb54d..bd910feb84 100644
  # autoplay video/audio
 -origin	autoplay-media	1	about:welcome
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index aae2a44d32..957fb09384 100644
+index aae2a44d32..c9c7a97cd3 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
 @@ -316,7 +316,6 @@ pref("browser.shell.setDefaultPDFHandler.onlyReplaceBrowsers", true);
@@ -273,7 +273,15 @@ index aae2a44d32..957fb09384 100644
  pref("browser.shell.focusSetDefaultBrowserButton", false);
  
  // Whether to display a Kit image behind the set default browser button in
-@@ -1867,12 +1866,9 @@ pref("services.sync.prefs.sync.browser.contentblocking.features.strict", true);
+@@ -1856,7 +1855,6 @@ pref("services.sync.prefs.sync.accessibility.browsewithcaret", true);
+ pref("services.sync.prefs.sync.accessibility.typeaheadfind", true);
+ pref("services.sync.prefs.sync.accessibility.typeaheadfind.linksonly", true);
+ pref("services.sync.prefs.sync.addons.ignoreUserEnabledChanges", true);
+-pref("services.sync.prefs.sync.app.shield.optoutstudies.enabled", true);
+ // The addons prefs related to repository verification are intentionally
+ // not synced for security reasons. If a system is compromised, a user
+ // could weaken the pref locally, install an add-on from an untrusted
+@@ -1867,28 +1865,10 @@ pref("services.sync.prefs.sync.browser.contentblocking.features.strict", true);
  pref("services.sync.prefs.sync.browser.crashReports.unsubmittedCheck.autoSubmit2", true);
  pref("services.sync.prefs.sync.browser.ctrlTab.sortByRecentlyUsed", true);
  pref("services.sync.prefs.sync.browser.download.useDownloadDir", true);
@@ -283,22 +291,139 @@ index aae2a44d32..957fb09384 100644
  pref("services.sync.prefs.sync.browser.menu.showViewImageInfo", true);
 -pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", true);
 -pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", true);
- pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSearch", true);
- pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSponsored", true);
- pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSponsoredTopSites", true);
-@@ -2021,8 +2017,6 @@ pref("browser.topsites.contile.endpoint", "https://contile.services.mozilla.com/
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSearch", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSponsored", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSponsoredTopSites", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.feeds.topsites", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.topSitesRows", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.feeds.section.topstories", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.topstories.rows", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.feeds.section.highlights", true);
+ // Some linux distributions disable all highlights by default.
+-pref("services.sync.prefs.sync-seen.browser.newtabpage.activity-stream.section.highlights", false);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.highlights.includeVisited", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.highlights.includeBookmarks", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.highlights.includeDownloads", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.highlights.rows", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.enabled", true);
+-pref("services.sync.prefs.sync.browser.newtabpage.pinned", true);
+ pref("services.sync.prefs.sync.browser.pdfjs.feature-tour", true);
+ pref("services.sync.prefs.sync.browser.safebrowsing.downloads.enabled", true);
+ pref("services.sync.prefs.sync.browser.safebrowsing.downloads.remote.block_potentially_unwanted", true);
+@@ -2019,10 +1999,7 @@ pref("browser.topsites.contile.enabled", true);
+ pref("browser.topsites.contile.endpoint", "https://contile.services.mozilla.com/v1/tiles");
+ 
  // Activates preloading of the new tab url.
- pref("browser.newtab.preload", true);
+-pref("browser.newtab.preload", true);
  
 -// For further detail on the TOU prefs below, see the `preonboarding` feature in
 -// FeatureManifest.yaml
  // Version of the TOU that the user last accepted
  pref("termsofuse.acceptedVersion", 0);
  // Stringified timestamp of when the user last accepted the TOU
-@@ -2153,21 +2147,6 @@ pref("browser.newtabpage.activity-stream.fxaccounts.endpoint", "https://accounts
- // The pref that controls if the search shortcuts experiment is on
- pref("browser.newtabpage.activity-stream.improvesearch.topSiteSearchShortcuts", true);
+@@ -2054,246 +2031,116 @@ pref("termsofuse.minimumVersion", 4);
+ #endif
  
+ // Show "Download Firefox for mobile" QR code modal on newtab
+-pref("browser.newtabpage.activity-stream.mobileDownloadModal.enabled", false);
+-pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-a", false);
+-pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-b", false);
+-pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-c", false);
+ 
+ // Mozilla Ad Routing Service (MARS) unified ads service
+-pref("browser.newtabpage.activity-stream.unifiedAds.tiles.enabled", true);
+-pref("browser.newtabpage.activity-stream.unifiedAds.spocs.enabled", true);
+-pref("browser.newtabpage.activity-stream.unifiedAds.endpoint", "https://ads.mozilla.org/");
+-pref("browser.newtabpage.activity-stream.unifiedAds.adsFeed.enabled", false);
+-pref("browser.newtabpage.activity-stream.unifiedAds.ohttp.enabled", true);
+ 
+ // Weather widget for newtab
+-pref("browser.newtabpage.activity-stream.showWeather", true);
+-pref("browser.newtabpage.activity-stream.weather.query", "");
+ 
+-pref("browser.newtabpage.activity-stream.images.smart", true);
+ 
+ // enable location search for newtab weather widget
+-pref("browser.newtabpage.activity-stream.weather.locationSearchEnabled", true);
+ 
+ // List of regions that get weather by default.
+-pref("browser.newtabpage.activity-stream.discoverystream.region-weather-config", "AT,BE,BG,CA,CH,CY,CZ,DE,DK,EE,ES,FI,FR,GB,GL,GR,HK,HR,HU,IE,IQ,IS,IT,LI,LT,LV,MT,NL,NO,PL,PT,RO,RU,SE,SG,SI,SK,US");
+ 
+ // Regions with no widgets at all. Everywhere else the container is available
+ // and on, and each widget's own prefs decide what appears. Blank means no
+ // restriction, so there is no allow list here. Nightly ignores every list
+ // below -- see marketGate in ActivityStream.sys.mjs.
+-pref("browser.newtabpage.activity-stream.widgets.system.region-block", "");
+ 
+ // Lists is available everywhere the container is except PL, and off by
+ // default. The second region-block is unread until widgets.lists.enabled goes
+ // back to marketGate.
+-pref("browser.newtabpage.activity-stream.widgets.system.lists.region-block", "PL");
+-pref("browser.newtabpage.activity-stream.widgets.lists.region-block", "DE,FR,PL,US");
+ 
+ // Focus timer is available everywhere the container is except PL, and off by
+ // default. The second region-block is unread until widgets.focusTimer.enabled
+ // goes back to marketGate.
+-pref("browser.newtabpage.activity-stream.widgets.system.focusTimer.region-block", "PL");
+-pref("browser.newtabpage.activity-stream.widgets.focusTimer.region-block", "DE,FR,PL,US");
+ 
+ // Clocks is available everywhere the container is except PL, and off by
+ // default. The second region-block is unread until widgets.clocks.enabled goes
+ // back to marketGate.
+-pref("browser.newtabpage.activity-stream.widgets.system.clocks.region-block", "PL");
+-pref("browser.newtabpage.activity-stream.widgets.clocks.region-block", "DE,FR,PL,US");
+ 
+ // Picture of the day is available everywhere the container is except PL, and
+ // off by default. The second region-block is unread until
+ // widgets.pictureOfTheDay.enabled goes back to marketGate.
+-pref("browser.newtabpage.activity-stream.widgets.system.pictureOfTheDay.region-block", "PL");
+-pref("browser.newtabpage.activity-stream.widgets.pictureOfTheDay.region-block", "DE,FR,PL,US");
+ 
+ // Crossword is English-only, available in every region except PL and off by
+ // default.
+-pref("browser.newtabpage.activity-stream.widgets.system.crossword.locale-config", "en-CA,en-GB,en-US");
+-pref("browser.newtabpage.activity-stream.widgets.system.crossword.region-block", "PL");
+ 
+ // Promo card visibility
+-pref("browser.newtabpage.activity-stream.discoverystream.promoCard.visible", true);
+ 
+ // Preference to enable wallpaper selection in the Customize Menu of new tab page
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", true);
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.customColor.enabled", true);
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.enabled", true);
+ // Keeps more than one custom wallpaper, shown as "Your images" in the picker
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.library.enabled", true);
+ 
+ // Utility preferences for custom wallpaper upload
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.uuid", "");
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.fileSize", 0);
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.fileSize.enabled", false);
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.theme", "");
+ 
+ // Current new tab page background images.
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.wallpaper", "");
+ 
+ // Preference to show feature highlight about wallpaper on new tab page
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.highlightEnabled", false);
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.highlightDismissed", false);
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.highlightSeenCounter", 0);
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.highlightHeaderText", "");
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.highlightContentText", "");
+-pref("browser.newtabpage.activity-stream.newtabWallpapers.highlightCtaText", "");
+ 
+-pref("browser.newtabpage.activity-stream.newNewtabExperience.colors", "#004CA4,#009E97,#7550C2,#B63B39,#C96A00,#CA9600,#CC527F");
+ 
+ // Activity Stream prefs that control to which page to redirect
+ #ifndef RELEASE_OR_BETA
+-  pref("browser.newtabpage.activity-stream.debug", false);
+ #endif
+ 
+ // The remote FxA root content URL for the Activity Stream firstrun page.
+-pref("browser.newtabpage.activity-stream.fxaccounts.endpoint", "https://accounts.firefox.com/");
+ 
+ // The pref that controls if the search shortcuts experiment is on
+-pref("browser.newtabpage.activity-stream.improvesearch.topSiteSearchShortcuts", true);
+-
 -// ASRouter provider configuration
 -pref("browser.newtabpage.activity-stream.asrouter.providers.message-groups", "{\"id\":\"message-groups\",\"enabled\":true,\"type\":\"remote-settings\",\"collection\":\"message-groups\",\"updateCycleInMs\":3600000}");
 -pref("browser.newtabpage.activity-stream.asrouter.providers.onboarding", "{\"id\":\"onboarding\",\"type\":\"local\",\"localProvider\":\"OnboardingMessageProvider\",\"enabled\":true,\"exclude\":[]}");
@@ -313,14 +438,153 @@ index aae2a44d32..957fb09384 100644
 -// The pref that controls if ASRouter uses the remote fluent files.
 -// It's enabled by default, but could be disabled to force ASRouter to use the local files.
 -pref("browser.newtabpage.activity-stream.asrouter.useRemoteL10n", true);
--
+ 
  // These prefs control Discovery Stream.
- pref("browser.newtabpage.activity-stream.discoverystream.hardcoded-basic-layout", false);
- pref("browser.newtabpage.activity-stream.discoverystream.hybridLayout.enabled", false);
-@@ -2314,33 +2293,13 @@ pref("browser.newtabpage.trainhopAddon.xpiBaseURL", "https://archive.mozilla.org
+-pref("browser.newtabpage.activity-stream.discoverystream.hardcoded-basic-layout", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.hybridLayout.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.hideCardBackground.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.fourCardLayout.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.newFooterSection.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.hideDescriptions.enabled", true);
+-pref("browser.newtabpage.activity-stream.discoverystream.hideDescriptionsRegions", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.compactGrid.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.compactImages.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.imageGradient.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.titleLines", 3);
+-pref("browser.newtabpage.activity-stream.discoverystream.descLines", 3);
+-pref("browser.newtabpage.activity-stream.discoverystream.readTime.enabled", true);
+-pref("browser.newtabpage.activity-stream.discoverystream.newSponsoredLabel.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.spoc-positions", "2,4,8,13,17,20");
  
- pref("browser.newtabpage.sponsor-protection.enabled", true);
+ // For both spoc and tiles, count corresponds to the matching placement. So the first placement in an array corresponds to the first count.
+-pref("browser.newtabpage.activity-stream.discoverystream.placements.spocs", "newtab_stories_1, newtab_stories_2, newtab_stories_3, newtab_stories_4, newtab_stories_5, newtab_stories_6, newtab_stories_7, newtab_stories_8, newtab_stories_9, newtab_stories_10, newtab_stories_11, newtab_stories_12, newtab_billboard");
+-pref("browser.newtabpage.activity-stream.discoverystream.placements.spocs.counts", "1,1,1,1,1,1,1,1,1,1,1,1,1");
+-pref("browser.newtabpage.activity-stream.discoverystream.placements.contextualSpocs", "newtab_stories_1, newtab_stories_2, newtab_stories_3, newtab_stories_4, newtab_stories_5, newtab_stories_6, newtab_stories_7, newtab_stories_8, newtab_stories_9, newtab_stories_10, newtab_stories_11, newtab_stories_12");
+-pref("browser.newtabpage.activity-stream.discoverystream.placements.contextualSpocs.counts", "1,1,1,1,1,1,1,1,1,1,1,1");
+-pref("browser.newtabpage.activity-stream.discoverystream.placements.tiles", "newtab_tile_1, newtab_tile_2, newtab_tile_3");
+-pref("browser.newtabpage.activity-stream.discoverystream.placements.tiles.counts", "1, 1, 1");
+-pref("browser.newtabpage.activity-stream.discoverystream.placements.contextualBanners", "newtab_billboard");
+-pref("browser.newtabpage.activity-stream.discoverystream.placements.contextualBanners.counts", "1");
  
+ // This is a 0-based index, for consistency with the other position CSVs,
+ // but Contile positions are a 1-based index, so we end up adding 1 to these before using them.
+-pref("browser.newtabpage.activity-stream.discoverystream.contile-topsites-positions", "0,1,2");
+-pref("browser.newtabpage.activity-stream.discoverystream.widget-positions", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.spocs-endpoint", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.spocs-endpoint-query", "");
+ 
+ // Changes the spoc content.
+-pref("browser.newtabpage.activity-stream.discoverystream.spocAdTypes", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.spocZoneIds", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.spocSiteId", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.ctaButtonSponsors", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.ctaButtonVariant", "");
+ 
+ // Pref enabling content reporting
+-pref("browser.newtabpage.activity-stream.discoverystream.reportAds.enabled", true);
+ 
+ // List of regions that do not get stories, regardless of stories-region-locale-config.
+-pref("browser.newtabpage.activity-stream.discoverystream.region-stories-block", "");
+ 
+ // List of regions that get topics selection by default.
+-pref("browser.newtabpage.activity-stream.discoverystream.topicSelection.region-topics-config", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.topicSelection.onboarding.enabled", false);
+ 
+ // List of locales that get topics selection by default.
+-pref("browser.newtabpage.activity-stream.discoverystream.topicLabels.region-topic-label-config", "US, CA");
+-pref("browser.newtabpage.activity-stream.discoverystream.topicSelection.locale-topics-config", "en-US, en-GB, en-CA");
+-pref("browser.newtabpage.activity-stream.discoverystream.topicLabels.locale-topic-label-config", "en-US, en-GB, en-CA");
+ 
+ // List of locales that get section layout by default
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.locale-content-config", "en-US,en-CA,en-GB,de,fr,it,es-ES,pl");
+ // List of regions that get section layout by default
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.region-content-config", "US,GB,CA,IE,IN,DE,AT,CH,BE,FR,IT,ES,PL");
+ 
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.cards.enabled", true);
+ 
+ // List of regions that use inferred personalization.
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.personalization.inferred.region-config", "");
+ // List of locales that use inferred personalization.
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.personalization.inferred.locale-config", "en-US,en-GB,en-CA");
+ 
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.personalization.inferred.user.enabled", true);
+ 
+ // Override inferred personalization model JSON string that typically comes from rec API. Or "TEST" for a test model.
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.personalization.inferred.model.override", "");
+ 
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.interestPicker.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.interestPicker.visibleSections", "");
+ 
+ // List of regions for contextual ads.
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.contextualAds.region-config", "US");
+ // List of locales for contextual ads.
+-pref("browser.newtabpage.activity-stream.discoverystream.sections.contextualAds.locale-config", "en-US,en-GB,en-CA");
+ 
+-pref("browser.newtabpage.activity-stream.discoverystream.merino-provider.endpoint", "merino.services.mozilla.com");
+-pref("browser.newtabpage.activity-stream.discoverystream.merino-provider.ohttp.enabled", false);
+-pref("browser.newtabpage.activity-stream.discoverystream.ohttp.relayURL", "https://mozilla-ohttp.fastly-edge.com/");
+-pref("browser.newtabpage.activity-stream.discoverystream.ohttp.configURL", "https://prod.ohttp-gateway.prod.webservices.mozgcp.net/ohttp-configs");
+-pref("browser.newtabpage.activity-stream.discoverystream.imageProxy.enabled", true);
+ 
+ // List of regions that get spocs by default.
+-pref("browser.newtabpage.activity-stream.discoverystream.region-spocs-config", "US,CA,DE,GB,FR,IT,ES");
+ // List of regions that don't get the 7 row layout.
+-pref("browser.newtabpage.activity-stream.discoverystream.region-basic-config", "");
+ 
+ // Add parameters to Pocket feed URL.
+-pref("browser.newtabpage.activity-stream.discoverystream.pocket-feed-parameters", "");
+-pref("browser.newtabpage.activity-stream.discoverystream.merino-feed-experiment", false);
+ 
+-pref("browser.newtabpage.activity-stream.telemetry.privatePing.enabled", true);
+ 
+ // This preference isn't read anymore, but kept around until we eventually end
+ // the rollout that's been setting it. Then we can remove the default here, and
+ // not leave any lingering preferences lying around.
+-pref("browser.newtabpage.activity-stream.telemetry.privatePing.redactNewtabPing.enabled", true);
+ 
+-pref("browser.newtabpage.activity-stream.telemetry.privatePing.minSubmissionDelayMs", 1000);
+-pref("browser.newtabpage.activity-stream.telemetry.privatePing.maxSubmissionDelayMs", 6000);
+ 
+ // Report roughly how long the user read an organic story they opened from
+ // New Tab, on the click event in the New Tab content Ping.
+-pref("browser.newtabpage.activity-stream.telemetry.privatePing.dwellTime.enabled", false);
+ // Scale of the Laplace noise each reported dwell time is multiplied by. A
+ // string, since prefs have no floating point type.
+-pref("browser.newtabpage.activity-stream.telemetry.privatePing.dwellTime.noiseScale", "0.05");
+ 
+   // Include differentialy private inferred New Tab interests with New Tab content Ping. Only used when user has enabled personalization.
+-pref("browser.newtabpage.activity-stream.telemetry.privatePing.inferredInterests.enabled", false);
+ 
+ // surface ID sent from merino to the client from the curated-recommendations request
+-pref("browser.newtabpage.activity-stream.telemetry.surfaceId", "");
+ 
+ // Displays publisher favicons on recommended stories of New Tab page
+-pref("browser.newtabpage.activity-stream.discoverystream.publisherFavicon.enabled", true);
+ 
+ // The pref controls if search hand-off is enabled for Activity Stream.
+-pref("browser.newtabpage.activity-stream.improvesearch.handoffToAwesomebar", true);
+ 
+-pref("browser.newtabpage.activity-stream.logowordmark.alwaysVisible", true);
+ 
+ // URLs from the user's history that contain this search param will be hidden
+ // from the top sites. The value is a string with one of the following forms:
+@@ -2301,55 +2148,26 @@ pref("browser.newtabpage.activity-stream.logowordmark.alwaysVisible", true);
+ // - "key" - Search param named "key" with any or no value
+ // - "key=" - Search param named "key" with no value
+ // - "key=value" - Search param named "key" with value "value"
+-pref("browser.newtabpage.activity-stream.hideTopSitesWithSearchParam", "mfadid=adm");
+ 
+ // Communicates to AboutNewTabChild whether or not it should load the classic scripts or do nothing.
+-pref("browser.newtabpage.activity-stream.selfLoading.enabled", true);
+ 
+ // Set to true to enable debug logging for AboutNewTabResourceMapping.
+-pref("browser.newtabpage.resource-mapping.log", false);
+ 
+ // Base URL for the newtab trainhop add-on version xpi downloads.
+-pref("browser.newtabpage.trainhopAddon.xpiBaseURL", "https://archive.mozilla.org/pub/system-addons/newtab/");
+ 
+-pref("browser.newtabpage.sponsor-protection.enabled", true);
+-
 -// Separate about welcome
 -pref("browser.aboutwelcome.enabled", true);
 -// Used to set multistage welcome UX
@@ -337,7 +601,7 @@ index aae2a44d32..957fb09384 100644
 -// Minimum and maximum time (ms) to display the experiment-loading splash screen.
 -pref("browser.aboutwelcome.experimentsGate.minDisplayMs", 3000);
 -pref("browser.aboutwelcome.experimentsGate.maxDisplayMs", 8000);
--
+ 
  // Global Nova redesign enabled pref
  pref("browser.nova.enabled", true, locked);
  
@@ -353,7 +617,16 @@ index aae2a44d32..957fb09384 100644
  pref("nimbus.debug", false);
  pref("nimbus.validation.enabled", true);
  pref("nimbus.firstUpdateComplete", false);
-@@ -3101,12 +3060,6 @@ pref("browser.tabs.fadeOutUnloadedTabs", false);
+-pref("app.normandy.run_interval_seconds", 21600); // 6 hours
+-pref("app.normandy.shieldLearnMoreUrl", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/shield");
+ #ifdef MOZ_DATA_REPORTING
+-  pref("app.shield.optoutstudies.enabled", true);
+ #else
+-  pref("app.shield.optoutstudies.enabled", false);
+ #endif
+ 
+ // Enable the targeting context telemetry by default, but allow it to be
+@@ -3101,12 +2919,6 @@ pref("browser.tabs.fadeOutUnloadedTabs", false);
  // Whether tabs can be "split" or displayed side by side at once.
  pref("browser.tabs.splitView.enabled", true);
  pref("browser.tabs.splitview.hasUsed", false);
@@ -366,7 +639,7 @@ index aae2a44d32..957fb09384 100644
  // Whether SVG favicons should be safely re-encoded using the moz-remote-image:// protocol.
  pref("browser.tabs.remoteSVGIconDecoding", true);
  
-@@ -3179,7 +3132,6 @@ pref("browser.migrate.vivaldi.enabled", true);
+@@ -3179,7 +2991,6 @@ pref("browser.migrate.vivaldi.enabled", true);
  pref("browser.migrate.content-modal.import-all.enabled", true);
  
  // Values can be: "default", "autoclose", "standalone", "embedded".
@@ -374,7 +647,7 @@ index aae2a44d32..957fb09384 100644
  
  // The maximum age of history entries we'll import, in days.
  pref("browser.migrate.history.maxAgeInDays", 180);
-@@ -3252,26 +3204,6 @@ pref("browser.sessionstore.restore_tabs_lazily", true);
+@@ -3252,26 +3063,6 @@ pref("browser.sessionstore.restore_tabs_lazily", true);
  
  pref("browser.suppress_first_window_animation", true);
  
@@ -401,7 +674,7 @@ index aae2a44d32..957fb09384 100644
  // Enable/disable opening a tab into a mini window.
  pref("browser.mini-window.enabled", true);
  pref("browser.mini-window.log", false);
-@@ -3297,7 +3229,6 @@ pref("network.trr_ui.fallback_was_checked", true);
+@@ -3297,7 +3088,6 @@ pref("network.trr_ui.fallback_was_checked", true);
  //  *.liveReload - Switching a langpack will change the language without a restart.
  //  *.liveReloadBidirectional - Allows switching when moving between LTR and RTL
  //      languages without a full restart.
@@ -409,7 +682,7 @@ index aae2a44d32..957fb09384 100644
  //      to allow a user to change their language when there is a language mismatch between
  //      the app and browser.
  #if defined(RELEASE_OR_BETA) && !defined(MOZ_DEV_EDITION)
-@@ -3305,13 +3236,11 @@ pref("network.trr_ui.fallback_was_checked", true);
+@@ -3305,13 +3095,11 @@ pref("network.trr_ui.fallback_was_checked", true);
    pref("intl.multilingual.downloadEnabled", true);
    pref("intl.multilingual.liveReload", true);
    pref("intl.multilingual.liveReloadBidirectional", false);
@@ -423,7 +696,7 @@ index aae2a44d32..957fb09384 100644
  #endif
  
  // Enable personalized extension recommendations
-@@ -3868,7 +3797,6 @@ pref("browser.places.interactions.enabled", true);
+@@ -3868,7 +3656,6 @@ pref("browser.places.interactions.enabled", true);
  
  // If the user has seen the Firefox View feature tour this value reflects
  // the id of the last screen they saw and whether they completed the tour
@@ -431,7 +704,7 @@ index aae2a44d32..957fb09384 100644
  // Number of times the user visited about:firefoxview via the button/hidden tab in the past 30 days
  pref("browser.firefox-view.button-clicks", "{\"count\":0,\"lastCountTime\":\"\"}");
  
-@@ -4014,54 +3942,6 @@ pref("toolkit.contentRelevancy.log", false);
+@@ -4014,54 +3801,6 @@ pref("toolkit.contentRelevancy.log", false);
  // rotation altogether.
  pref("browser.contextual-services.contextId.rotation-in-days", 3);
  pref("browser.contextual-services.contextId.rust-component.enabled", true);
@@ -486,6 +759,13 @@ index aae2a44d32..957fb09384 100644
  
  // Pref to enable aboug:glean redesign.
  pref("about.glean.redesign.enabled", false);
+@@ -4110,3 +3849,6 @@ pref("distribution.mozillaonline.ignore", true);
+ #ifdef XP_MACOSX
+   pref("browser.macAppMenu.setAsDefaultShown", false);
+ #endif
++
++pref("browser.newtabpage.enabled", false);
++pref("browser.startup.homepage", "about:blank");
 diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
 index d3dbc3a90e..b3f2c5e070 100644
 --- a/browser/base/content/appmenu-viewcache.inc.xhtml
@@ -1791,10 +2071,26 @@ index 6fb89554be..cca55d38b6 100644
  // Interval: Time between checks for a new version (in seconds)
  pref("app.update.interval", 21600); // 6 hours
 diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
-index a1ee5ee8c0..30116068fc 100644
+index a1ee5ee8c0..ccb5a2f51e 100644
 --- a/browser/components/BrowserComponents.manifest
 +++ b/browser/components/BrowserComponents.manifest
-@@ -77,8 +77,6 @@ category browser-window-load moz-src:///browser/components/customkeys/CustomKeys
+@@ -9,7 +9,6 @@
+ 
+ category app-startup nsBrowserGlue @mozilla.org/browser/browserglue;1 application={ec8030f7-c20a-464f-9b0e-13a3a9e97384} application={aa3c5121-dab2-40e2-81ca-7ea25febc110}
+ 
+-category first-startup-new-profile resource:///modules/AboutNewTabResourceMapping.sys.mjs AboutNewTabResourceMapping.firstStartupNewProfile
+ 
+ category addon-provider-module GeneratedWidgetsProvider moz-src:///toolkit/components/widgets/GeneratedWidgetsProvider.sys.mjs
+ category browser-idle-startup moz-src:///browser/components/widgets/GeneratedWidgetsFeature.sys.mjs GeneratedWidgetsFeature.init
+@@ -22,7 +21,6 @@ category browser-before-ui-startup moz-src:///browser/components/privatebrowsing
+ #ifdef NIGHTLY_BUILD
+ category browser-before-ui-startup moz-src:///browser/components/remotecontrol/RemoteControlPanel.sys.mjs RemoteControlPanel.init
+ #endif
+-category browser-before-ui-startup resource:///modules/AboutHomeStartupCache.sys.mjs AboutHomeStartupCache.init
+ category browser-before-ui-startup moz-src:///browser/components/AccountsGlue.sys.mjs AccountsGlue.init
+ category browser-before-ui-startup moz-src:///browser/modules/ObserverForwarder.sys.mjs ObserverForwarder.init
+ #if defined(XP_MACOSX) || defined(XP_WIN)
+@@ -77,8 +75,6 @@ category browser-window-load moz-src:///browser/components/customkeys/CustomKeys
  
  category browser-window-delayed-startup moz-src:///browser/components/contentanalysis/content/ContentAnalysis.sys.mjs ContentAnalysis.initialize
  category browser-window-delayed-startup resource:///modules/HomePage.sys.mjs HomePage.delayedStartup
@@ -1803,7 +2099,7 @@ index a1ee5ee8c0..30116068fc 100644
  category browser-window-delayed-startup moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchUIUtils.init
  category browser-window-delayed-startup moz-src:///browser/components/sharing/SharePageAction.sys.mjs SharePageAction.init
  category browser-window-delayed-startup moz-src:///browser/components/taskbartabs/TaskbarTabsPageAction.sys.mjs TaskbarTabsPageAction.init
-@@ -139,7 +137,6 @@ category browser-window-location-change moz-src:///toolkit/components/pictureinp
+@@ -139,7 +135,6 @@ category browser-window-location-change moz-src:///toolkit/components/pictureinp
  
  category browser-window-unload-begin moz-src:///browser/modules/CustomTitlebar.sys.mjs CustomTitlebar.uninit
  category browser-window-unload-begin moz-src:///browser/themes/ToolbarIconColor.sys.mjs ToolbarIconColor.uninit
@@ -1811,7 +2107,15 @@ index a1ee5ee8c0..30116068fc 100644
  category browser-window-unload-begin chrome://browser/content/browser.js gUIDensity.uninit
  
  category browser-window-unload chrome://browser/content/downloads/indicator.js DownloadsButton.uninit
-@@ -192,7 +189,6 @@ category browser-first-window-ready moz-src:///toolkit/profile/ProfilesDatastore
+@@ -181,7 +176,6 @@ category browser-window-final-unload resource:///modules/BrowserDOMWindow.sys.mj
+ 
+ # App startup consumers
+ 
+-category browser-first-window-ready resource:///modules/AboutNewTab.sys.mjs AboutNewTab.init
+ category browser-first-window-ready resource:///modules/ContentCrashHandlers.sys.mjs TabCrashHandler.init
+ category browser-first-window-ready resource:///modules/ProcessHangMonitor.sys.mjs ProcessHangMonitor.init
+ category browser-first-window-ready resource://gre/modules/PageThumbs.sys.mjs PageThumbs.init
+@@ -192,7 +186,6 @@ category browser-first-window-ready moz-src:///toolkit/profile/ProfilesDatastore
  category browser-first-window-ready resource:///modules/profiles/SelectableProfileService.sys.mjs SelectableProfileService.init
  category browser-first-window-ready moz-src:///browser/components/protections/ContentBlockingPrefs.sys.mjs ContentBlockingPrefs.init
  category browser-first-window-ready moz-src:///toolkit/components/captchadetection/CaptchaDetectionPingUtils.sys.mjs CaptchaDetectionPingUtils.init
@@ -1819,17 +2123,17 @@ index a1ee5ee8c0..30116068fc 100644
  category browser-first-window-ready moz-src:///browser/components/customizableui/SearchWidgetTracker.sys.mjs SearchWidgetTracker.init
  category browser-first-window-ready moz-src:///toolkit/components/widgets/WidgetManager.sys.mjs WidgetManager.init
  #ifdef MOZ_SANDBOX
-@@ -210,9 +206,7 @@ category browser-idle-startup resource://gre/modules/Blocklist.sys.mjs Blocklist
+@@ -210,9 +203,6 @@ category browser-idle-startup resource://gre/modules/Blocklist.sys.mjs Blocklist
  category browser-idle-startup moz-src:///security/manager/ssl/RemoteSecuritySettings.sys.mjs RemoteSecuritySettings.init
  category browser-idle-startup moz-src:///browser/components/tabbrowser/TabUnloader.sys.mjs TabUnloader.init
  category browser-idle-startup moz-src:///browser/components/tabbrowser/TabGroupsToolbarButton.sys.mjs TabGroupsToolbarButton.init
 -category browser-idle-startup moz-src:///browser/components/genai/GenAI.sys.mjs GenAI.init
- category browser-idle-startup moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs QuickSuggest.init
+-category browser-idle-startup moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs QuickSuggest.init
 -category browser-idle-startup moz-src:///browser/components/urlbar/QuickActionsLoaderMessaging.sys.mjs QuickActionsLoaderMessaging.init
  category browser-idle-startup moz-src:///browser/components/urlbar/UrlbarSearchTermsPersistence.sys.mjs UrlbarSearchTermsPersistence.init
  category browser-idle-startup moz-src:///browser/components/search/SERPCategorization.sys.mjs SERPCategorization.init
  category browser-idle-startup moz-src:///toolkit/components/contentrelevancy/ContentRelevancyManager.sys.mjs ContentRelevancyManager.init
-@@ -221,7 +215,6 @@ category browser-idle-startup moz-src:///toolkit/components/contextualidentity/C
+@@ -221,7 +211,6 @@ category browser-idle-startup moz-src:///toolkit/components/contextualidentity/C
  #ifdef XP_WIN
  category browser-idle-startup resource:///modules/BrowserUsageTelemetry.sys.mjs BrowserUsageTelemetry.initNewProfileInstallationTelemetry
  #endif
@@ -1837,7 +2141,7 @@ index a1ee5ee8c0..30116068fc 100644
  category browser-idle-startup resource://autofill/FormAutofillParent.sys.mjs FormAutofillStatus.loadStorageOnIdle
  #ifdef MOZ_UPDATER
  category browser-idle-startup resource://gre/modules/UpdateListener.sys.mjs UpdateListener.maybeShowUnsupportedNotification
-@@ -254,7 +247,6 @@ category browser-quit-application-granted moz-src:///browser/components/pagedata
+@@ -254,7 +243,6 @@ category browser-quit-application-granted moz-src:///browser/components/pagedata
  category browser-quit-application-granted resource://gre/modules/PageThumbs.sys.mjs PageThumbs.uninit
  category browser-quit-application-granted resource://gre/modules/NewTabUtils.sys.mjs NewTabUtils.uninit
  category browser-quit-application-granted resource://gre/modules/RFPHelper.sys.mjs RFPHelper.uninit
@@ -1845,7 +2149,7 @@ index a1ee5ee8c0..30116068fc 100644
  category browser-quit-application-granted moz-src:///browser/components/search/SERPCategorization.sys.mjs SERPCategorization.uninit
  category browser-quit-application-granted moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs SearchSERPTelemetry.uninit
  #ifdef MOZ_UPDATER
-@@ -262,7 +254,6 @@ category browser-quit-application-granted resource://gre/modules/UpdateListener.
+@@ -262,10 +250,7 @@ category browser-quit-application-granted resource://gre/modules/UpdateListener.
  #endif
  category browser-quit-application-granted moz-src:///browser/components/urlbar/UrlbarSearchTermsPersistence.sys.mjs UrlbarSearchTermsPersistence.uninit
  category browser-quit-application-granted moz-src:///toolkit/components/widgets/WidgetManager.sys.mjs WidgetManager.uninit
@@ -1853,6 +2157,9 @@ index a1ee5ee8c0..30116068fc 100644
  category browser-quit-application-granted moz-src:///browser/components/sessionstore/SessionWindowUI.sys.mjs SessionWindowUI.maybeIncrementRestoreSessionSuggestionCount
  
  category search-service-notification moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchUIUtils.showSearchServiceNotification
+ 
+-category browser-newtab-external-component moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchNewTabComponentsRegistrant
+-category browser-newtab-external-component moz-src:///browser/components/urlbar/UrlbarNewTabComponentRegistrant.sys.mjs UrlbarNewTabComponentRegistrant
 diff --git a/browser/components/BrowserContentHandler.sys.mjs b/browser/components/BrowserContentHandler.sys.mjs
 index 76159057a7..52eb30c1a9 100644
 --- a/browser/components/BrowserContentHandler.sys.mjs
@@ -1906,13 +2213,14 @@ index 76159057a7..52eb30c1a9 100644
  
    /* nsICommandLineHandler */
 diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/BrowserGlue.sys.mjs
-index afa6a6f9f3..44e9e3dc34 100644
+index afa6a6f9f3..772bb6d9dc 100644
 --- a/browser/components/BrowserGlue.sys.mjs
 +++ b/browser/components/BrowserGlue.sys.mjs
-@@ -9,11 +9,6 @@ const lazy = {};
+@@ -8,12 +8,6 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
+ const lazy = {};
  
  ChromeUtils.defineESModuleGetters(lazy, {
-   AboutHomeStartupCache: "resource:///modules/AboutHomeStartupCache.sys.mjs",
+-  AboutHomeStartupCache: "resource:///modules/AboutHomeStartupCache.sys.mjs",
 -  AWToolbarButton: "resource:///modules/aboutwelcome/AWToolbarUtils.sys.mjs",
 -  ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
 -  ASRouterDefaultConfig:
@@ -1921,7 +2229,7 @@ index afa6a6f9f3..44e9e3dc34 100644
    AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
    BackupService: "moz-src:///browser/components/backup/BackupService.sys.mjs",
    BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
-@@ -43,15 +38,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
+@@ -43,15 +37,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
    MigrationUtils:
      "moz-src:///browser/components/migration/MigrationUtils.sys.mjs",
    NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
@@ -1937,7 +2245,7 @@ index afa6a6f9f3..44e9e3dc34 100644
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ProfileDataUpgrader:
      "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs",
-@@ -61,17 +52,12 @@ ChromeUtils.defineESModuleGetters(lazy, {
+@@ -61,17 +51,12 @@ ChromeUtils.defineESModuleGetters(lazy, {
    SafeBrowsing:
      "moz-src:///toolkit/components/url-classifier/SafeBrowsing.sys.mjs",
    Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
@@ -1955,7 +2263,15 @@ index afa6a6f9f3..44e9e3dc34 100644
    StartupOSIntegration:
      "moz-src:///browser/components/shell/StartupOSIntegration.sys.mjs",
    TelemetryReportingPolicy:
-@@ -824,7 +810,6 @@ BrowserGlue.prototype = {
+@@ -394,7 +379,6 @@ BrowserGlue.prototype = {
+     // AboutHomeStartupCache might write to the cache during
+     // quit-application-granted, so we defer uninitialization
+     // until here.
+-    lazy.AboutHomeStartupCache.uninit();
+ 
+     if (this._lateTasksIdleObserver) {
+       this._userIdleService.removeIdleObserver(
+@@ -824,7 +808,6 @@ BrowserGlue.prototype = {
      }
      this._windowsWereRestored = true;
  
@@ -1963,7 +2279,7 @@ index afa6a6f9f3..44e9e3dc34 100644
      lazy.BrowserUsageTelemetry.init();
      lazy.SearchSERPTelemetry.init();
  
-@@ -1019,13 +1004,6 @@ BrowserGlue.prototype = {
+@@ -1019,13 +1002,6 @@ BrowserGlue.prototype = {
          },
        },
  
@@ -1977,7 +2293,7 @@ index afa6a6f9f3..44e9e3dc34 100644
        {
          name: "trackStartupCrashEndSetTimeout",
          task: () => {
-@@ -1083,29 +1061,6 @@ BrowserGlue.prototype = {
+@@ -1083,29 +1059,6 @@ BrowserGlue.prototype = {
          },
        },
  
@@ -2007,7 +2323,7 @@ index afa6a6f9f3..44e9e3dc34 100644
        {
          name: "BackgroundUpdate",
          condition: AppConstants.MOZ_UPDATE_AGENT && AppConstants.MOZ_UPDATER,
-@@ -1517,183 +1472,14 @@ BrowserGlue.prototype = {
+@@ -1517,183 +1470,14 @@ BrowserGlue.prototype = {
      }
    },
  
@@ -6116,10 +6432,18 @@ index 82155453c7..1800127856 100644
      if (
        !topWin.document
 diff --git a/browser/components/enterprisepolicies/Policies.sys.mjs b/browser/components/enterprisepolicies/Policies.sys.mjs
-index 15cd101b8e..871e1a9cd0 100644
+index 15cd101b8e..3de3bfbea3 100644
 --- a/browser/components/enterprisepolicies/Policies.sys.mjs
 +++ b/browser/components/enterprisepolicies/Policies.sys.mjs
-@@ -1147,10 +1147,6 @@ export var Policies = {
+@@ -30,7 +30,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   HomePage: "resource:///modules/HomePage.sys.mjs",
+   ProxyPolicies: "resource:///modules/policies/ProxyPolicies.sys.mjs",
+   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
+-  QuickSuggest: "moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs",
+   ContextualIdentityService:
+     "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
+   EphemeralContainerWatcher:
+@@ -1147,10 +1146,6 @@ export var Policies = {
      onBeforeAddons(manager, param) {
        if (param) {
          lazy.PoliciesUtils.setAndLockPref("identity.fxaccounts.enabled", false);
@@ -6130,7 +6454,7 @@ index 15cd101b8e..871e1a9cd0 100644
        }
      },
    },
-@@ -1300,10 +1296,6 @@ export var Policies = {
+@@ -1300,10 +1295,6 @@ export var Policies = {
  
        if (param) {
          lazy.PoliciesUtils.setAndLockPref("identity.fxaccounts.enabled", false);
@@ -6141,7 +6465,7 @@ index 15cd101b8e..871e1a9cd0 100644
        }
      },
    },
-@@ -1323,14 +1315,6 @@ export var Policies = {
+@@ -1323,14 +1314,6 @@ export var Policies = {
      onBeforeAddons(manager, param) {
        if (param) {
          manager.disallowFeature("Shield");
@@ -6156,7 +6480,15 @@ index 15cd101b8e..871e1a9cd0 100644
        }
      },
    },
-@@ -2468,14 +2452,6 @@ export var Policies = {
+@@ -2174,7 +2157,6 @@ export var Policies = {
+   FirefoxSuggest: {
+     onBeforeAddons(manager, param) {
+       (async () => {
+-        await lazy.QuickSuggest.initPromise;
+         if ("WebSuggestions" in param) {
+           lazy.PoliciesUtils.setDefaultPref(
+             "browser.urlbar.suggest.quicksuggest.all",
+@@ -2468,14 +2450,6 @@ export var Policies = {
          lazy.PoliciesUtils.setAndLockPref("xpinstall.enabled", param.Default);
          if (!param.Default) {
            manager.disallowFeature("installTemporaryAddon");
@@ -6171,7 +6503,7 @@ index 15cd101b8e..871e1a9cd0 100644
            lazy.PoliciesUtils.setAndLockPref(
              "extensions.getAddons.showPane",
              false
-@@ -2490,17 +2466,6 @@ export var Policies = {
+@@ -2490,17 +2464,6 @@ export var Policies = {
      },
    },
  
@@ -6189,7 +6521,7 @@ index 15cd101b8e..871e1a9cd0 100644
    LegacyProfiles: {
      // Handled in nsToolkitProfileService.cpp (Windows only)
    },
-@@ -2670,7 +2635,6 @@ export var Policies = {
+@@ -2670,7 +2633,6 @@ export var Policies = {
      onProfileAfterChange(manager, param) {
        const url = param ? param : "";
        lazy.PoliciesUtils.setAndLockPref("startup.homepage_welcome_url", url);
@@ -6197,7 +6529,7 @@ index 15cd101b8e..871e1a9cd0 100644
      },
    },
  
-@@ -3933,16 +3897,9 @@ export var Policies = {
+@@ -3933,16 +3895,9 @@ export var Policies = {
  
    UserMessaging: {
      onBeforeAddons(manager, param) {
@@ -6215,7 +6547,7 @@ index 15cd101b8e..871e1a9cd0 100644
            param.FeatureRecommendations,
            param.Locked
          );
-@@ -3962,13 +3919,6 @@ export var Policies = {
+@@ -3962,13 +3917,6 @@ export var Policies = {
        if ("UrlbarInterventions" in param && !param.UrlbarInterventions) {
          manager.disallowFeature("urlbarinterventions");
        }
@@ -6683,7 +7015,7 @@ index 557e5a44e3..4a65218737 100644
  run-if = [
    "os == 'win'",
 diff --git a/browser/components/moz.build b/browser/components/moz.build
-index 8c024af924..2cafc3471d 100644
+index 8c024af924..45d4f5992e 100644
 --- a/browser/components/moz.build
 +++ b/browser/components/moz.build
 @@ -24,10 +24,8 @@ with Files("controlcenter/**"):
@@ -6697,7 +7029,7 @@ index 8c024af924..2cafc3471d 100644
      "attribution",
      "backup",
      "contentanalysis",
-@@ -40,9 +38,6 @@ DIRS += [
+@@ -40,13 +38,9 @@ DIRS += [
      "enterprisepolicies",
      "extensions",
      "firefoxview",
@@ -6707,7 +7039,11 @@ index 8c024af924..2cafc3471d 100644
      "migration",
      "mozcachedohttp",
      "multilineeditor",
-@@ -62,9 +57,7 @@ DIRS += [
+-    "newtab",
+     "nimbus",
+     "originattributes",
+     "pagedata",
+@@ -62,9 +56,7 @@ DIRS += [
      "qrcode",
      "referrals",
      "remotecontrol",
@@ -6717,7 +7053,7 @@ index 8c024af924..2cafc3471d 100644
      "search",
      "sessionstore",
      "sharing",
-@@ -73,12 +66,10 @@ DIRS += [
+@@ -73,12 +65,10 @@ DIRS += [
      "syncedtabs",
      "tabbrowser",
      "tabnotes",
@@ -6730,187 +7066,6 @@ index 8c024af924..2cafc3471d 100644
      "urlbar",
      "webrtc",
      "widgets",
-diff --git a/browser/components/newtab/metrics.yaml b/browser/components/newtab/metrics.yaml
-index 188b0f8927..ccea3ea864 100644
---- a/browser/components/newtab/metrics.yaml
-+++ b/browser/components/newtab/metrics.yaml
-@@ -97,8 +97,8 @@ newtab:
-   opened:
-     type: event
-     description: >
--      Recorded when newtab UI is opened via `about:newtab` or `about:home` or
--      `about:welcome` and has been made visible (see `visibility_event_rcvd_ts`
-+      Recorded when newtab UI is opened via `about:newtab` or `about:home`
-+      and has been made visible (see `visibility_event_rcvd_ts`
-       in
-       [detect-user-session-start.js](https://searchfox.org/firefox-main/source/browser/components/newtab/content-src/lib/detect-user-session-start.js)).
-     bugs:
-@@ -131,7 +131,6 @@ newtab:
-           One of
-             * `about:newtab`
-             * `about:home`
--            * `about:welcome`
-             * `other`
-           (See `ONBOARDING_ALLOWED_PAGE_VALUES`).
-         type: string
-diff --git a/browser/components/newtab/test/browser/browser.toml b/browser/components/newtab/test/browser/browser.toml
-index f63b9c1a56..10e23c6fa0 100644
---- a/browser/components/newtab/test/browser/browser.toml
-+++ b/browser/components/newtab/test/browser/browser.toml
-@@ -6,7 +6,7 @@ prefs = [
-   "browser.newtabpage.activity-stream.feeds.system.topstories=true",
-   "browser.newtabpage.activity-stream.feeds.discoverystreamfeed=true",
-   "browser.newtabpage.activity-stream.feeds.section.topstories=true",
--  "messaging-system.log=all",
-+  "nimbus.log=all",
-   "browser.newtabpage.sponsor-protection.enabled=true",
-   "browser.newtabpage.sponsor-protection.debug=true",
- ]
-diff --git a/browser/components/newtab/test/browser/browser_sponsored_annotation.js b/browser/components/newtab/test/browser/browser_sponsored_annotation.js
-index 93fac6ecf1..6dda550444 100644
---- a/browser/components/newtab/test/browser/browser_sponsored_annotation.js
-+++ b/browser/components/newtab/test/browser/browser_sponsored_annotation.js
-@@ -14,7 +14,6 @@ if (AppConstants.platform === "macosx") {
- ChromeUtils.defineESModuleGetters(this, {
-   NewTabUtils: "resource://gre/modules/NewTabUtils.sys.mjs",
-   PlacesTestUtils: "resource://testing-common/PlacesTestUtils.sys.mjs",
--  QueryCache: "resource:///modules/asrouter/ASRouterTargeting.sys.mjs",
-   SponsorProtection:
-     "moz-src:///browser/components/newtab/SponsorProtection.sys.mjs",
-   TelemetryTestUtils: "resource://testing-common/TelemetryTestUtils.sys.mjs",
-@@ -39,7 +38,6 @@ const {
- async function clearHistoryAndBookmarks() {
-   await PlacesUtils.bookmarks.eraseEverything();
-   await PlacesUtils.history.clear();
--  QueryCache.expireAll();
- }
- 
- // Toggle the feed off and on as a workaround to read the new prefs.
-diff --git a/browser/components/newtab/test/xpcshell/test_AboutNewTab.js b/browser/components/newtab/test/xpcshell/test_AboutNewTab.js
-index bb162b504f..d8d7bbd503 100644
---- a/browser/components/newtab/test/xpcshell/test_AboutNewTab.js
-+++ b/browser/components/newtab/test/xpcshell/test_AboutNewTab.js
-@@ -22,14 +22,12 @@ const DOWNLOADS_URL =
- const SEPARATE_PRIVILEGED_CONTENT_PROCESS_PREF =
-   "browser.tabs.remote.separatePrivilegedContentProcess";
- const ACTIVITY_STREAM_DEBUG_PREF = "browser.newtabpage.activity-stream.debug";
--const SIMPLIFIED_WELCOME_ENABLED_PREF = "browser.aboutwelcome.enabled";
- const ACTIVITY_STREAM_TELEMETRY_PREF =
-   "browser.newtabpage.activity-stream.telemetry";
- 
- function cleanup() {
-   Services.prefs.clearUserPref(SEPARATE_PRIVILEGED_CONTENT_PROCESS_PREF);
-   Services.prefs.clearUserPref(ACTIVITY_STREAM_DEBUG_PREF);
--  Services.prefs.clearUserPref(SIMPLIFIED_WELCOME_ENABLED_PREF);
-   AboutNewTab.resetNewTabURL();
- }
- 
-@@ -102,7 +100,7 @@ add_task(async function test_as_initial_values() {
- });
- 
- // Bug 1977258 moved ActivityStream.init() behind TOU gate
--// which caused about:welcome's first-screen impression to be dropped
-+// which caused about:newtab's first-screen impression to be dropped
- // as it fires before TOU is accepted.
- add_task(function test_AStelemetry_set_early() {
-   Assert.notEqual(
-diff --git a/browser/components/newtab/test/xpcshell/test_disableNewTabAsAddon_pref.js b/browser/components/newtab/test/xpcshell/test_disableNewTabAsAddon_pref.js
-index 5c78b2e72b..63c8513e0a 100644
---- a/browser/components/newtab/test/xpcshell/test_disableNewTabAsAddon_pref.js
-+++ b/browser/components/newtab/test/xpcshell/test_disableNewTabAsAddon_pref.js
-@@ -88,12 +88,6 @@ add_task(async function test_AboutNewTabResourceMapping() {
-     !Glean.newtab.addonXpiUsed.testGetValue(),
-     "Probe says we're not using an XPI"
-   );
--
--  // Verify that newtabAddonVersion ASRouter targeting attribute is matching
--  // the built-in add-on version when about:newtab resources are mapped
--  // directly to the built-in resources and bypasses any newtab trainhop
--  // XPI that may still be installed.
--  assertASRouterTargetingNewtabAddonVersion(BUILTIN_ADDON_VERSION);
- });
- 
- add_task(async function test_parentprocess_fetch() {
-diff --git a/browser/components/newtab/test/xpcshell/test_nimbus_newtabTrainhopAddon.js b/browser/components/newtab/test/xpcshell/test_nimbus_newtabTrainhopAddon.js
-index b04ca14940..a7a2adfad0 100644
---- a/browser/components/newtab/test/xpcshell/test_nimbus_newtabTrainhopAddon.js
-+++ b/browser/components/newtab/test/xpcshell/test_nimbus_newtabTrainhopAddon.js
-@@ -42,11 +42,6 @@ add_task(async function test_download_and_staged_install_trainhop_addon() {
-   // for the train-hop add-on version are actually in use.
-   assertTrainhopAddonNimbusExposure({ expectedExposure: false });
- 
--  // Verify the ASRouterTargeting attribute does still report the
--  // builtin version while the train-hop version is staged but
--  // not in use yet.
--  assertASRouterTargetingNewtabAddonVersion(BUILTIN_ADDON_VERSION);
--
-   await cancelPendingInstall(pendingInstall);
-   await nimbusFeatureCleanup();
-   // Reset the pref the way a real browser would.
-@@ -273,7 +268,6 @@ async function checkHighVersionIsInstalledAndInUse({ highVersion }) {
-     [],
-     "No pending installs after restart"
-   );
--  assertASRouterTargetingNewtabAddonVersion(highVersion);
- 
-   await AboutNewTabResourceMapping.updateTrainhopAddonState();
-   assertTrainhopAddonVersionPref(highVersion);
-@@ -347,7 +341,6 @@ async function checkBuiltinTakesOver() {
-     locationName: BUILTIN_LOCATION_NAME,
-     version: BUILTIN_ADDON_VERSION,
-   });
--  assertASRouterTargetingNewtabAddonVersion(BUILTIN_ADDON_VERSION);
- }
- 
- add_task(async function test_coenrollment_highest_version_wins() {
-@@ -641,9 +634,6 @@ add_task(async function test_trainhop_addon_after_browser_restart() {
- 
-   assertTrainhopAddonNimbusExposure({ expectedExposure: true });
-   assertTrainhopAddonVersionPref(updateAddonVersion);
--  // Verify the ASRouterTargeting attribute is reporting the
--  // train-hop version as expected.
--  assertASRouterTargetingNewtabAddonVersion(updateAddonVersion);
- 
-   Assert.ok(
-     ExperimentAPI._rsLoader.updateRecipes.calledWith(
-@@ -685,11 +675,6 @@ add_task(async function test_trainhop_addon_after_browser_restart() {
-     locationName: BUILTIN_LOCATION_NAME,
-     version: BUILTIN_ADDON_VERSION,
-   });
--
--  // Verify the ASRouterTargeting attribute is reporting the
--  // built-in version again after the client was fully unrolled
--  // from the train-hop experiment version.
--  assertASRouterTargetingNewtabAddonVersion(BUILTIN_ADDON_VERSION);
-   sandbox.restore();
- });
- 
-@@ -715,7 +700,6 @@ add_task(async function test_builtin_version_upgrades() {
-   });
-   // Verify that we are still using the New Tab resources from the builtin add-on.
-   assertNewTabResourceMapping();
--  assertASRouterTargetingNewtabAddonVersion(BUILTIN_ADDON_VERSION);
- 
-   info(
-     "Simulated browser restart while train-hop add-on is pending installation"
-@@ -735,7 +719,6 @@ add_task(async function test_builtin_version_upgrades() {
-     "Got newtab WebExtensionPolicy instance for the train-hop add-on version"
-   );
-   assertNewTabResourceMapping(trainhopAddonPolicy.extension.rootURI.spec);
--  assertASRouterTargetingNewtabAddonVersion(updateAddonVersion);
- 
-   info(
-     "Simulated browser restart with a builtin add-on version higher than the train-hop add-on version"
-@@ -756,9 +739,6 @@ add_task(async function test_builtin_version_upgrades() {
-     locationName: BUILTIN_LOCATION_NAME,
-     version: fakeUpdatedBuiltinVersion,
-   });
--  // Verify the ASRouter targeting attribute is also reflecting
--  // the update to the new built-in version.
--  assertASRouterTargetingNewtabAddonVersion(fakeUpdatedBuiltinVersion);
-   Assert.deepEqual(
-     await AddonManager.getAllInstalls(),
-     [],
 diff --git a/browser/components/nimbus/Heartbeat.sys.mjs b/browser/components/nimbus/Heartbeat.sys.mjs
 index c8bfd8d968..b054d93f95 100644
 --- a/browser/components/nimbus/Heartbeat.sys.mjs
@@ -9262,6 +9417,23 @@ index f068cfa270..c09cd08d90 100644
  Preferences.addSetting({
    id: "gpcEnabled",
    pref: "privacy.globalprivacycontrol.enabled",
+diff --git a/browser/components/preferences/config/search.mjs b/browser/components/preferences/config/search.mjs
+index 7b7adfc719..a27491d024 100644
+--- a/browser/components/preferences/config/search.mjs
++++ b/browser/components/preferences/config/search.mjs
+@@ -19,7 +19,11 @@ const lazy = XPCOMUtils.declareLazy({
+     "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+   PolicySearchEngine:
+     "moz-src:///toolkit/components/search/PolicySearchEngine.sys.mjs",
+-  QuickSuggest: "moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs",
++  QuickSuggest: () => ({
++    SETTINGS_UI: { NONE: 0, FULL: 1 },
++    canClearDismissedSuggestions: async () => false,
++    clearDismissedSuggestions: () => {},
++  }),
+   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
+   SearchUtils: "moz-src:///toolkit/components/search/SearchUtils.sys.mjs",
+   UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
 diff --git a/browser/components/preferences/config/tabs-browsing.mjs b/browser/components/preferences/config/tabs-browsing.mjs
 index d841a208e7..8376bb9f26 100644
 --- a/browser/components/preferences/config/tabs-browsing.mjs
@@ -11976,6 +12148,71 @@ index 1208f16c8c..2caddbe3ad 100644
    settings: {
      l10nCommands: ["quickactions-cmd-settings2"],
      icon: "chrome://global/skin/icons/settings.svg",
+diff --git a/browser/components/urlbar/UrlbarMuxerStandard.sys.mjs b/browser/components/urlbar/UrlbarMuxerStandard.sys.mjs
+index d2cc69d816..0ba04df75b 100644
+--- a/browser/components/urlbar/UrlbarMuxerStandard.sys.mjs
++++ b/browser/components/urlbar/UrlbarMuxerStandard.sys.mjs
+@@ -13,11 +13,8 @@ import {
+ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
+ 
+ const lazy = XPCOMUtils.declareLazy({
+-  QuickSuggest: "moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs",
+   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
+   UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
+-  UrlbarProviderQuickSuggest:
+-    "moz-src:///browser/components/urlbar/UrlbarProviderQuickSuggest.sys.mjs",
+   UrlbarSearchUtils:
+     "moz-src:///browser/components/urlbar/UrlbarSearchUtils.sys.mjs",
+   UrlbarShared: "chrome://browser/content/urlbar/UrlbarShared.mjs",
+@@ -827,7 +824,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
+     }
+ 
+     // Typically the first visible Suggest result is always added.
+-    if (result.providerName == lazy.UrlbarProviderQuickSuggest.name) {
++    if (result.providerName == "UrlbarProviderQuickSuggest") {
+       if (result.isHiddenExposure) {
+         // Always allow hidden exposure Suggest results.
+         return true;
+@@ -1320,7 +1317,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
+         // the quick suggest: The URL is added to history and later both a
+         // history result and the quick suggest may match a query.
+         (topPrefixRank == prefixRank &&
+-          result.providerName == lazy.UrlbarProviderQuickSuggest.name)
++          result.providerName == "UrlbarProviderQuickSuggest")
+       ) {
+         // strippedUrl => { prefix, title, rank, providerName }
+         state.strippedUrlToTopPrefixAndTitle.set(strippedUrl, {
+@@ -1380,7 +1377,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
+     }
+ 
+     if (
+-      result.providerName == lazy.UrlbarProviderQuickSuggest.name &&
++      result.providerName == "UrlbarProviderQuickSuggest" &&
+       !["important_dates", "temporal"].includes(
+         result.payload.suggestionObject?.suggestionType
+       )
+@@ -1532,7 +1529,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
+       }
+ 
+       if (a.providerName === b.providerName) {
+-        if (a.providerName === lazy.UrlbarProviderQuickSuggest.name) {
++        if (a.providerName === "UrlbarProviderQuickSuggest") {
+           // The important dates suggestion should be before the other suggestion.
+           let aIsDate =
+             a.payload.suggestionObject?.suggestionType === "important_dates";
+@@ -1559,10 +1556,10 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
+       ) {
+         return -1;
+       }
+-      if (a.providerName === lazy.UrlbarProviderQuickSuggest.name) {
++      if (a.providerName === "UrlbarProviderQuickSuggest") {
+         return 1;
+       }
+-      if (b.providerName === lazy.UrlbarProviderQuickSuggest.name) {
++      if (b.providerName === "UrlbarProviderQuickSuggest") {
+         return -1;
+       }
+ 
 diff --git a/browser/components/urlbar/UrlbarParentController.sys.mjs b/browser/components/urlbar/UrlbarParentController.sys.mjs
 index 76bd36f276..5deeccedc9 100644
 --- a/browser/components/urlbar/UrlbarParentController.sys.mjs
@@ -12084,6 +12321,29 @@ index 2b541f6e94..f306d3ccb5 100644
    {
      name: "UrlbarProviderRecentSearches",
      module:
+diff --git a/browser/components/urlbar/content/UrlbarInputBase.mjs b/browser/components/urlbar/content/UrlbarInputBase.mjs
+index d57903a596..bfc694989d 100644
+--- a/browser/components/urlbar/content/UrlbarInputBase.mjs
++++ b/browser/components/urlbar/content/UrlbarInputBase.mjs
+@@ -94,7 +94,6 @@ const lazy = XPCOMUtils?.declareLazy({
+   ExtensionSearchHandler:
+     "resource://gre/modules/ExtensionSearchHandler.sys.mjs",
+   ExtensionUtils: "resource://gre/modules/ExtensionUtils.sys.mjs",
+-  QuickSuggest: "moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs",
+   SharingUtils: "moz-src:///browser/components/sharing/SharingUtils.sys.mjs",
+   SearchUIUtils: "moz-src:///browser/components/search/SearchUIUtils.sys.mjs",
+   UrlbarSession: "moz-src:///browser/components/urlbar/UrlbarSession.sys.mjs",
+@@ -2442,9 +2441,7 @@ ${
+           engine.isAppProvided &&
+           engine == this.controller.engineStore.default
+         ) {
+-          let merinoBackend = /** @type {?SuggestBackendMerino} */ (
+-            lazy.QuickSuggest.getFeature("SuggestBackendMerino")
+-          );
++          let merinoBackend = null;
+           if (merinoBackend?.isEnabled) {
+             let selection = (
+               result.payload.suggestion || result.payload.query
 diff --git a/browser/components/urlbar/moz.build b/browser/components/urlbar/moz.build
 index 5783b75d4a..4e206e2625 100644
 --- a/browser/components/urlbar/moz.build
@@ -12154,6 +12414,18 @@ index 5783b75d4a..4e206e2625 100644
 -    "tests/quicksuggest/unit/xpcshell.toml",
      "tests/unit/xpcshell.toml",
  ]
+ 
+diff --git a/browser/components/urlbar/private/GeolocationUtils.sys.mjs b/browser/components/urlbar/private/GeolocationUtils.sys.mjs
+index 20c5b24c98..b426ca6e02 100644
+--- a/browser/components/urlbar/private/GeolocationUtils.sys.mjs
++++ b/browser/components/urlbar/private/GeolocationUtils.sys.mjs
+@@ -5,7 +5,6 @@
+ const lazy = {};
+ 
+ ChromeUtils.defineESModuleGetters(lazy, {
+-  MerinoClient: "moz-src:///browser/components/urlbar/MerinoClient.sys.mjs",
+   UrlbarShared: "chrome://browser/content/urlbar/UrlbarShared.mjs",
+ });
  
 diff --git a/browser/components/urlbar/tests/browser-quickactions/browser.toml b/browser/components/urlbar/tests/browser-quickactions/browser.toml
 index 811df9583f..e8a682bc44 100644
@@ -12423,10 +12695,10 @@ index 3eda23e1ed..806527adaa 100644
 -  await removePasswordAndCards();
 -});
 diff --git a/browser/extensions/moz.build b/browser/extensions/moz.build
-index 780cf23b9c..7a7b226fbb 100644
+index 780cf23b9c..93d4ea7f06 100644
 --- a/browser/extensions/moz.build
 +++ b/browser/extensions/moz.build
-@@ -4,7 +4,6 @@
+@@ -4,11 +4,9 @@
  
  DIRS += [
      "formautofill",
@@ -12434,2627 +12706,10 @@ index 780cf23b9c..7a7b226fbb 100644
      "webcompat",
      "pictureinpicture",
      "search-detection",
-diff --git a/browser/extensions/newtab/addon-jar.mn b/browser/extensions/newtab/addon-jar.mn
-index e9115d37d7..1f8b5017f0 100644
---- a/browser/extensions/newtab/addon-jar.mn
-+++ b/browser/extensions/newtab/addon-jar.mn
-@@ -35,9 +35,3 @@ browser.jar:
- # included in the newtab resources at build time. Specifically, these are for
- # external UI components maintained by other teams that have the ability to
- # "train-hop" with the rest of newtab.
--  builtin-addons/newtab/data/data/content/external-components/asrouter-newtab-multistage/asrouter-newtab-multistage.bundle.js (../../components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.bundle.js)
--  builtin-addons/newtab/data/data/content/external-components/asrouter-newtab-multistage/asrouter-newtab-multistage.css (../../components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.css)
--  builtin-addons/newtab/data/data/content/external-components/asrouter-newtab-message/asrouter-newtab-message.mjs (../../components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.mjs)
--  builtin-addons/newtab/data/data/content/external-components/asrouter-newtab-message/asrouter-newtab-message.css (../../components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.css)
--  builtin-addons/newtab/data/data/content/external-components/asrouter-newtab-message/ASRouterNewTabMessageChild.sys.mjs (../../components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageChild.sys.mjs)
--  builtin-addons/newtab/data/data/content/external-components/asrouter-newtab-message/ASRouterNewTabMessageParent.sys.mjs (../../components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageParent.sys.mjs)
-diff --git a/browser/extensions/newtab/common/Actions.mjs b/browser/extensions/newtab/common/Actions.mjs
-index 595245a802..87e606f514 100644
---- a/browser/extensions/newtab/common/Actions.mjs
-+++ b/browser/extensions/newtab/common/Actions.mjs
-@@ -108,12 +108,7 @@ for (const type of [
-   "INLINE_SELECTION_CLICK",
-   "INLINE_SELECTION_IMPRESSION",
-   "MESSAGE_BLOCK",
--  "MESSAGE_CLICK",
--  "MESSAGE_DISMISS",
--  "MESSAGE_IMPRESSION",
-   "MESSAGE_NOTIFY_VISIBILITY",
--  "MESSAGE_SET",
--  "MESSAGE_TOGGLE_VISIBILITY",
-   "MULTIPLE_PREFS_CHANGED",
-   "NEW_TAB_INIT",
-   "NEW_TAB_INITIAL_STATE",
-@@ -268,7 +263,6 @@ for (const type of [
-   "WIDGETS_LISTS_UPDATE",
-   "WIDGETS_LISTS_USER_EVENT",
-   "WIDGETS_LISTS_USER_IMPRESSION",
--  "WIDGETS_OPT_IN",
-   "WIDGETS_PICTURE_SET_WALLPAPER",
-   "WIDGETS_PRIVACY_CTA",
-   "WIDGETS_PRIVACY_MARK_CELEBRATED",
-diff --git a/browser/extensions/newtab/common/Reducers.sys.mjs b/browser/extensions/newtab/common/Reducers.sys.mjs
-index 388db8685c..e018ff12eb 100644
---- a/browser/extensions/newtab/common/Reducers.sys.mjs
-+++ b/browser/extensions/newtab/common/Reducers.sys.mjs
-@@ -119,15 +119,6 @@ export const INITIAL_STATE = {
-     },
-     sectionPersonalization: {},
-   },
--  // Messages received from ASRouter to render in newtab
--  Messages: {
--    // messages received from ASRouter are initially visible
--    isVisible: true,
--    // portID for that tab that was sent the message
--    portID: "",
--    // READONLY Message data received from ASRouter
--    messageData: {},
--  },
-   Notifications: {
-     showNotifications: false,
-     toastCounter: 0,
-@@ -699,24 +690,6 @@ function Sections(prevState = INITIAL_STATE.Sections, action) {
-   }
- }
- 
--function Messages(prevState = INITIAL_STATE.Messages, action) {
--  switch (action.type) {
--    case at.MESSAGE_SET:
--      if (prevState.messageData.messageType) {
--        return prevState;
--      }
--      return {
--        ...prevState,
--        messageData: action.data.message,
--        portID: action.data.portID || "",
--      };
--    case at.MESSAGE_TOGGLE_VISIBILITY:
--      return { ...prevState, isVisible: action.data.isVisible };
--    default:
--      return prevState;
--  }
--}
--
- function Pocket(prevState = INITIAL_STATE.Pocket, action) {
-   switch (action.type) {
-     case at.POCKET_WAITING_FOR_SPOC:
-@@ -1485,7 +1458,6 @@ export const reducers = {
-   Prefs,
-   Dialog,
-   Sections,
--  Messages,
-   Notifications,
-   Pocket,
-   InferredPersonalization,
-diff --git a/browser/extensions/newtab/common/WidgetsRegistry.mjs b/browser/extensions/newtab/common/WidgetsRegistry.mjs
-index 0118a7377e..780d1a62e5 100644
---- a/browser/extensions/newtab/common/WidgetsRegistry.mjs
-+++ b/browser/extensions/newtab/common/WidgetsRegistry.mjs
-@@ -90,21 +90,12 @@
-  *
-  * DEVTOOLS ADMIN INTEGRATION
-  * The New Tab admin devtools panel (DiscoveryStreamAdmin.jsx, shown when
-- * browser.newtabpage.activity-stream.asrouter.devtoolsEnabled is true) drives a
-+ * browser.newtabpage.activity-stream.devtoolsEnabled is true) drives a
-  * "Widgets" section directly off this registry: it maps WIDGET_REGISTRY to render
-  * one system-enable toggle per widget (from systemEnabledPref), plus "Enable all"
-  * / "Disable all" and reset controls. Any widget added here appears there
-  * automatically -- no devtools edit needed.
-  *
-- * To expose an extra pref-gated widget feature in that panel (e.g. an internal
-- * feature that defaults off but QA/devs want to flip, such as
-- * widgets.privacy.showVpnMessages), add an entry to the hand-maintained
-- * WIDGET_EXTRA_FEATURES map in DiscoveryStreamAdmin.jsx keyed by widget id:
-- *   privacy: [{ pref: "widgets.privacy.showVpnMessages", label: "VPN messages" }]
-- * Each entry becomes a boolean toggle nested under that widget's row. This map is
-- * intentionally kept in the devtools component, not the registry, so shipping code
-- * carries no dependency on dev-only feature lists.
-- *
-  * The widgets.order pref (CSV of widget IDs) persists user-defined order.
-  * Written on reorder, and by ExtensionWidgetsFeed when an extension widget is
-  * added or uninstalled. Disabling a widget leaves its ID in the pref. See
-@@ -143,7 +134,6 @@ export const PREF_WIDGETS_SYSTEM_PRIVACY_ENABLED =
- export const PREF_PRIVACY_MAX_COUNT = "widgets.privacy.maxCount";
- export const PREF_PRIVACY_MAX_DISPLAY_COUNT = "widgets.privacy.maxDisplayCount";
- export const PREF_PRIVACY_BLANK_CHANCE = "widgets.privacy.blankChance";
--export const PREF_PRIVACY_SHOW_VPN_MESSAGES = "widgets.privacy.showVpnMessages";
- export const PREF_PRIVACY_FORCE_MESSAGE_ID = "widgets.privacy.forceMessageId";
- export const PREF_PRIVACY_MESSAGE_STATE = "widgets.privacy.messageState";
- export const PREF_PRIVACY_CELEBRATION_THRESHOLD =
-@@ -1342,29 +1332,6 @@ export function resolvePrivacyBlankChance(prefs) {
-   return raw;
- }
- 
--/**
-- * Resolves whether the Privacy widget may show VPN promotional messages. Off by
-- * default: not all users are eligible for the built-in VPN (unsupported region,
-- * enterprise-managed, removed from the toolbar), and promoting an unavailable
-- * feature erodes trust. An experiment can enable them for eligible cohorts — or
-- * force them off. Priority: widgetPrivacy > widgets > pref > false.
-- *
-- * @param {object} prefs - current pref values from the Redux store
-- * @returns {boolean}
-- */
--export function resolvePrivacyShowVpnMessages(prefs) {
--  const trainhop = resolvePrivacyTrainhopValue(
--    prefs,
--    "showVpnMessages",
--    "privacyShowVpnMessages",
--    "boolean"
--  );
--  if (typeof trainhop === "boolean") {
--    return trainhop;
--  }
--  return !!prefs[PREF_PRIVACY_SHOW_VPN_MESSAGES];
--}
--
- /**
-  * Resolves how far the blocked-tracker count must climb before the count-up
-  * celebration fires. Priority: widgetPrivacy > widgets > pref > 10 (HNT-2845).
-diff --git a/browser/extensions/newtab/content-src/components/Base/Base.jsx b/browser/extensions/newtab/content-src/components/Base/Base.jsx
-index 0f4cba9821..ca21ceee59 100644
---- a/browser/extensions/newtab/content-src/components/Base/Base.jsx
-+++ b/browser/extensions/newtab/content-src/components/Base/Base.jsx
-@@ -20,19 +20,8 @@ import { TopSites } from "content-src/components/TopSites/TopSites";
- import { Sections } from "content-src/components/Sections/Sections";
- import { Logo } from "content-src/components/Logo/Logo";
- import { WidgetsSidebar } from "content-src/components/Widgets/WidgetsSidebar";
--import { DownloadModalToggle } from "content-src/components/DownloadModalToggle/DownloadModalToggle";
- import { Notifications } from "content-src/components/Notifications/Notifications";
- import { TopicSelection } from "content-src/components/DiscoveryStreamComponents/TopicSelection/TopicSelection";
--import { DownloadMobilePromoHighlight } from "../DiscoveryStreamComponents/FeatureHighlight/DownloadMobilePromoHighlight";
--import { WallpaperFeatureHighlight } from "../DiscoveryStreamComponents/FeatureHighlight/WallpaperFeatureHighlight";
--import { ActivationWindowMessage } from "../ActivationWindowMessage/ActivationWindowMessage";
--import { MessageWrapper } from "content-src/components/MessageWrapper/MessageWrapper";
--import { ExternalComponentWrapper } from "content-src/components/ExternalComponentWrapper/ExternalComponentWrapper";
--import {
--  ASROUTER_NEWTAB_MESSAGE_POSITIONS,
--  shouldShowOMCHighlight,
--  shouldShowASRouterNewTabMessage,
--} from "../../lib/asrouter-message-utils.mjs";
- import {
-   WIDGET_REGISTRY,
-   hasContentAreaWidgets,
-@@ -112,7 +101,7 @@ export function WithDsAdmin(props) {
- }
- 
- export function _Base(props) {
--  const isDevtoolsEnabled = props.Prefs.values["asrouter.devtoolsEnabled"];
-+  const isDevtoolsEnabled = props.Prefs.values["devtoolsEnabled"];
-   const { App } = props;
- 
-   if (!App.initialized) {
-@@ -143,9 +132,6 @@ export class BaseContent extends React.PureComponent {
-     this.prefersDarkQuery = null;
-     this.handleColorModeChange = this.handleColorModeChange.bind(this);
-     this.onVisible = this.onVisible.bind(this);
--    this.toggleDownloadHighlight = this.toggleDownloadHighlight.bind(this);
--    this.handleDismissDownloadHighlight =
--      this.handleDismissDownloadHighlight.bind(this);
-     this.applyBodyClasses = this.applyBodyClasses.bind(this);
-     this.toggleSectionsMgmtPanel = this.toggleSectionsMgmtPanel.bind(this);
-     this.toggleWidgetsManagementPanel =
-@@ -164,7 +150,6 @@ export class BaseContent extends React.PureComponent {
-       colorMode: "",
-       fixedNavStyle: {},
-       wallpaperTheme: "",
--      showDownloadHighlightOverride: null,
-       visible: false,
-       ...CLOSED_SUBPANELS,
-     };
-@@ -829,37 +814,6 @@ export class BaseContent extends React.PureComponent {
-     return applyToken === this._wallpaperApplyToken;
-   }
- 
--  toggleDownloadHighlight() {
--    this.setState(prevState => {
--      const override = !(
--        prevState.showDownloadHighlightOverride ??
--        shouldShowOMCHighlight(
--          this.props.Messages,
--          "DownloadMobilePromoHighlight"
--        )
--      );
--
--      if (override) {
--        // Emit an open event manually since OMC isn't handling it
--        this.props.dispatch(
--          ac.DiscoveryStreamUserEvent({
--            event: "FEATURE_HIGHLIGHT_OPEN",
--            source: "FEATURE_HIGHLIGHT",
--            value: { feature: "FEATURE_DOWNLOAD_MOBILE_PROMO" },
--          })
--        );
--      }
--
--      return {
--        showDownloadHighlightOverride: override,
--      };
--    });
--  }
--
--  handleDismissDownloadHighlight() {
--    this.setState({ showDownloadHighlightOverride: false });
--  }
--
-   getRGBColors(input) {
-     if (input.length !== 7) {
-       return [];
-@@ -1035,18 +989,6 @@ export class BaseContent extends React.PureComponent {
-     // trainhopConfig.widgets (addable), and trainhopConfig.widgetsSettings.
-     const mayHaveWidgets = isWidgetsContainerVisible(prefs);
- 
--    // Mobile Download Promo Pref Checks
--    const mobileDownloadPromoEnabled = prefs["mobileDownloadModal.enabled"];
--    const mobileDownloadPromoVariantAEnabled =
--      prefs["mobileDownloadModal.variant-a"];
--    const mobileDownloadPromoVariantBEnabled =
--      prefs["mobileDownloadModal.variant-b"];
--    const mobileDownloadPromoVariantCEnabled =
--      prefs["mobileDownloadModal.variant-c"];
--    const mobileDownloadPromoVariantABorC =
--      mobileDownloadPromoVariantAEnabled ||
--      mobileDownloadPromoVariantBEnabled ||
--      mobileDownloadPromoVariantCEnabled;
-     const sectionsEnabled = prefs["discoverystream.sections.enabled"];
-     const sectionsCustomizeMenuPanelEnabled =
-       prefs["discoverystream.sections.customizeMenuPanel.enabled"];
-@@ -1063,9 +1005,6 @@ export class BaseContent extends React.PureComponent {
-     const featureClassName = [
-       // Nova helper class to target pre-Nova CSS styles
-       "classic-enabled",
--      mobileDownloadPromoEnabled &&
--        mobileDownloadPromoVariantABorC &&
--        "has-mobile-download-promo", // Mobile download promo modal is enabled/visible
-       weatherEnabled && mayHaveWeather && "has-weather", // Weather widget is enabled/visible
-       prefs.showSearch ? "has-search" : "no-search",
-       // layoutsVariantAEnabled ? "layout-variant-a" : "", // Layout experiment variant A
-@@ -1092,30 +1031,6 @@ export class BaseContent extends React.PureComponent {
-       .filter(v => v)
-       .join(" ");
- 
--    // If state.showDownloadHighlightOverride has value, let it override the logic
--    // Otherwise, defer to OMC message display logic
--    const shouldShowDownloadHighlight =
--      this.state.showDownloadHighlightOverride ??
--      shouldShowOMCHighlight(
--        this.props.Messages,
--        "DownloadMobilePromoHighlight"
--      );
--
--    const multistageMessageFeed = shouldShowOMCHighlight(
--      this.props.Messages,
--      "ASRouterMultistageMessage"
--    ) ? (
--      <ErrorBoundary>
--        <MessageWrapper dispatch={this.props.dispatch}>
--          <ExternalComponentWrapper
--            type="ASROUTER_MULTISTAGE_MESSAGE"
--            messageData={this.props.Messages.messageData}
--            className="asrouter-multistage-message-wrapper"
--          />
--        </MessageWrapper>
--      </ErrorBoundary>
--    ) : null;
--
-     const baseContextValue = { openWidgetsPanel: this.openWidgetsPanel };
- 
-     // The experiment can turn the Widgets space on for a profile that had
-@@ -1127,7 +1042,7 @@ export class BaseContent extends React.PureComponent {
-     // @nova-cleanup(remove-conditional): Remove this conditional and
-     // always render the Nova layout below. The classic render() return
-     // and all its supporting variables (featureClassName, outerClassName,
--    //  mobileDownloadPromo*, etc.) will become dead code and should
-+    //  etc.) will become dead code and should
-     // be deleted — expect lint errors for unused vars.
-     if (novaEnabled) {
-       // Logo placement: when there's no Pocket feed and no content-area
-@@ -1181,12 +1096,8 @@ export class BaseContent extends React.PureComponent {
-           (this.props.ExternalComponents.components.find(
-             c => c.type === "SEARCH"
-           )?.attributes ?? {});
--      const hasMultistageMessage = shouldShowOMCHighlight(
--        this.props.Messages,
--        "ASRouterMultistageMessage"
--      );
-       const contentShouldBeLowered =
--        noFeedOrContentWidgets && !hasManyTopSitesRows && !hasMultistageMessage;
-+        noFeedOrContentWidgets && !hasManyTopSitesRows ;
-       const logoShouldBeCentered = contentShouldBeLowered && !searchHasOwnRow;
-       const searchShouldBeLowered = contentShouldBeLowered && searchHasOwnRow;
-       // The 5-column story grid is driven by the layout data alone: the content
-@@ -1220,24 +1131,6 @@ export class BaseContent extends React.PureComponent {
-           </ErrorBoundary>
-         </>
-       );
--      // Slotted into DiscoveryStreamBase between the widgets and the feed,
--      // which is the only place that boundary exists now that both live in the
--      // .content-full-width band.
--      const aboveContentFeedMessage = shouldShowASRouterNewTabMessage(
--        this.props.Messages,
--        "ASRouterNewTabMessage",
--        ASROUTER_NEWTAB_MESSAGE_POSITIONS.ABOVE_CONTENT_FEED
--      ) && (
--        <ErrorBoundary>
--          <MessageWrapper dispatch={this.props.dispatch}>
--            <ExternalComponentWrapper
--              type="ASROUTER_NEWTAB_MESSAGE"
--              messageData={this.props.Messages.messageData}
--              className="asrouter-newtab-message-wrapper"
--            />
--          </MessageWrapper>
--        </ErrorBoundary>
--      );
-       // Widgets (injected via DiscoveryStreamBase) + content feed. Always render
-       // in the .content-full-width band below the grid.
-       const contentFeed = isDiscoveryStream && (
-@@ -1245,7 +1138,6 @@ export class BaseContent extends React.PureComponent {
-           <DiscoveryStreamBase
-             locale={props.App.locale}
-             spocsLoading={this.isSpocsOnDemandExpired}
--            aboveContentFeed={aboveContentFeedMessage}
-           />
-         </ErrorBoundary>
-       );
-@@ -1292,38 +1184,6 @@ export class BaseContent extends React.PureComponent {
- 
-                   {logoShouldBeCentered && searchArea}
- 
--                  {/* ASRouterNewTabMessage (ASROUTER_NEWTAB_MESSAGE_POSITIONS.ABOVE_TOPSITES) */}
--                  {shouldShowASRouterNewTabMessage(
--                    this.props.Messages,
--                    "ASRouterNewTabMessage",
--                    ASROUTER_NEWTAB_MESSAGE_POSITIONS.ABOVE_TOPSITES
--                  ) && (
--                    <ErrorBoundary>
--                      <MessageWrapper dispatch={this.props.dispatch}>
--                        <ExternalComponentWrapper
--                          type="ASROUTER_NEWTAB_MESSAGE"
--                          messageData={this.props.Messages.messageData}
--                          className="asrouter-newtab-message-wrapper"
--                        />
--                      </MessageWrapper>
--                    </ErrorBoundary>
--                  )}
--
--                  {/* ActivationWindowMessage */}
--                  {shouldShowOMCHighlight(
--                    this.props.Messages,
--                    "ActivationWindowMessage"
--                  ) && (
--                    <ErrorBoundary>
--                      <MessageWrapper dispatch={this.props.dispatch}>
--                        <ActivationWindowMessage
--                          dispatch={this.props.dispatch}
--                          messageData={this.props.Messages.messageData}
--                        />
--                      </MessageWrapper>
--                    </ErrorBoundary>
--                  )}
--
-                   {/* TODO: Break out Topsites, Widgets from DiscoveryStreamBase */}
-                   {/* Shortcuts / Topsites */}
-                   {topSitesEnabled && (
-@@ -1332,27 +1192,6 @@ export class BaseContent extends React.PureComponent {
-                     </ErrorBoundary>
-                   )}
- 
--                  {/* ASRouterNewTabMessage (ASROUTER_NEWTAB_MESSAGE_POSITIONS.ABOVE_WIDGETS) */}
--                  {shouldShowASRouterNewTabMessage(
--                    this.props.Messages,
--                    "ASRouterNewTabMessage",
--                    ASROUTER_NEWTAB_MESSAGE_POSITIONS.ABOVE_WIDGETS
--                  ) && (
--                    <ErrorBoundary>
--                      <MessageWrapper dispatch={this.props.dispatch}>
--                        <ExternalComponentWrapper
--                          type="ASROUTER_NEWTAB_MESSAGE"
--                          messageData={this.props.Messages.messageData}
--                          className="asrouter-newtab-message-wrapper"
--                        />
--                      </MessageWrapper>
--                    </ErrorBoundary>
--                  )}
--
--                  {/* ASRouterNewTabMessage (ASROUTER_NEWTAB_MESSAGE_POSITIONS.ABOVE_CONTENT_FEED)
--                renders inside the band, see aboveContentFeedMessage above. */}
--
--                  {!pocketEnabled && multistageMessageFeed}
-                 </div>
-                 {/* Widgets + content feed, in a band spanning all three columns
-               on the row below the grid. See _Grid.scss. */}
-@@ -1401,17 +1240,6 @@ export class BaseContent extends React.PureComponent {
-                 widgetsEnabled={widgetsEnabled}
-                 dispatch={this.props.dispatch}
-               />
--              {shouldShowOMCHighlight(
--                this.props.Messages,
--                "CustomWallpaperHighlight"
--              ) && (
--                <MessageWrapper dispatch={this.props.dispatch}>
--                  <WallpaperFeatureHighlight
--                    position="inset-block-start inset-inline-start"
--                    dispatch={this.props.dispatch}
--                  />
--                </MessageWrapper>
--              )}
-             </menu>
-             {this.props.Notifications?.showNotifications && (
-               <ErrorBoundary>
-@@ -1427,29 +1255,6 @@ export class BaseContent extends React.PureComponent {
-     return (
-       <BaseContext.Provider value={baseContextValue}>
-         <div className={featureClassName}>
--          <div className="mobileDownloadPromoWrapper">
--            {mobileDownloadPromoEnabled && mobileDownloadPromoVariantABorC && (
--              <ErrorBoundary>
--                <DownloadModalToggle
--                  isActive={shouldShowDownloadHighlight}
--                  onClick={this.toggleDownloadHighlight}
--                />
--                {shouldShowDownloadHighlight && (
--                  <MessageWrapper
--                    hiddenOverride={shouldShowDownloadHighlight}
--                    onDismiss={this.handleDismissDownloadHighlight}
--                    dispatch={this.props.dispatch}
--                  >
--                    <DownloadMobilePromoHighlight
--                      position={`inset-inline-start inset-block-end`}
--                      dispatch={this.props.dispatch}
--                    />
--                  </MessageWrapper>
--                )}
--              </ErrorBoundary>
--            )}
--          </div>
--
-           <div className={outerClassName}>
-             <main className="newtab-main" style={this.state.fixedNavStyle}>
-               {prefs.showSearch && (
-@@ -1462,34 +1267,6 @@ export class BaseContent extends React.PureComponent {
-               {/* Bug 1914055: Show logo regardless if search is enabled */}
-               {!prefs.showSearch && !noSectionsEnabled && <Logo />}
-               <div className={`body-wrapper${initialized ? " on" : ""}`}>
--                {shouldShowOMCHighlight(
--                  this.props.Messages,
--                  "ActivationWindowMessage"
--                ) && (
--                  <MessageWrapper dispatch={this.props.dispatch}>
--                    <ActivationWindowMessage
--                      dispatch={this.props.dispatch}
--                      messageData={this.props.Messages.messageData}
--                    />
--                  </MessageWrapper>
--                )}
--
--                {shouldShowASRouterNewTabMessage(
--                  this.props.Messages,
--                  "ASRouterNewTabMessage",
--                  ASROUTER_NEWTAB_MESSAGE_POSITIONS.ABOVE_TOPSITES
--                ) && (
--                  <ErrorBoundary>
--                    <MessageWrapper dispatch={this.props.dispatch}>
--                      <ExternalComponentWrapper
--                        type="ASROUTER_NEWTAB_MESSAGE"
--                        messageData={this.props.Messages.messageData}
--                        className="asrouter-newtab-message-wrapper"
--                      />
--                    </MessageWrapper>
--                  </ErrorBoundary>
--                )}
--
-                 {isDiscoveryStream ? (
-                   <ErrorBoundary className="borderless-error">
-                     <DiscoveryStreamBase
-@@ -1543,17 +1320,6 @@ export class BaseContent extends React.PureComponent {
-               closeWallpapersPanel={this.closeWallpapersPanel}
-               closeSubpanels={this.closeSubpanels}
-             />
--            {shouldShowOMCHighlight(
--              this.props.Messages,
--              "CustomWallpaperHighlight"
--            ) && (
--              <MessageWrapper dispatch={this.props.dispatch}>
--                <WallpaperFeatureHighlight
--                  position="inset-block-start inset-inline-start"
--                  dispatch={this.props.dispatch}
--                />
--              </MessageWrapper>
--            )}
-           </menu>
-         </div>
-       </BaseContext.Provider>
-@@ -1571,7 +1337,6 @@ export const Base = connect(state => ({
-   Sections: state.Sections,
-   DiscoveryStream: state.DiscoveryStream,
-   ExternalComponents: state.ExternalComponents,
--  Messages: state.Messages,
-   Notifications: state.Notifications,
-   Search: state.Search,
-   Wallpapers: state.Wallpapers,
-diff --git a/browser/extensions/newtab/content-src/components/Base/_Base.scss b/browser/extensions/newtab/content-src/components/Base/_Base.scss
-index 1429221197..d8d94d51d4 100644
---- a/browser/extensions/newtab/content-src/components/Base/_Base.scss
-+++ b/browser/extensions/newtab/content-src/components/Base/_Base.scss
-@@ -236,25 +236,6 @@ main.newtab-main {
-   }
- }
- 
--.asrouter-newtab-message-wrapper {
--  background-color: var(--background-color-canvas);
--  border: 2px solid var(--card-border-color);
--  color: var(--text-color);
--  border-radius: var(--border-radius-large);
--  margin-block: 0 var(--space-xlarge);
--  margin-inline: auto;
--  overflow: hidden;
--  max-width: 300px;
--
--  /**
--   * Bug 2021914 - this is temporary until we get the Nova grid rules more
--   * proliferated on New Tab.
--   */
--  @media (min-width: $break-point-layout-variant) {
--    max-width: 904px;
--  }
--}
--
- // @nova-cleanup(remove-conditional): Rename to .outer-wrapper here and in
- // Base.jsx. Blocked on two things, so split it to its own bug if they are not
- // resolved: .outer-wrapper above still carries classic rules that would start
-@@ -280,42 +261,3 @@ main.newtab-main {
-     --nova-outer-wrapper-padding-block-end: calc(var(--space-large) + var(--space-xxlarge));
-   }
- }
--
--.asrouter-multistage-message-wrapper {
--  margin-block: var(--space-xlarge);
--
--  .nova-enabled & {
--    @media (height >= 800px) {
--      margin-block-start: calc(3 * var(--space-xxlarge));
--    }
--  }
--}
--
--.nova-enabled.container {
--  .message-wrapper:has(> .asrouter-multistage-message-wrapper) {
--    justify-self: center;
--    // ensure that the min width matches the min-width of topsites
--    min-width: 324px;
--
--    @include at-outer-grid-cols(6) {
--      width: calc(6 * var(--col-width) + 5 * var(--space-medium));
--    }
--
--    @include at-outer-grid-cols(10) {
--      width: calc(10 * var(--col-width) + 9 * var(--space-medium));
--    }
--  }
--
--  // @backward-compat { version 164 }
--  &:has(.search-inner-wrapper > :is(moz-urlbar, moz-newtab-searchbar)) {
--    @include at-outer-grid-cols(6) {
--      .message-wrapper:has(> .asrouter-multistage-message-wrapper) {
--        width: $search-width-ratio * 100cqi;
--      }
--
--      &.logo-in-content .message-wrapper:has(> .asrouter-multistage-message-wrapper) {
--        width: $search-width-ratio * 100%;
--      }
--    }
--  }
--}
-diff --git a/browser/extensions/newtab/content-src/components/CustomizeMenu/_CustomizeMenu.scss b/browser/extensions/newtab/content-src/components/CustomizeMenu/_CustomizeMenu.scss
-index 793c4fb503..7ffaa8e1ff 100644
---- a/browser/extensions/newtab/content-src/components/CustomizeMenu/_CustomizeMenu.scss
-+++ b/browser/extensions/newtab/content-src/components/CustomizeMenu/_CustomizeMenu.scss
-@@ -1,7 +1,7 @@
- .personalizeButtonWrapper {
-   margin: 0;
-   padding: 0;
--  // z-index note: menu should cover fixed search bar and asrouter dev tools toggle button
-+  // z-index note: menu should cover fixed search bar
-   z-index: 5;
-   position: fixed;
-   inset-block-end: var(--space-xlarge);
-diff --git a/browser/extensions/newtab/content-src/components/DiscoveryStreamAdmin/DiscoveryStreamAdmin.jsx b/browser/extensions/newtab/content-src/components/DiscoveryStreamAdmin/DiscoveryStreamAdmin.jsx
-index ab58812785..138341efb1 100644
---- a/browser/extensions/newtab/content-src/components/DiscoveryStreamAdmin/DiscoveryStreamAdmin.jsx
-+++ b/browser/extensions/newtab/content-src/components/DiscoveryStreamAdmin/DiscoveryStreamAdmin.jsx
-@@ -45,14 +45,6 @@ const PREF_UNIFIED_ADS_ENDPOINT = "unifiedAds.endpoint";
- const PREF_WIDGETS_SYSTEM_ENABLED = "widgets.system.enabled";
- const PREF_FRAMED_WIDGETS_ENVIRONMENT = "widgets.framed.environment";
- 
--// Internal, pref-gated widget features that default off but we want to test in
--// devtools. Hand-maintained (outside the automatic registry-driven toggles).
--// Each `pref` is the full activity-stream-relative pref; toggles reuse
--// handleWidgetToggle, which sets the pref named by the toggle's id.
--const WIDGET_EXTRA_FEATURES = {
--  privacy: [{ pref: "widgets.privacy.showVpnMessages", label: "VPN messages" }],
--};
--
- // Indents a JSON string for editing, or hands back whatever it was given when
- // that is not possible -- a draft mid-edit is often not valid JSON.
- function prettyJson(value) {
-@@ -76,32 +68,15 @@ function WidgetSystemToggles({ otherPrefs, widgetsSystemEnabled, onToggle }) {
-     : [];
- 
-   return sortedWidgets.map(widget => (
--    <React.Fragment key={widget.id}>
--      <div className="toggle-wrapper">
--        <moz-toggle
--          id={widget.systemEnabledPref}
--          pressed={otherPrefs[widget.systemEnabledPref] || null}
--          disabled={!widgetsSystemEnabled || null}
--          ontoggle={onToggle}
--          data-l10n-id={widget.customizeL10nId}
--        />
--      </div>
--      {(WIDGET_EXTRA_FEATURES[widget.id] || []).map(feature => (
--        <div
--          className="toggle-wrapper"
--          key={feature.pref}
--          style={{ marginInlineStart: "var(--space-large)" }}
--        >
--          <moz-toggle
--            id={feature.pref}
--            pressed={otherPrefs[feature.pref] || null}
--            disabled={!widgetsSystemEnabled || null}
--            ontoggle={onToggle}
--            label={feature.label}
--          />
--        </div>
--      ))}
--    </React.Fragment>
-+    <div className="toggle-wrapper" key={widget.id}>
-+      <moz-toggle
-+        id={widget.systemEnabledPref}
-+        pressed={otherPrefs[widget.systemEnabledPref] || null}
-+        disabled={!widgetsSystemEnabled || null}
-+        ontoggle={onToggle}
-+        data-l10n-id={widget.customizeL10nId}
-+      />
-+    </div>
-   ));
- }
- 
-@@ -1546,16 +1521,6 @@ export class DiscoveryStreamAdminInner extends React.PureComponent {
-         <main className="main-panel">
-           <h1>Discovery Stream Admin</h1>
- 
--          <p className="helpLink">
--            <span className="icon icon-small-spacer icon-info" />{" "}
--            <span>
--              Need to access the ASRouter Admin dev tools?{" "}
--              <a target="blank" href="about:asrouter">
--                Click here
--              </a>
--            </span>
--          </p>
--
-           <React.Fragment>
-             <DiscoveryStreamAdminUI
-               state={{
-diff --git a/browser/extensions/newtab/content-src/components/DiscoveryStreamBase/DiscoveryStreamBase.jsx b/browser/extensions/newtab/content-src/components/DiscoveryStreamBase/DiscoveryStreamBase.jsx
-index f482dcca13..7d42bb7ced 100644
---- a/browser/extensions/newtab/content-src/components/DiscoveryStreamBase/DiscoveryStreamBase.jsx
-+++ b/browser/extensions/newtab/content-src/components/DiscoveryStreamBase/DiscoveryStreamBase.jsx
-@@ -303,7 +303,6 @@ export class _DiscoveryStreamBase extends React.PureComponent {
-           {/* Nova only: the ABOVE_CONTENT_FEED message, built in Base.jsx. This
-           is the widgets/feed boundary, which only exists inside this component.
-           One copy only, or a message would render once per space. */}
--          {isLeadSpace && this.props.aboveContentFeed}
- 
-           {hasFeed && (
-             <section className="ds-layout" data-section-id={topStories.id}>
-diff --git a/browser/extensions/newtab/content-src/components/DiscoveryStreamComponents/CardSections/CardSections.jsx b/browser/extensions/newtab/content-src/components/DiscoveryStreamComponents/CardSections/CardSections.jsx
-index 0d23f34b8f..2c4cfcae5f 100644
---- a/browser/extensions/newtab/content-src/components/DiscoveryStreamComponents/CardSections/CardSections.jsx
-+++ b/browser/extensions/newtab/content-src/components/DiscoveryStreamComponents/CardSections/CardSections.jsx
-@@ -17,7 +17,6 @@ import {
-   getActiveColumnLayout,
-   getNovaColumnLayout,
- } from "../../../lib/utils";
--import { shouldShowOMCHighlight } from "../../../lib/asrouter-message-utils.mjs";
- import { SectionContextMenu } from "../SectionContextMenu/SectionContextMenu";
- import { SectionFollowButton } from "../SectionFollowButton/SectionFollowButton";
- import { InterestPicker } from "../InterestPicker/InterestPicker";
-@@ -26,9 +25,6 @@ import { InterestPicker as NovaInterestPicker } from "content-src/components/Nov
- import { AdBanner } from "../AdBanner/AdBanner.jsx";
- import { CardCarousel } from "../CardCarousel/CardCarousel";
- import { TopicNavigation } from "../TopicNavigation/TopicNavigation";
--import { PersonalizedCard } from "../PersonalizedCard/PersonalizedCard";
--import { FollowSectionButtonHighlight } from "../FeatureHighlight/FollowSectionButtonHighlight";
--import { MessageWrapper } from "content-src/components/MessageWrapper/MessageWrapper";
- import { ErrorBoundary } from "content-src/components/ErrorBoundary/ErrorBoundary";
- import { WIDGET_ROW_COMPONENTS } from "content-src/components/Widgets/WidgetsComponentRegistry.jsx";
- import {
-@@ -50,8 +46,6 @@ const PREF_BILLBOARD_ENABLED = "newtabAdSize.billboard";
- const PREF_BILLBOARD_POSITION = "newtabAdSize.billboard.position";
- const PREF_LEADERBOARD_ENABLED = "newtabAdSize.leaderboard";
- const PREF_LEADERBOARD_POSITION = "newtabAdSize.leaderboard.position";
--const PREF_INFERRED_PERSONALIZATION_USER =
--  "discoverystream.sections.personalization.inferred.user.enabled";
- const PREF_SPOCS_STARTUPCACHE_ENABLED =
-   "discoverystream.spocs.startupCache.enabled";
- const PREF_CAROUSEL_ENABLED = "discoverystream.carousel.enabled";
-@@ -267,15 +261,12 @@ function CardSection({
-   type,
-   ctaButtonVariant,
-   ctaButtonSponsors,
--  anySectionsFollowed,
-   spocsLoading,
-   activeColumnLayout,
-   syncLayoutOnFocus,
- }) {
-   const prefs = useSelector(state => state.Prefs.values);
- 
--  const Messages = useSelector(state => state.Messages);
--  const { messageData } = Messages;
- 
-   const { sectionPersonalization } = useSelector(
-     state => state.DiscoveryStream
-@@ -721,36 +712,6 @@ function CardSection({
-       <div
-         className={following ? "section-follow following" : "section-follow"}
-       >
--        {followable !== false &&
--          !anySectionsFollowed &&
--          sectionPosition === 0 &&
--          shouldShowOMCHighlight(Messages, "FollowSectionButtonHighlight") && (
--            <MessageWrapper dispatch={dispatch}>
--              <FollowSectionButtonHighlight
--                verticalPosition="inset-block-center"
--                position="arrow-inline-start"
--                dispatch={dispatch}
--                feature="FEATURE_FOLLOW_SECTION_BUTTON"
--                messageData={messageData}
--              />
--            </MessageWrapper>
--          )}
--        {followable !== false &&
--          !anySectionsFollowed &&
--          sectionPosition === 0 &&
--          shouldShowOMCHighlight(
--            Messages,
--            "FollowSectionButtonAltHighlight"
--          ) && (
--            <MessageWrapper dispatch={dispatch}>
--              <FollowSectionButtonHighlight
--                verticalPosition="inset-block-center"
--                position="arrow-inline-start"
--                dispatch={dispatch}
--                feature="FEATURE_ALT_FOLLOW_SECTION_BUTTON"
--              />
--            </MessageWrapper>
--          )}
-         {followable !== false && (
-           <moz-button
-             onClick={following ? onUnfollowClick : onFollowClick}
-@@ -871,8 +832,6 @@ function CardSections({
-   const { spocs, sectionPersonalization } = useSelector(
-     state => state.DiscoveryStream
-   );
--  const Messages = useSelector(state => state.Messages);
--  const { messageData } = Messages;
-   const personalizationEnabled = prefs[PREF_SECTIONS_PERSONALIZATION_ENABLED];
-   const interestPickerEnabled = prefs[PREF_INTEREST_PICKER_ENABLED];
-   // @nova-cleanup(remove-conditional): Remove novaEnabled check once classic path is gone
-@@ -903,8 +862,6 @@ function CardSections({
-   const { interestPicker } = data;
- 
-   // Used to determine if we should show FollowSectionButtonHighlight
--  const anySectionsFollowed =
--    sectionPersonalization &&
-     Object.values(sectionPersonalization).some(section => section?.isFollowed);
- 
-   let sectionsData = data.sections;
-@@ -950,7 +907,6 @@ function CardSections({
-       type={type}
-       ctaButtonVariant={ctaButtonVariant}
-       ctaButtonSponsors={ctaButtonSponsors}
--      anySectionsFollowed={anySectionsFollowed}
-       spocsLoading={spocsLoading}
-       activeColumnLayout={activeColumnLayout}
-       // @nova-cleanup(remove-conditional): Drop syncLayoutOnFocus
-@@ -1021,30 +977,6 @@ function CardSections({
-     );
-   }
- 
--  function displayP13nCard() {
--    if (messageData && Object.keys(messageData).length >= 1) {
--      if (
--        shouldShowOMCHighlight(Messages, "PersonalizedCard") &&
--        prefs[PREF_INFERRED_PERSONALIZATION_USER]
--      ) {
--        const row = messageData.content.position;
--        sectionsToRender.splice(
--          row,
--          0,
--          <MessageWrapper dispatch={dispatch} onDismiss={() => {}}>
--            <PersonalizedCard
--              position={row}
--              dispatch={dispatch}
--              messageData={messageData}
--            />
--          </MessageWrapper>
--        );
--      }
--    }
--  }
--
--  displayP13nCard();
--
-   const isEmpty = sectionsToRender.length === 0;
- 
-   return isEmpty ? (
-diff --git a/browser/extensions/newtab/content-src/components/Widgets/Privacy/Privacy.jsx b/browser/extensions/newtab/content-src/components/Widgets/Privacy/Privacy.jsx
-index 9cc61cebb2..26bc955dce 100644
---- a/browser/extensions/newtab/content-src/components/Widgets/Privacy/Privacy.jsx
-+++ b/browser/extensions/newtab/content-src/components/Widgets/Privacy/Privacy.jsx
-@@ -535,14 +535,11 @@ function Privacy({ dispatch, widgetsMayBeMaximized, widgetEnabledMap }) {
-     });
-   }
- 
--  // Runs the message's CTA. The SpecialMessageAction descriptor lives on the
--  // decision (`cta`); the parent (PrivacyFeed) executes it — content only
--  // forwards it and logs the interaction.
-   function handleCtaClick() {
-     dispatch(
-       ac.OnlyToMain({
-         type: at.WIDGETS_PRIVACY_CTA,
--        data: { action: cta, message_id: ctaMessageId },
-+        data: { message_id: ctaMessageId },
-       })
-     );
-     // action_value is the CTA destination (the click's endpoint, incl. the
-@@ -558,12 +555,7 @@ function Privacy({ dispatch, widgetsMayBeMaximized, widgetEnabledMap }) {
-     dispatch(
-       ac.OnlyToMain({
-         type: at.WIDGETS_PRIVACY_CTA,
--        data: {
--          action: {
--            type: "OPEN_ABOUT_PAGE",
--            data: { args: "protections", where: "tab" },
--          },
--        },
-+        data: { destination: "protections" },
-       })
-     );
-     recordUserAction(USER_ACTION_TYPES.TRACKING_MESSAGE_CLICK, {
-@@ -577,12 +569,7 @@ function Privacy({ dispatch, widgetsMayBeMaximized, widgetEnabledMap }) {
-     dispatch(
-       ac.OnlyToMain({
-         type: at.WIDGETS_PRIVACY_CTA,
--        data: {
--          action: {
--            type: "OPEN_PREFERENCES_PAGE",
--            data: { category: ETP_SETTINGS_CATEGORY },
--          },
--        },
-+        data: { destination: "etp-settings" },
-       })
-     );
-     recordUserAction(USER_ACTION_TYPES.TRACKING_MESSAGE_CLICK, {
-diff --git a/browser/extensions/newtab/content-src/components/Widgets/Widgets.jsx b/browser/extensions/newtab/content-src/components/Widgets/Widgets.jsx
-index 97cbfd8543..8863f061a5 100644
---- a/browser/extensions/newtab/content-src/components/Widgets/Widgets.jsx
-+++ b/browser/extensions/newtab/content-src/components/Widgets/Widgets.jsx
-@@ -18,11 +18,6 @@ import { OrderedSlots } from "content-src/lib/OrderedSlots.jsx";
- // path (@nova-cleanup) is gone and all widgets render via WIDGET_ROW_COMPONENTS.
- import { Lists } from "./Lists/Lists";
- import { FocusTimer } from "./FocusTimer/FocusTimer";
--import { MessageWrapper } from "content-src/components/MessageWrapper/MessageWrapper";
--import { WidgetsFeatureHighlight } from "../DiscoveryStreamComponents/FeatureHighlight/WidgetsFeatureHighlight";
--import { WidgetsRowFeatureHighlight } from "../DiscoveryStreamComponents/FeatureHighlight/WidgetsRowFeatureHighlight";
--import { OMCHighlightSlot } from "../DiscoveryStreamComponents/FeatureHighlight/OMCHighlightSlot";
--import { SLOTS } from "../DiscoveryStreamComponents/FeatureHighlight/OMCHighlightSlots.mjs";
- import { actionCreators as ac, actionTypes as at } from "common/Actions.mjs";
- import {
-   WIDGET_REGISTRY,
-@@ -130,7 +125,6 @@ function Widgets({ widgetIds, placement }) {
-   const widgets = getWidgets(WIDGET_REGISTRY, extensionWidgets);
-   const framedWidgets = useSelector(state => state.FramedWidgets);
-   const weatherData = useSelector(state => state.Weather);
--  const { messageData } = useSelector(state => state.Messages);
-   const timerType = useSelector(state => state.TimerWidget.timerType);
-   const timerData = useSelector(state => state.TimerWidget);
-   const dispatch = useDispatch();
-@@ -984,20 +978,12 @@ function Widgets({ widgetIds, placement }) {
-           <div className="widgets-title-container">
-             <div className="widgets-title-container-text">
-               {renderWidgetsTitle()}
--              {messageData?.content?.messageType === "WidgetMessage" && (
--                <MessageWrapper dispatch={dispatch}>
--                  <WidgetsFeatureHighlight dispatch={dispatch} />
--                </MessageWrapper>
--              )}
-             </div>
- 
-             <div className="widgets-title-actions">
-               {renderWidgetsActions()}
-             </div>
-           </div>
--          {novaEnabled && (
--            <OMCHighlightSlot slot={SLOTS.WIDGETS_ROW} dispatch={dispatch} />
--          )}
-           {slotted && (
-             <OrderedSlots
-               items={cells}
-@@ -1025,13 +1011,6 @@ function Widgets({ widgetIds, placement }) {
-               }
-             />
-           )}
--          {messageData?.content?.messageType === "NovaWidgetMessage" && (
--            <div className="widgets-row-highlight-anchor">
--              <MessageWrapper dispatch={dispatch}>
--                <WidgetsRowFeatureHighlight dispatch={dispatch} />
--              </MessageWrapper>
--            </div>
--          )}
-           {feedbackEnabled && !novaEnabled && (
-             <a
-               className="widgets-feedback-link"
-diff --git a/browser/extensions/newtab/content-src/lib/init-store.mjs b/browser/extensions/newtab/content-src/lib/init-store.mjs
-index 32c178714a..f8575ad1fc 100644
---- a/browser/extensions/newtab/content-src/lib/init-store.mjs
-+++ b/browser/extensions/newtab/content-src/lib/init-store.mjs
-@@ -55,35 +55,6 @@ const messageMiddleware = () => next => action => {
-   }
- };
- 
--/**
-- * widgetsOptInMiddleware - expands a WIDGETS_OPT_IN action (dispatched by an
-- * OMC message via the asrouter-newtab-message component) into the underlying
-- * SetPref actions needed to enable the master widgets switch and each
-- * requested widget at its requested size. Flips both the `.system.` tier
-- * (the operator availability gate) and the user tier so a stale user-tier
-- * `false` (e.g. previously toggled off via the customize menu) can't silently
-- * suppress the opt-in. The original action is consumed here and not
-- * forwarded; routing for each SetPref is handled by messageMiddleware
-- * downstream.
-- */
--const widgetsOptInMiddleware =
--  ({ dispatch }) =>
--  next =>
--  action => {
--    if (action.type === at.WIDGETS_OPT_IN) {
--      dispatch(ac.SetPref("widgets.system.enabled", true));
--      for (const { id, size } of action.data?.widgets ?? []) {
--        dispatch(ac.SetPref(`widgets.system.${id}.enabled`, true));
--        dispatch(ac.SetPref(`widgets.${id}.enabled`, true));
--        if (size) {
--          dispatch(ac.SetPref(`widgets.${id}.size`, size));
--        }
--      }
--      return null;
--    }
--    return next(action);
--  };
--
- export const rehydrationMiddleware = ({ getState }) => {
-   // NB: The parameter here is MiddlewareAPI which looks like a Store and shares
-   // the same getState, so attached properties are accessible from the store.
-@@ -150,7 +121,6 @@ export function initStore(reducers, initialState) {
-     globalThis.RPMAddMessageListener &&
-       applyMiddleware(
-         rehydrationMiddleware,
--        widgetsOptInMiddleware,
-         messageMiddleware
-       )
-   );
-diff --git a/browser/extensions/newtab/content-src/styles/activity-stream.scss b/browser/extensions/newtab/content-src/styles/activity-stream.scss
-index 20e1de1bb9..62d6ae10b5 100644
---- a/browser/extensions/newtab/content-src/styles/activity-stream.scss
-+++ b/browser/extensions/newtab/content-src/styles/activity-stream.scss
-@@ -154,7 +154,6 @@ panel-list:not(:defined) {
- 
- // Components
- // stylelint-disable no-invalid-position-at-import-rule
--@import "../components/ActivationWindowMessage/ActivationWindowMessage";
- @import "../components/A11yLinkButton/A11yLinkButton";
- @import "../components/Base/Base";
- @import "../components/Base/Grid";
-@@ -169,7 +168,6 @@ panel-list:not(:defined) {
- @import "../components/ConfirmDialog/ConfirmDialog";
- @import "../components/CustomizeMenu/CustomizeMenu";
- @import "../components/WallpaperCategories/WallpaperCategories";
--@import "../components/DownloadModalToggle/DownloadModalToggle";
- @import "../components/DiscoveryStreamAdmin/DiscoveryStreamAdmin";
- @import "../components/MoreRecommendations/MoreRecommendations";
- @import "../components/DiscoveryStreamBase/DiscoveryStreamBase";
-@@ -210,13 +208,6 @@ panel-list:not(:defined) {
- @import "../components/DiscoveryStreamComponents/DSEmptyState/DSEmptyState";
- @import "../components/DiscoveryStreamComponents/PrivacyLink/PrivacyLink";
- @import "../components/DiscoveryStreamComponents/TopicsWidget/TopicsWidget";
--@import "../components/DiscoveryStreamComponents/FeatureHighlight/FeatureHighlight";
--@import "../components/DiscoveryStreamComponents/FeatureHighlight/DownloadMobilePromoHighlight";
--@import "../components/DiscoveryStreamComponents/FeatureHighlight/FollowSectionButtonHighlight";
--@import "../components/DiscoveryStreamComponents/FeatureHighlight/WallpaperFeatureHighlight";
--@import "../components/DiscoveryStreamComponents/FeatureHighlight/WidgetsRowFeatureHighlight";
--@import "../components/DiscoveryStreamComponents/FeatureHighlight/OMCHighlightBody";
--@import "../components/DiscoveryStreamComponents/FeatureHighlight/OMCHighlightPopover";
- @import "../components/DiscoveryStreamComponents/TopicSelection/TopicSelection";
- @import "../components/DiscoveryStreamComponents/AdBanner/AdBanner";
- @import "../components/DiscoveryStreamComponents/AdBannerContextMenu/AdBannerContextMenu";
-@@ -225,8 +216,6 @@ panel-list:not(:defined) {
- @import "../components/DiscoveryStreamComponents/InterestPicker/InterestPicker";
- @import "../components/DiscoveryStreamComponents/TopicNavigation/TopicNavigation";
- @import "../components/DiscoveryStreamComponents/ReportContent/ReportContent";
--@import "../components/DiscoveryStreamComponents/PersonalizedCard/PersonalizedCard";
--@import "../components/MessageWrapper/MessageWrapper";
- 
- // Nova Component Styles
- // @nova-cleanup(merge-styles): Fold CardSections and DSCard into their
-diff --git a/browser/extensions/newtab/content-src/styles/nova/activity-stream.scss b/browser/extensions/newtab/content-src/styles/nova/activity-stream.scss
-index 152d77b181..b430d69d9d 100644
---- a/browser/extensions/newtab/content-src/styles/nova/activity-stream.scss
-+++ b/browser/extensions/newtab/content-src/styles/nova/activity-stream.scss
-@@ -147,7 +147,6 @@ input {
- // Components
- // stylelint-disable no-invalid-position-at-import-rule
- @import "../../components/A11yLinkButton/A11yLinkButton";
--@import "../../components/ActivationWindowMessage/ActivationWindowMessage";
- @import "../../components/Base/Base";
- @import "../../components/Base/Grid";
- @import "../../components/ErrorBoundary/ErrorBoundary";
-@@ -158,7 +157,6 @@ input {
- @import "../../components/ConfirmDialog/ConfirmDialog";
- @import "../../components/CustomizeMenu/CustomizeMenu";
- @import "../../components/WallpaperCategories/WallpaperCategories";
--@import "../../components/DownloadModalToggle/DownloadModalToggle";
- @import "../../components/DiscoveryStreamAdmin/DiscoveryStreamAdmin";
- @import "../../components/MoreRecommendations/MoreRecommendations";
- @import "../../components/DiscoveryStreamBase/DiscoveryStreamBase";
-@@ -191,13 +189,6 @@ input {
- @import "../../components/DiscoveryStreamComponents/DSEmptyState/DSEmptyState";
- @import "../../components/DiscoveryStreamComponents/PrivacyLink/PrivacyLink";
- @import "../../components/DiscoveryStreamComponents/TopicsWidget/TopicsWidget";
--@import "../../components/DiscoveryStreamComponents/FeatureHighlight/FeatureHighlight";
--@import "../../components/DiscoveryStreamComponents/FeatureHighlight/DownloadMobilePromoHighlight";
--@import "../../components/DiscoveryStreamComponents/FeatureHighlight/FollowSectionButtonHighlight";
--@import "../../components/DiscoveryStreamComponents/FeatureHighlight/WallpaperFeatureHighlight";
--@import "../../components/DiscoveryStreamComponents/FeatureHighlight/WidgetsRowFeatureHighlight";
--@import "../../components/DiscoveryStreamComponents/FeatureHighlight/OMCHighlightBody";
--@import "../../components/DiscoveryStreamComponents/FeatureHighlight/OMCHighlightPopover";
- @import "../../components/DiscoveryStreamComponents/TopicSelection/TopicSelection";
- @import "../../components/DiscoveryStreamComponents/AdBanner/AdBanner";
- @import "../../components/DiscoveryStreamComponents/AdBannerContextMenu/AdBannerContextMenu";
-@@ -206,8 +197,6 @@ input {
- @import "../../components/DiscoveryStreamComponents/InterestPicker/InterestPicker";
- @import "../../components/DiscoveryStreamComponents/TopicNavigation/TopicNavigation";
- @import "../../components/DiscoveryStreamComponents/ReportContent/ReportContent";
--@import "../../components/DiscoveryStreamComponents/PersonalizedCard/PersonalizedCard";
--@import "../../components/MessageWrapper/MessageWrapper";
- 
- // Nova Component Styles
- @import "CardSections";
-diff --git a/browser/extensions/newtab/data/content/abouthomecache/page.html.template b/browser/extensions/newtab/data/content/abouthomecache/page.html.template
-index 97b50be625..3e38ad21d7 100644
---- a/browser/extensions/newtab/data/content/abouthomecache/page.html.template
-+++ b/browser/extensions/newtab/data/content/abouthomecache/page.html.template
-@@ -37,11 +37,9 @@
-   </head>
-   <!-- Cached: {{ CACHE_TIME }} -->
-   <body class="activity-stream">
--    <div id="header-asrouter-container" role="presentation"></div>
-     <div id="root">
-       {{ MARKUP }}
-     </div>
--    <div id="footer-asrouter-container" role="presentation"></div>
-     <script src="about:home?jscache"></script>
-     <script src="chrome://browser/content/contentTheme.js"></script>
-     <script src="resource://newtab/data/content/vendor.bundle.js"></script>
-diff --git a/browser/extensions/newtab/docs/index.md b/browser/extensions/newtab/docs/index.md
-index e8c7e46fcc..172dcccb86 100644
---- a/browser/extensions/newtab/docs/index.md
-+++ b/browser/extensions/newtab/docs/index.md
-@@ -150,7 +150,7 @@ To inspect the coverage report locally, run
- ## Discovery Stream Developer tools
- 
- You can access the developer tools for the Discovery Stream components of <about:newtab> by
--visiting `about:config` and setting `browser.newtabpage.activity-stream.asrouter.devtoolsEnabled`
-+visiting `about:config` and setting `browser.newtabpage.activity-stream.devtoolsEnabled`
- to `true`.
- 
- Then, go to any `about:newtab` page and click on the wrench icon in the top-right corner.
-diff --git a/browser/extensions/newtab/docs/v2-system-addon/data_events.md b/browser/extensions/newtab/docs/v2-system-addon/data_events.md
-index 78236bc3b1..b47a8f4901 100644
---- a/browser/extensions/newtab/docs/v2-system-addon/data_events.md
-+++ b/browser/extensions/newtab/docs/v2-system-addon/data_events.md
-@@ -15,5 +15,4 @@ Ping specifically collected on Firefox Home (New Tab) include:
- * ["pocket-button"](https://dictionary.telemetry.mozilla.org/apps/firefox_desktop/pings/pocket-button)
- * ["top-sites"](https://dictionary.telemetry.mozilla.org/apps/firefox_desktop/pings/top-sites)
- * ["quick-suggest"](https://dictionary.telemetry.mozilla.org/apps/firefox_desktop/pings/quick-suggest)
--* ["messaging-system"](https://dictionary.telemetry.mozilla.org/apps/firefox_desktop/pings/messaging-system)
- * ["spoc"](https://dictionary.telemetry.mozilla.org/apps/firefox_desktop/pings/spoc)
-diff --git a/browser/extensions/newtab/jest.config.mjs b/browser/extensions/newtab/jest.config.mjs
-index 4e331f7053..92ccc59cbd 100644
---- a/browser/extensions/newtab/jest.config.mjs
-+++ b/browser/extensions/newtab/jest.config.mjs
-@@ -18,8 +18,6 @@ export default {
-   },
-   moduleNameMapper: {
-     "^resource://newtab/(.*)$": "<rootDir>/$1",
--    "^resource:///modules/asrouter/(.*)$":
--      "<rootDir>/../../components/asrouter/modules/$1",
-     "^resource:///modules/(.*)$": "<rootDir>/../../modules/$1",
-     "^moz-src:///(.*)$": "<rootDir>/../../../$1",
-   },
-diff --git a/browser/extensions/newtab/lib/ActivityStream.sys.mjs b/browser/extensions/newtab/lib/ActivityStream.sys.mjs
-index 5c1b3aea58..27429a5e9b 100644
---- a/browser/extensions/newtab/lib/ActivityStream.sys.mjs
-+++ b/browser/extensions/newtab/lib/ActivityStream.sys.mjs
-@@ -43,7 +43,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
-   NewTabAttributionFeed: "resource://newtab/lib/NewTabAttributionFeed.sys.mjs",
-   NewTabActorRegistry: "resource://newtab/lib/NewTabActorRegistry.sys.mjs",
-   NewTabInit: "resource://newtab/lib/NewTabInit.sys.mjs",
--  NewTabMessaging: "resource://newtab/lib/NewTabMessaging.sys.mjs",
-   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
-   PrefsFeed: "resource://newtab/lib/PrefsFeed.sys.mjs",
-   PlacesFeed: "resource://newtab/lib/PlacesFeed.sys.mjs",
-@@ -754,37 +753,6 @@ const PREFS_ENTRIES = [
-       },
-     },
-   ],
--  [
--    "mobileDownloadModal.enabled",
--    {
--      title: "Boolean flag to show download Firefox for mobile QR code modal",
--      value: false,
--    },
--  ],
--  [
--    "mobileDownloadModal.variant-a",
--    {
--      title:
--        "Boolean flag to turn download Firefox for mobile promo variant A on and off",
--      value: false,
--    },
--  ],
--  [
--    "mobileDownloadModal.variant-b",
--    {
--      title:
--        "Boolean flag to turn download Firefox for mobile promo variant B on and off",
--      value: false,
--    },
--  ],
--  [
--    "mobileDownloadModal.variant-c",
--    {
--      title:
--        "Boolean flag to turn download Firefox for mobile promo variant C on and off",
--      value: false,
--    },
--  ],
-   [
-     "discoverystream.merino-provider.ohttp.enabled",
-     {
-@@ -2123,15 +2091,6 @@ const PREFS_ENTRIES = [
-       value: "0.4",
-     },
-   ],
--  [
--    "widgets.privacy.showVpnMessages",
--    {
--      title:
--        "Allow VPN promotional messages in the Privacy widget (off by default; not all users are VPN-eligible)",
--      value: false,
--      allowSetFromContent: { type: "boolean" },
--    },
--  ],
-   [
-     "widgets.privacy.forceMessageId",
-     {
-@@ -2364,9 +2323,9 @@ const PREFS_ENTRIES = [
-     },
-   ],
-   [
--    "asrouter.devtoolsEnabled",
-+    "devtoolsEnabled",
-     {
--      title: "Are the asrouter devtools enabled?",
-+      title: "Are the New Tab devtools enabled?",
-       value: false,
-     },
-   ],
-@@ -2843,12 +2802,6 @@ const FEEDS_DATA = [
-     title: "Handles a local DB for story and shortcuts clicks and impressions",
-     value: true,
-   },
--  {
--    name: "newtabmessaging",
--    factory: () => new lazy.NewTabMessaging(),
--    title: "Handles fetching and triggering ASRouter messages in newtab",
--    value: true,
--  },
-   {
-     name: "listsfeed",
-     factory: () => new lazy.ListsFeed(),
-diff --git a/browser/extensions/newtab/lib/ExternalComponentsFeed.sys.mjs b/browser/extensions/newtab/lib/ExternalComponentsFeed.sys.mjs
-index 3259324e4a..f919c4ad5b 100644
---- a/browser/extensions/newtab/lib/ExternalComponentsFeed.sys.mjs
-+++ b/browser/extensions/newtab/lib/ExternalComponentsFeed.sys.mjs
-@@ -26,62 +26,6 @@ const lazy = XPCOMUtils.declareLazy({
-     }),
- });
- 
--const TRAIN_HOPPING_COMPONENT_CONFIGURATIONS = [
--  {
--    type: "ASROUTER_MULTISTAGE_MESSAGE",
--    mountStrategy: "react-bundle",
--    bundleURL:
--      "chrome://newtab/content/data/content/external-components/asrouter-newtab-multistage/asrouter-newtab-multistage.bundle.js",
--    stylesURLs: [
--      "chrome://global/skin/in-content/common.css",
--      "chrome://newtab/content/data/content/external-components/asrouter-newtab-multistage/asrouter-newtab-multistage.css",
--    ],
--    mountFunction: "mountMultistageMessage",
--    l10nURLs: [
--      "browser/newtab/onboarding.ftl",
--      "browser/featureCallout.ftl",
--      "browser/backupSettings.ftl",
--    ],
--    moduleURLs: [
--      // While it's more than likely that moz-button is already available on newtab,
--      // better safe than sorry.
--      "chrome://global/content/elements/moz-button.mjs",
--      "chrome://browser/content/backup/turn-on-scheduled-backups.mjs",
--    ],
--  },
--  {
--    type: "ASROUTER_NEWTAB_MESSAGE",
--    l10nURLs: [],
--    componentURL:
--      "chrome://newtab/content/data/content/external-components/asrouter-newtab-message/asrouter-newtab-message.mjs",
--    tagName: "asrouter-newtab-message",
--    cssVariables: {},
--    attributes: {},
--    actors: {
--      ASRouterNewTabMessage: {
--        parent: {
--          esModuleURI:
--            "chrome://newtab/content/data/content/external-components/asrouter-newtab-message/ASRouterNewTabMessageParent.sys.mjs",
--        },
--        child: {
--          esModuleURI:
--            "chrome://newtab/content/data/content/external-components/asrouter-newtab-message/ASRouterNewTabMessageChild.sys.mjs",
--          events: {
--            "ASRouterNewTabMessage:SpecialMessageAction": {
--              wantUntrusted: true,
--            },
--            "ASRouterNewTabMessage:EvaluateTargeting": {
--              wantUntrusted: true,
--            },
--          },
--        },
--        matches: ["about:home", "about:newtab"],
--        remoteTypes: ["privilegedabout"],
--      },
--    },
--  },
--];
--
- /**
-  * ExternalComponentsFeed manages the integration between the
-  * AboutNewTabComponentRegistry and the New Tab Redux store.
-@@ -147,7 +91,6 @@ export class ExternalComponentsFeed {
- 
-     let newConfigurations = [
-       ...this.#registry.values,
--      ...TRAIN_HOPPING_COMPONENT_CONFIGURATIONS,
-     ];
- 
-     for (let configuration of newConfigurations) {
-diff --git a/browser/extensions/newtab/lib/FrecencyBoostProvider/FrecencyBoostProvider.mjs b/browser/extensions/newtab/lib/FrecencyBoostProvider/FrecencyBoostProvider.mjs
-index 6ce00ea5e0..b5c291a1fd 100644
---- a/browser/extensions/newtab/lib/FrecencyBoostProvider/FrecencyBoostProvider.mjs
-+++ b/browser/extensions/newtab/lib/FrecencyBoostProvider/FrecencyBoostProvider.mjs
-@@ -14,7 +14,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
- 
- ChromeUtils.defineLazyGetter(lazy, "log", () => {
-   const { Logger } = ChromeUtils.importESModule(
--    "resource://messaging-system/lib/Logger.sys.mjs"
-+    "moz-src:///toolkit/components/utils/PrefLogger.sys.mjs"
-   );
-   return new Logger("FrecencyBoostProvider");
- });
-diff --git a/browser/extensions/newtab/lib/PrefsFeed.sys.mjs b/browser/extensions/newtab/lib/PrefsFeed.sys.mjs
-index e3aa827a8b..79c507cd5e 100644
---- a/browser/extensions/newtab/lib/PrefsFeed.sys.mjs
-+++ b/browser/extensions/newtab/lib/PrefsFeed.sys.mjs
-@@ -49,9 +49,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
- });
- 
- const ACTIVATION_WINDOW_VARIANT_PREF = "activationWindow.variant";
--const ACTIVATION_WINDOW_ENTER_MESSAGE_ID_PREF =
--  "activationWindow.enterMessageID";
--const ACTIVATION_WINDOW_EXIT_MESSAGE_ID_PREF = "activationWindow.exitMessageID";
- const TOP_SITES_ENABLED_PREF = "feeds.topsites";
- const TOP_STORIES_ENABLED_PREF = "feeds.section.topstories";
- const TOP_SITES_USER_VALUE_TEMP_PREF =
-@@ -944,8 +941,6 @@ export class PrefsFeed {
-       disableTopStories = false,
-       disableWidgets = false,
-       variant = "",
--      enterActivationWindowMessageID = "",
--      exitActivationWindowMessageID = "",
-     } = values?.trainhopConfig?.activationWindowBehavior ?? {};
- 
-     const { createdInstant } = lazy.AboutNewTab.activityStream;
-@@ -988,11 +983,10 @@ export class PrefsFeed {
-         disableTopSites,
-         disableTopStories,
-         disableWidgets,
--        enterActivationWindowMessageID,
-         isStartup
-       );
-     } else if (this.inActivationWindowState) {
--      this.exitActivationWindowState(exitActivationWindowMessageID);
-+      this.exitActivationWindowState();
-     }
-   }
- 
-@@ -1004,7 +998,6 @@ export class PrefsFeed {
-    * @param {boolean} disableTopSites - Whether to disable top sites by default
-    * @param {boolean} disableTopStories - Whether to disable top stories by default
-    * @param {boolean} disableWidgets - Whether to disable widgets by default
--   * @param {string} enterActivationWindowMessageID - Message ID to display when entering activation window
-    * @param {boolean} [isStartup=false] - Whether this is being called during
-    *   browser startup. When true, skips the idempotent check to ensure default
-    *   branch prefs are reapplied.
-@@ -1014,7 +1007,6 @@ export class PrefsFeed {
-     disableTopSites,
-     disableTopStories,
-     disableWidgets,
--    enterActivationWindowMessageID,
-     isStartup = false
-   ) {
-     if (!isStartup && this.inActivationWindowState === variant) {
-@@ -1070,19 +1062,6 @@ export class PrefsFeed {
-     // default branch changes as user actions.
-     this._prefs.set(ACTIVATION_WINDOW_VARIANT_PREF, variant);
- 
--    // In the unlikely event that we've exited the activation window in the
--    // past but somehow re-entered it, clear away the exit message pref so
--    // that we don't accidentally show any exit messages.
--    this._prefs.set(ACTIVATION_WINDOW_EXIT_MESSAGE_ID_PREF, "");
--
--    // Set the enter message ID pref for ASRouter message targeting
--    if (enterActivationWindowMessageID) {
--      this._prefs.set(
--        ACTIVATION_WINDOW_ENTER_MESSAGE_ID_PREF,
--        enterActivationWindowMessageID
--      );
--    }
--
-     lazy.logConsole.log("Activation window enter complete");
-   }
- 
-@@ -1090,9 +1069,8 @@ export class PrefsFeed {
-    * Exits the activation window state by resetting default branch prefs and
-    * restoring any user preference changes made during the window.
-    *
--   * @param {string} [exitActivationWindowMessageID=""] - Message ID to display when exiting activation window
-    */
--  exitActivationWindowState(exitActivationWindowMessageID = "") {
-+  exitActivationWindowState() {
-     lazy.logConsole.log("Exiting activation window state.", new Error().stack);
-     this._prefs.reset(ACTIVATION_WINDOW_VARIANT_PREF);
- 
-@@ -1212,17 +1190,6 @@ export class PrefsFeed {
-       );
-     }
- 
--    // Clear the enter message ID pref and set exit message ID for ASRouter
--    this._prefs.set(ACTIVATION_WINDOW_ENTER_MESSAGE_ID_PREF, "");
--    if (exitActivationWindowMessageID) {
--      this._prefs.set(
--        ACTIVATION_WINDOW_EXIT_MESSAGE_ID_PREF,
--        exitActivationWindowMessageID
--      );
--    } else {
--      this._prefs.set(ACTIVATION_WINDOW_EXIT_MESSAGE_ID_PREF, "");
--    }
--
-     lazy.logConsole.log("Activation window exit complete");
-   }
- 
-diff --git a/browser/extensions/newtab/lib/TelemetryFeed.sys.mjs b/browser/extensions/newtab/lib/TelemetryFeed.sys.mjs
-index 9fff5873ad..814fdd82ab 100644
---- a/browser/extensions/newtab/lib/TelemetryFeed.sys.mjs
-+++ b/browser/extensions/newtab/lib/TelemetryFeed.sys.mjs
-@@ -191,8 +191,6 @@ export const USER_PREFS_ENCODING = {
-   "feeds.section.topstories": 1 << 2,
-   "feeds.section.highlights": 1 << 3,
-   [PREF_SHOW_SPONSORED_STORIES]: 1 << 5,
--  "asrouter.userprefs.cfr.addons": 1 << 6,
--  "asrouter.userprefs.cfr.features": 1 << 7,
-   [PREF_SHOW_SPONSORED_TOPSITES]: 1 << 8,
- };
- 
-@@ -219,7 +217,6 @@ const SCROLL_THRESHOLD_METRICS = [
- // Page filter for onboarding telemetry, any value other than these will
- // be set as "other"
- const ONBOARDING_ALLOWED_PAGE_VALUES = [
--  "about:welcome",
-   "about:home",
-   "about:newtab",
- ];
-diff --git a/browser/extensions/newtab/lib/TopSitesFeed.sys.mjs b/browser/extensions/newtab/lib/TopSitesFeed.sys.mjs
-index 9d5ad7af8d..a5a3ca2583 100644
---- a/browser/extensions/newtab/lib/TopSitesFeed.sys.mjs
-+++ b/browser/extensions/newtab/lib/TopSitesFeed.sys.mjs
-@@ -55,7 +55,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
- 
- ChromeUtils.defineLazyGetter(lazy, "log", () => {
-   const { Logger } = ChromeUtils.importESModule(
--    "resource://messaging-system/lib/Logger.sys.mjs"
-+    "moz-src:///toolkit/components/utils/PrefLogger.sys.mjs"
-   );
-   return new Logger("TopSitesFeed");
- });
-diff --git a/browser/extensions/newtab/lib/Widgets/PrivacyFeed.sys.mjs b/browser/extensions/newtab/lib/Widgets/PrivacyFeed.sys.mjs
-index 267af67ee0..bd5ce42c37 100644
---- a/browser/extensions/newtab/lib/Widgets/PrivacyFeed.sys.mjs
-+++ b/browser/extensions/newtab/lib/Widgets/PrivacyFeed.sys.mjs
-@@ -14,8 +14,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
-   UIState: "resource://services-sync/UIState.sys.mjs",
-   FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
-   ProfileAge: "resource://gre/modules/ProfileAge.sys.mjs",
--  SpecialMessageActions:
--    "resource://messaging-system/lib/SpecialMessageActions.sys.mjs",
-+  FxAccountsSignIn: "moz-src:///browser/modules/FxAccountsSignIn.sys.mjs",
- });
- 
- XPCOMUtils.defineLazyServiceGetter(
-@@ -34,7 +33,6 @@ import {
-   isWidgetEnabled,
-   resolvePrivacyMaxCount,
-   resolvePrivacyBlankChance,
--  resolvePrivacyShowVpnMessages,
-   PREF_PRIVACY_MESSAGE_STATE,
-   PREF_PRIVACY_FORCE_MESSAGE_ID,
-   PREF_PRIVACY_CELEBRATION_STATE,
-@@ -42,6 +40,7 @@ import {
-   resolvePrivacyCelebrationThreshold,
- } from "resource://newtab/common/WidgetsRegistry.mjs";
- import {
-+  PRIVACY_MESSAGES,
-   selectPrivacyMessage,
-   periodBounds,
- } from "resource://newtab/lib/Widgets/PrivacyMessages.sys.mjs";
-@@ -509,16 +508,6 @@ export class PrivacyFeed {
-       streakDays: totals.streakDays,
-       maxCount: resolvePrivacyMaxCount(prefs),
-       blankChance: resolvePrivacyBlankChance(prefs),
--      // Operator/experiment gate for VPN promos...
--      showVpnMessages: resolvePrivacyShowVpnMessages(prefs),
--      // ...and the per-user availability gate: only promote the built-in VPN
--      // when it's actually available to this user. Read the platform pref
--      // directly (not via IPProtection.sys.mjs) to stay train-hop-safe;
--      // fails closed if the pref is absent on an older channel.
--      vpnEnabled: Services.prefs.getBoolPref(
--        "browser.ipProtection.enabled",
--        false
--      ),
-       forceMessageId: prefs[PREF_PRIVACY_FORCE_MESSAGE_ID] || null,
-       profileCreatedMs,
-       features,
-@@ -559,15 +548,55 @@ export class PrivacyFeed {
-     );
-   }
- 
--  // A CTA button was clicked in the widget. The message's SpecialMessageAction
--  // descriptor rides along in the action; run it against the tab that fired it.
-+  // Resolve the CTA from the parent-side message catalog.
-   handleCtaAction(action) {
--    const smaAction = action.data?.action;
-     const browser = action._target?.browser;
--    if (!smaAction || !browser) {
-+    const win = browser?.documentGlobal;
-+    if (!win) {
-       return;
-     }
--    lazy.SpecialMessageActions.handleAction(smaAction, browser);
-+    if (
-+      action.data?.destination === "protections" ||
-+      action.data?.message_id === "newtab-privacy-blank"
-+    ) {
-+      win.openTrustedLinkIn("about:protections", "tab");
-+      return;
-+    }
-+    if (action.data?.destination === "etp-settings") {
-+      win.openPreferences("privacy-trackingprotection");
-+      return;
-+    }
-+    const cta = PRIVACY_MESSAGES.find(
-+      message => message.id === action.data?.message_id
-+    )?.cta;
-+    if (!cta) {
-+      return;
-+    }
-+    switch (cta.type) {
-+      case "OPEN_ABOUT_PAGE":
-+        if (["protections", "logins", "preferences"].includes(cta.data?.args)) {
-+          win.openTrustedLinkIn(`about:${cta.data.args}`, "tab");
-+        }
-+        break;
-+      case "OPEN_URL": {
-+        const uri = Services.io.newURI(cta.data?.args);
-+        if (uri.schemeIs("https")) {
-+          win.openLinkIn(uri.spec, "tab", {
-+            triggeringPrincipal: Services.scriptSecurityManager.createNullPrincipal({}),
-+          });
-+        }
-+        break;
-+      }
-+      case "FXA_SIGNIN_FLOW":
-+        lazy.FxAccountsSignIn.fxaSignInFlow(cta.data, browser).catch(console.error);
-+        break;
-+      case "SET_DEFAULT_BROWSER":
-+        win.getShellService().setAsDefault().catch(console.error);
-+        break;
-+      case "OPEN_PRIVATE_BROWSER_WINDOW":
-+        win.OpenBrowserWindow({ private: true });
-+        break;
-+    }
-   }
- 
-   // Watch the ETP prefs for the lifetime of the feed, whether or not the widget
-diff --git a/browser/extensions/newtab/lib/Widgets/PrivacyMessages.sys.mjs b/browser/extensions/newtab/lib/Widgets/PrivacyMessages.sys.mjs
-index a2a27d00c2..b2749149cf 100644
---- a/browser/extensions/newtab/lib/Widgets/PrivacyMessages.sys.mjs
-+++ b/browser/extensions/newtab/lib/Widgets/PrivacyMessages.sys.mjs
-@@ -21,7 +21,7 @@
-  * MESSAGE FAMILIES (the `category` field)
-  *   info          Education about tracking / Firefox protections. shield/planet/
-  *                 bolt icon by sub-theme.
-- *   promo         Suggest adopting another Firefox feature (passwords, VPN,
-+ *   promo         Suggest adopting another Firefox feature (passwords,
-  *                 Relay masks, sign-in, Monitor). star icon. `feature` tags it
-  *                 so we can suppress promos for features already in use.
-  *   firstProtection / dailyCap / streak / milestone{Week,Month,Year,Total}
-@@ -57,7 +57,7 @@
-  * PROMO LIMITS (on top of the frequency rules)
-  *   ≤ 1 promo/day; the same promo repeats ≤ once/month; and promos are skipped
-  *   for features the user already uses (sign-in/Sync, saved logins, Relay masks
-- *   are detectable; VPN and Monitor have no local signal so they still rotate).
-+ *   are detectable; Monitor has no local signal so it still rotates).
-  *
-  * PRECEDENCE (when several qualify on the same new tab)
-  *   1. empty (count 0)
-@@ -115,11 +115,7 @@ export const EMPTY_MESSAGE = {
-   countSource: "none",
- };
- 
--// CTA actions are SpecialMessageAction descriptors (see
--// SpecialMessageActions.sys.mjs). The component dispatches them to the parent
--// (PrivacyFeed) on click, which calls SpecialMessageActions.handleAction. A
--// message with no `cta` renders no button. Small builders keep the catalog
--// readable; the destinations come from the Phase 1 message spec.
-+// The parent resolves CTA actions from this catalog when a button is clicked.
- const ctaAboutPage = args => ({
-   type: "OPEN_ABOUT_PAGE",
-   data: { args, where: "tab" },
-@@ -143,7 +139,6 @@ const CTA_SIGNIN = {
-   type: "FXA_SIGNIN_FLOW",
-   data: { entrypoint: "newtab-privacy-widget" },
- };
--const CTA_VPN = { type: "IPPROTECTION_ENROLL" };
- const CTA_PRIVATE_WINDOW = { type: "OPEN_PRIVATE_BROWSER_WINDOW" };
- 
- /**
-@@ -153,9 +148,9 @@ const CTA_PRIVATE_WINDOW = { type: "OPEN_PRIVATE_BROWSER_WINDOW" };
-  *   category    one of CATEGORY — drives scheduling, NOT inferred from the id
-  *   icon        shield | shieldCheck | planet | bolt | star | kit
-  *   countSource none | today | week | month | year | total | streak | sites
-- *   feature     promos only: signin | relay | vpn | monitor | private-window
-+ *   feature     promos only: signin | relay | monitor | private-window
-  *               (only signin/relay are locally suppressible — see isFeatureInUse)
-- *   cta         optional SpecialMessageAction descriptor for the CTA button.
-+ *   cta         optional action descriptor for the CTA button.
-  *               Omitted → no button (the zero state and the random blank have
-  *               none).
-  *   ctaL10nId   the button's Fluent id, required with `cta`
-@@ -370,36 +365,6 @@ export const PRIVACY_MESSAGES = [
-     cta: CTA_SIGNIN,
-     ctaL10nId: "newtab-privacy-message-promo-signin-1-cta",
-   },
--  {
--    // VPN: public Wi-Fi
--    id: "newtab-privacy-message-promo-vpn-1",
--    category: CATEGORY.PROMO,
--    icon: "star",
--    countSource: "none",
--    feature: "vpn",
--    cta: CTA_VPN,
--    ctaL10nId: "newtab-privacy-message-promo-vpn-1-cta",
--  },
--  {
--    // VPN: airport Wi-Fi
--    id: "newtab-privacy-message-promo-vpn-2",
--    category: CATEGORY.PROMO,
--    icon: "star",
--    countSource: "none",
--    feature: "vpn",
--    cta: CTA_VPN,
--    ctaL10nId: "newtab-privacy-message-promo-vpn-2-cta",
--  },
--  {
--    // VPN: keep location more private
--    id: "newtab-privacy-message-promo-vpn-3",
--    category: CATEGORY.PROMO,
--    icon: "star",
--    countSource: "none",
--    feature: "vpn",
--    cta: CTA_VPN,
--    ctaL10nId: "newtab-privacy-message-promo-vpn-3-cta",
--  },
-   {
-     // private window: shared computer
-     id: "newtab-privacy-message-promo-private-window-1",
-@@ -595,7 +560,7 @@ function isFeatureInUse(feature, features = {}) {
-       return !!features.hasLogins;
-     case "relay":
-       return !!features.relayMasks;
--    // vpn / monitor: no reliable local signal — never suppressed.
-+    // monitor: no reliable local signal — never suppressed.
-     default:
-       return false;
-   }
-@@ -642,11 +607,6 @@ function buildPool(ctx, state, today, now) {
-         m.category === CATEGORY.PROMO &&
-         m.id !== recent &&
-         !isFeatureInUse(m.feature, ctx.features) &&
--        // VPN promos need both gates: showVpnMessages (operator/experiment
--        // opt-in, pref or trainhopConfig) AND vpnEnabled (the per-user VPN
--        // availability signal, browser.ipProtection.enabled). Don't promote a
--        // feature the user can't actually use.
--        (m.feature !== "vpn" || (ctx.showVpnMessages && ctx.vpnEnabled)) &&
-         now - (state.messageLastShown[m.id] || 0) >= PROMO_REPEAT_MS
-       ) {
-         pool.push(m);
-@@ -663,7 +623,7 @@ function buildPool(ctx, state, today, now) {
-  *
-  * @param {object} ctx - trackersToday, sitesToday, weekTotal, monthTotal,
-  *   yearTotal, allTimeTotal, streakDays, maxCount, blankChance,
-- *   showVpnMessages, profileCreatedMs, features {signedIn, hasLogins,
-+ *   profileCreatedMs, features {signedIn, hasLogins,
-  *   relayMasks}, and optional forceMessageId (debug override).
-  * @param {object} prevState - Persisted scheduler state (or null/{}).
-  * @param {number} now - Timestamp in ms.
-diff --git a/browser/extensions/newtab/test/browser/browser.toml b/browser/extensions/newtab/test/browser/browser.toml
-index 54640fe82d..4509104e9e 100644
---- a/browser/extensions/newtab/test/browser/browser.toml
-+++ b/browser/extensions/newtab/test/browser/browser.toml
-@@ -20,7 +20,7 @@ prefs = [
-   "browser.newtabpage.activity-stream.feeds.discoverystreamfeed=true",
-   "browser.newtabpage.activity-stream.feeds.section.topstories=true",
-   "browser.newtabpage.activity-stream.discoverystream.sections.region-content-config=",
--  "messaging-system.log=all",
-+  "nimbus.log=all",
-   "browser.newtabpage.activity-stream.activationWindow.log=true",
- ]
- tags = "newtab"
-@@ -80,8 +80,6 @@ https_first_disabled = true
- 
- ["browser_newtab_towindow.js"]
- 
--["browser_newtab_trigger.js"]
--
- ["browser_ohttpImages.js"]
- 
- ["browser_open_tab_focus.js"]
-diff --git a/browser/extensions/newtab/test/browser/browser_newtab_ping.js b/browser/extensions/newtab/test/browser/browser_newtab_ping.js
-index d482cbd385..89c34095bc 100644
---- a/browser/extensions/newtab/test/browser/browser_newtab_ping.js
-+++ b/browser/extensions/newtab/test/browser/browser_newtab_ping.js
-@@ -4,16 +4,10 @@
- "use strict";
- requestLongerTimeout(5);
- 
--const { ASRouter } = ChromeUtils.importESModule(
--  "resource:///modules/asrouter/ASRouter.sys.mjs"
--);
--
--let sendTriggerMessageSpy;
- let sandbox;
- 
- add_setup(function () {
-   sandbox = sinon.createSandbox();
--  sendTriggerMessageSpy = sandbox.spy(ASRouter, "sendTriggerMessage");
- 
-   registerCleanupFunction(() => {
-     sandbox.restore();
-@@ -45,7 +39,6 @@ add_task(async function test_newtab_tab_close_sends_ping() {
-   });
- 
-   Services.fog.testResetFOG();
--  sendTriggerMessageSpy.resetHistory();
-   let TelemetryFeed =
-     AboutNewTab.activityStream.store.feeds.get("feeds.telemetry");
-   TelemetryFeed.init(); // INIT action doesn't happen by default.
-@@ -55,12 +48,6 @@ add_task(async function test_newtab_tab_close_sends_ping() {
-     false // waitForLoad; about:newtab is cached so this would never resolve
-   );
- 
--  await TestUtils.waitForCondition(
--    () => sendTriggerMessageSpy.called,
--    "After about:newtab finishes loading"
--  );
--  sendTriggerMessageSpy.resetHistory();
--
-   await TestUtils.waitForCondition(
-     () => !!Glean.newtab.opened.testGetValue("newtab"),
-     "We expect the newtab open to be recorded"
-@@ -105,7 +92,6 @@ add_task(async function test_newtab_tab_nav_sends_ping() {
-   });
- 
-   Services.fog.testResetFOG();
--  sendTriggerMessageSpy.resetHistory();
-   let TelemetryFeed =
-     AboutNewTab.activityStream.store.feeds.get("feeds.telemetry");
-   TelemetryFeed.init(); // INIT action doesn't happen by default.
-@@ -115,12 +101,6 @@ add_task(async function test_newtab_tab_nav_sends_ping() {
-     false // waitForLoad; about:newtab is cached so this would never resolve
-   );
- 
--  await TestUtils.waitForCondition(
--    () => sendTriggerMessageSpy.called,
--    "After about:newtab finishes loading"
--  );
--  sendTriggerMessageSpy.resetHistory();
--
-   await TestUtils.waitForCondition(
-     () => !!Glean.newtab.opened.testGetValue("newtab"),
-     "We expect the newtab open to be recorded"
-@@ -173,19 +153,12 @@ add_task(async function test_newtab_doesnt_send_pref() {
-   let TelemetryFeed =
-     AboutNewTab.activityStream.store.feeds.get("feeds.telemetry");
-   TelemetryFeed.init(); // INIT action doesn't happen by default.
--  sendTriggerMessageSpy.resetHistory();
-   let tab = await BrowserTestUtils.openNewForegroundTab(
-     gBrowser,
-     "about:newtab",
-     false // waitForLoad; about:newtab is cached so this would never resolve
-   );
- 
--  await TestUtils.waitForCondition(
--    () => sendTriggerMessageSpy.called,
--    "After about:newtab finishes loading"
--  );
--  sendTriggerMessageSpy.resetHistory();
--
-   await TestUtils.waitForCondition(
-     () => !!Glean.newtab.opened.testGetValue("newtab"),
-     "We expect the newtab open to be recorded"
-@@ -217,7 +190,6 @@ add_task(async function test_newtab_categorization_sends_ping() {
-   });
- 
-   Services.fog.testResetFOG();
--  sendTriggerMessageSpy.resetHistory();
-   let TelemetryFeed =
-     AboutNewTab.activityStream.store.feeds.get("feeds.telemetry");
-   let pingSent = false;
-@@ -237,7 +209,6 @@ add_task(async function test_newtab_categorization_sends_ping() {
-  */
- add_task(async function test_newtab_highlights_enabled_pref() {
-   Services.fog.testResetFOG();
--  sendTriggerMessageSpy.resetHistory();
-   await GleanPings.newtab.testSubmission(
-     () => {
-       Assert.ok(
-@@ -258,12 +229,6 @@ add_task(async function test_newtab_highlights_enabled_pref() {
-         false // waitForLoad; about:newtab is cached so this would never resolve
-       );
- 
--      await TestUtils.waitForCondition(
--        () => sendTriggerMessageSpy.called,
--        "After about:newtab finishes loading"
--      );
--      sendTriggerMessageSpy.resetHistory();
--
-       await TestUtils.waitForCondition(
-         () => !!Glean.newtab.opened.testGetValue("newtab"),
-         "We expect the newtab open to be recorded"
-@@ -291,7 +256,6 @@ add_task(async function test_newtab_dwell_time_in_ping() {
-   });
- 
-   Services.fog.testResetFOG();
--  sendTriggerMessageSpy.resetHistory();
-   let TelemetryFeed =
-     AboutNewTab.activityStream.store.feeds.get("feeds.telemetry");
-   TelemetryFeed.init();
-@@ -334,12 +298,6 @@ add_task(async function test_newtab_dwell_time_in_ping() {
-         false // waitForLoad. about:newtab is cached so this would never resolve
-       );
- 
--      await TestUtils.waitForCondition(
--        () => sendTriggerMessageSpy.called,
--        "After about:newtab finishes loading"
--      );
--      sendTriggerMessageSpy.resetHistory();
--
-       await TestUtils.waitForCondition(
-         () => !!Glean.newtab.opened.testGetValue("newtab"),
-         "Expect the newtab open to be recorded"
-@@ -383,7 +341,6 @@ add_task(async function test_opened_page_dwell_time() {
-   });
- 
-   Services.fog.testResetFOG();
--  sendTriggerMessageSpy.resetHistory();
-   let TelemetryFeed =
-     AboutNewTab.activityStream.store.feeds.get("feeds.telemetry");
- 
-diff --git a/browser/extensions/newtab/test/browser/head.js b/browser/extensions/newtab/test/browser/head.js
-index afa27aef50..2a51ee687d 100644
---- a/browser/extensions/newtab/test/browser/head.js
-+++ b/browser/extensions/newtab/test/browser/head.js
-@@ -7,7 +7,6 @@ ChromeUtils.defineESModuleGetters(this, {
-   ObjectUtils: "resource://gre/modules/ObjectUtils.sys.mjs",
-   PageThumbs: "resource://gre/modules/PageThumbs.sys.mjs",
-   PlacesTestUtils: "resource://testing-common/PlacesTestUtils.sys.mjs",
--  QueryCache: "resource:///modules/asrouter/ASRouterTargeting.sys.mjs",
- });
- 
- // We import sinon here to make it available across all mochitest test files
-@@ -185,7 +184,6 @@ async function openTopSiteInNewTab(tabbrowser, url) {
- async function clearHistoryAndBookmarks() {
-   await PlacesUtils.bookmarks.eraseEverything();
-   await PlacesUtils.history.clear();
--  QueryCache.expireAll();
- }
- 
- /**
-diff --git a/browser/extensions/newtab/test/jest/content-src/components/Base.test.jsx b/browser/extensions/newtab/test/jest/content-src/components/Base.test.jsx
-index ea55d03f29..5d69170f33 100644
---- a/browser/extensions/newtab/test/jest/content-src/components/Base.test.jsx
-+++ b/browser/extensions/newtab/test/jest/content-src/components/Base.test.jsx
-@@ -132,7 +132,7 @@ describe("<Base>", () => {
-     // via the WithDsAdmin path.
-     const { container } = renderBase({
-       ...DEFAULT_PROPS,
--      Prefs: { values: { "asrouter.devtoolsEnabled": true } },
-+      Prefs: { values: { "devtoolsEnabled": true } },
-     });
-     expect(
-       container.querySelectorAll(".discoverystream-admin-toggle")
-@@ -142,7 +142,7 @@ describe("<Base>", () => {
-   it("should not render an WithDsAdmin if the devtools pref is false", () => {
-     const { container } = renderBase({
-       ...DEFAULT_PROPS,
--      Prefs: { values: { "asrouter.devtoolsEnabled": false } },
-+      Prefs: { values: { "devtoolsEnabled": false } },
-     });
-     expect(
-       container.querySelectorAll(".discoverystream-admin-toggle")
-@@ -923,18 +923,6 @@ describe("<BaseContent> wallpaper update logic", () => {
-   });
- });
- 
--function makeASRouterMessages({ position, isVisible = true } = {}) {
--  return {
--    isVisible,
--    messageData: {
--      content: {
--        messageType: "ASRouterNewTabMessage",
--        ...(position !== undefined ? { position } : {}),
--      },
--    },
--  };
--}
--
- // The legacy helper used wrapper.find(Component) which matched React elements
- // regardless of whether they produced DOM. In RTL we compare the document-order
- // positions of the rendered marker nodes instead (message wrapper, TopSites,
-@@ -943,24 +931,6 @@ function makeASRouterMessages({ position, isVisible = true } = {}) {
- // a minimal layout so it renders ".ds-layout".
- // Takes one or more container selectors, in document order, so callers can span
- // .content and the .content-full-width band the feed now lives in.
--function findASRouterMessagePositionIndices(container, ...containerSelectors) {
--  const indices = { messageIdx: -1, topSitesIdx: -1, contentFeedIdx: -1 };
--  const roots = containerSelectors
--    .map(selector => container.querySelector(selector))
--    .filter(Boolean);
--  if (!roots.length) {
--    return indices;
--  }
--  const ordered = roots.flatMap(root => [root, ...root.querySelectorAll("*")]);
--  const positionOf = selector => {
--    const node = ordered.find(candidate => candidate.matches(selector));
--    return node ? ordered.indexOf(node) : -1;
--  };
--  indices.messageIdx = positionOf(".asrouter-newtab-message-wrapper");
--  indices.topSitesIdx = positionOf(".top-sites");
--  indices.contentFeedIdx = positionOf(".ds-layout");
--  return indices;
--}
- 
- // Store shape that lets the connected DiscoveryStreamBase render a real
- // ".ds-layout" node (needed as the "content feed" marker), plus the topstories
-@@ -1017,161 +987,6 @@ function renderBaseContentWithFeed(
-   );
- }
- 
--describe("<BaseContent> Nova layout ASRouterNewTabMessage positions", () => {
--  const DOCUMENT_STUB = {
--    visibilityState: "visible",
--    addEventListener: jest.fn(),
--    removeEventListener: jest.fn(),
--  };
--
--  const NOVA_BASE_PROPS = {
--    store: { getState: () => {} },
--    App: { initialized: true },
--    Prefs: {
--      values: {
--        "nova.enabled": true,
--        "feeds.topsites": true,
--      },
--    },
--    Sections: [],
--    DiscoveryStream: {
--      config: { enabled: true },
--      spocs: {},
--      feeds: { loaded: true },
--      showTopicSelection: false,
--    },
--    dispatch: () => {},
--    document: DOCUMENT_STUB,
--  };
--
--  it("does not render ASRouterNewTabMessage when there is no message", () => {
--    const { container } = renderBaseContentWithFeed(NOVA_BASE_PROPS);
--    expect(
--      container.querySelectorAll(".asrouter-newtab-message-wrapper")
--    ).toHaveLength(0);
--  });
--
--  it("does not render ASRouterNewTabMessage when isVisible is false", () => {
--    const { container } = renderBaseContentWithFeed({
--      ...NOVA_BASE_PROPS,
--      Messages: makeASRouterMessages({ isVisible: false }),
--    });
--    expect(
--      container.querySelectorAll(".asrouter-newtab-message-wrapper")
--    ).toHaveLength(0);
--  });
--
--  it("renders exactly one ASRouterNewTabMessage for any configured position", () => {
--    for (const position of [
--      "ABOVE_TOPSITES",
--      "ABOVE_WIDGETS",
--      "ABOVE_CONTENT_FEED",
--    ]) {
--      const { container, unmount } = renderBaseContentWithFeed({
--        ...NOVA_BASE_PROPS,
--        Messages: makeASRouterMessages({ position }),
--      });
--      expect(
--        container.querySelectorAll(".asrouter-newtab-message-wrapper")
--      ).toHaveLength(1);
--      unmount();
--    }
--  });
--
--  it("renders ASRouterNewTabMessage before TopSites for ABOVE_TOPSITES", () => {
--    const { container } = renderBaseContentWithFeed({
--      ...NOVA_BASE_PROPS,
--      Messages: makeASRouterMessages({ position: "ABOVE_TOPSITES" }),
--    });
--    const { messageIdx, topSitesIdx } = findASRouterMessagePositionIndices(
--      container,
--      ".content",
--      ".content-full-width"
--    );
--
--    expect(topSitesIdx).toBeGreaterThan(-1);
--    expect(messageIdx).toBeGreaterThan(-1);
--    expect(messageIdx).toBeLessThan(topSitesIdx);
--  });
--
--  // The two positions below both land before the content feed, so ordering
--  // alone cannot tell them apart. Each also asserts which container it rendered
--  // in: ABOVE_WIDGETS sits at the end of .content, above the whole band, while
--  // ABOVE_CONTENT_FEED is slotted inside the band between the widgets and feed.
--  it("renders ASRouterNewTabMessage in .content after TopSites and before the content feed for ABOVE_WIDGETS", () => {
--    const { container } = renderBaseContentWithFeed({
--      ...NOVA_BASE_PROPS,
--      Messages: makeASRouterMessages({ position: "ABOVE_WIDGETS" }),
--    });
--    const { messageIdx, topSitesIdx, contentFeedIdx } =
--      findASRouterMessagePositionIndices(
--        container,
--        ".content",
--        ".content-full-width"
--      );
--
--    expect(topSitesIdx).toBeGreaterThan(-1);
--    expect(contentFeedIdx).toBeGreaterThan(-1);
--    expect(messageIdx).toBeGreaterThan(-1);
--    expect(messageIdx).toBeGreaterThan(topSitesIdx);
--    expect(messageIdx).toBeLessThan(contentFeedIdx);
--    expect(
--      container.querySelector(".content .asrouter-newtab-message-wrapper")
--    ).not.toBeNull();
--  });
--
--  it("renders ASRouterNewTabMessage inside the content band before the content feed for ABOVE_CONTENT_FEED", () => {
--    const { container } = renderBaseContentWithFeed({
--      ...NOVA_BASE_PROPS,
--      Messages: makeASRouterMessages({ position: "ABOVE_CONTENT_FEED" }),
--    });
--    const { messageIdx, topSitesIdx, contentFeedIdx } =
--      findASRouterMessagePositionIndices(
--        container,
--        ".content",
--        ".content-full-width"
--      );
--
--    expect(topSitesIdx).toBeGreaterThan(-1);
--    expect(contentFeedIdx).toBeGreaterThan(-1);
--    expect(messageIdx).toBeGreaterThan(-1);
--    expect(messageIdx).toBeGreaterThan(topSitesIdx);
--    expect(messageIdx).toBeLessThan(contentFeedIdx);
--    expect(
--      container.querySelector(
--        ".content-full-width .asrouter-newtab-message-wrapper"
--      )
--    ).not.toBeNull();
--  });
--
--  // The cases above leave widgets off, so their "before the content feed" check
--  // matches the first .ds-layout in the band and cannot see the widgets/feed
--  // boundary. ABOVE_CONTENT_FEED has to land on the far side of the widgets,
--  // so pin that ordering against the two markers directly.
--  it("renders ASRouterNewTabMessage after the widgets for ABOVE_CONTENT_FEED", () => {
--    const { container } = renderBaseContentWithFeed(
--      {
--        ...NOVA_BASE_PROPS,
--        Messages: makeASRouterMessages({ position: "ABOVE_CONTENT_FEED" }),
--      },
--      { "widgets.system.enabled": true }
--    );
--    const band = container.querySelector(".content-full-width");
--    const ordered = [band, ...band.querySelectorAll("*")];
--    const indexOfNode = selector =>
--      ordered.indexOf(band.querySelector(selector));
--
--    const widgetsIdx = indexOfNode(".ds-layout-widgets");
--    const feedIdx = indexOfNode(".ds-layout:not(.discovery-stream)");
--    const messageIdx = indexOfNode(".asrouter-newtab-message-wrapper");
--
--    expect(widgetsIdx).toBeGreaterThan(-1);
--    expect(feedIdx).toBeGreaterThan(-1);
--    expect(messageIdx).toBeGreaterThan(widgetsIdx);
--    expect(messageIdx).toBeLessThan(feedIdx);
--  });
--});
--
- describe("<BaseContent> Nova layout variant class", () => {
-   const DOCUMENT_STUB = {
-     visibilityState: "visible",
-@@ -2200,44 +2015,6 @@ describe("<Base> Nova logo placement with the search bar in variant B", () => {
-   });
- });
- 
--describe("<Base> Nova layout with a multistage message", () => {
--  const multistageMessage = {
--    ...INITIAL_STATE.Messages,
--    isVisible: true,
--    messageData: { content: { messageType: "ASRouterMultistageMessage" } },
--  };
--
--  it.each([
--    ["the default search", []],
--    [
--      "the search bar in variant B",
--      [{ type: "SEARCH", attributes: { "variant-b": "" } }],
--    ],
--  ])(
--    "keeps the Logo and search at the top with %s when stories and widgets are off",
--    (_label, components) => {
--      const { container, unmount } = renderNova(
--        { showSearch: true },
--        {
--          Messages: multistageMessage,
--          ExternalComponents: {
--            ...INITIAL_STATE.ExternalComponents,
--            components,
--          },
--        }
--      );
--
--      expect(
--        container.querySelector(".container.nova-enabled.logo-in-content")
--      ).not.toBeInTheDocument();
--      expect(
--        container.querySelector(".container.nova-enabled.search-lowered")
--      ).not.toBeInTheDocument();
--      unmount();
--    }
--  );
--});
--
- describe("<Base> Nova hideLogo pref", () => {
-   it("renders the Logo by default (hideLogo unset, topsites enabled)", () => {
-     const { container } = renderNova({ "feeds.topsites": true });
-diff --git a/browser/extensions/newtab/test/jest/content-src/components/DiscoveryStreamAdmin.test.jsx b/browser/extensions/newtab/test/jest/content-src/components/DiscoveryStreamAdmin.test.jsx
-index c1ffde6551..8674942344 100644
---- a/browser/extensions/newtab/test/jest/content-src/components/DiscoveryStreamAdmin.test.jsx
-+++ b/browser/extensions/newtab/test/jest/content-src/components/DiscoveryStreamAdmin.test.jsx
-@@ -700,20 +700,6 @@ describe("<DiscoveryStreamAdminUI>", () => {
-       ]);
-       expect(cleared).not.toContain("discoverystream.foo");
-     });
--
--    it("should flip the privacy VPN messages pref from its toggle", () => {
--      const { container, dispatch } = renderWidgets({
--        "widgets.system.enabled": true,
--        "widgets.privacy.showVpnMessages": false,
--      });
--      fireToggle(
--        container.querySelector('[id="widgets.privacy.showVpnMessages"]'),
--        true
--      );
--      expect(dispatch).toHaveBeenCalledWith(
--        ac.SetPref("widgets.privacy.showVpnMessages", true)
--      );
--    });
-   });
- });
- 
-diff --git a/browser/extensions/newtab/test/jest/content-src/components/Widgets/Privacy.test.jsx b/browser/extensions/newtab/test/jest/content-src/components/Widgets/Privacy.test.jsx
-index f53f2ef4ae..9901b248e2 100644
---- a/browser/extensions/newtab/test/jest/content-src/components/Widgets/Privacy.test.jsx
-+++ b/browser/extensions/newtab/test/jest/content-src/components/Widgets/Privacy.test.jsx
-@@ -716,7 +716,7 @@ describe("Privacy widget", () => {
-     expect(container.querySelector(".privacy-cta")).toBeFalsy();
-   });
- 
--  it("dispatches WIDGETS_PRIVACY_CTA with the action on CTA click", () => {
-+  it("dispatches the message ID on CTA click", () => {
-     const dispatch = jest.fn();
-     const cta = { type: "OPEN_ABOUT_PAGE", data: { args: "protections" } };
-     const { container } = renderPrivacy(
-@@ -735,7 +735,6 @@ describe("Privacy widget", () => {
-       ([action]) => action.type === at.WIDGETS_PRIVACY_CTA
-     );
-     expect(ctaAction).toBeTruthy();
--    expect(ctaAction[0].data.action).toEqual(cta);
-     expect(ctaAction[0].data.message_id).toBe("newtab-privacy-message-info-1");
-   });
- 
-@@ -775,10 +774,7 @@ describe("Privacy widget", () => {
-       .map(([call]) => call)
-       .find(call => call.type === at.WIDGETS_PRIVACY_CTA);
-     expect(action).toBeTruthy();
--    expect(action.data.action).toEqual({
--      type: "OPEN_ABOUT_PAGE",
--      data: { args: "protections", where: "tab" },
--    });
-+    expect(action.data.destination).toBe("protections");
-     // The click is also logged as a tracking_message_click user event.
-     const clickEvent = findUserEvent(dispatch, "tracking_message_click");
-     expect(clickEvent).toBeTruthy();
-@@ -796,10 +792,7 @@ describe("Privacy widget", () => {
-       .map(([call]) => call)
-       .find(call => call.type === at.WIDGETS_PRIVACY_CTA);
-     expect(action).toBeTruthy();
--    expect(action.data.action).toEqual({
--      type: "OPEN_ABOUT_PAGE",
--      data: { args: "protections", where: "tab" },
--    });
-+    expect(action.data.destination).toBe("protections");
-     const clickEvent = findUserEvent(dispatch, "tracking_message_click");
-     expect(clickEvent).toBeTruthy();
-     expect(clickEvent.data.widget_source).toBe("widget");
-@@ -820,10 +813,7 @@ describe("Privacy widget", () => {
-       .map(([call]) => call)
-       .find(call => call.type === at.WIDGETS_PRIVACY_CTA);
-     expect(action).toBeTruthy();
--    expect(action.data.action).toEqual({
--      type: "OPEN_PREFERENCES_PAGE",
--      data: { category: "privacy-trackingprotection" },
--    });
-+    expect(action.data.destination).toBe("etp-settings");
-     const clickEvent = findUserEvent(dispatch, "tracking_message_click");
-     expect(clickEvent).toBeTruthy();
-     expect(clickEvent.data.widget_source).toBe("widget");
-@@ -979,10 +969,10 @@ describe("Privacy widget", () => {
-     };
-     const TIP_B = {
-       variant: "tip",
--      messageId: "newtab-privacy-message-promo-vpn-1",
-+      messageId: "newtab-privacy-message-promo-monitor-1",
-       icon: "star",
--      cta: { type: "OPEN_URL", data: { args: "https://example.com/vpn" } },
--      ctaL10nId: "newtab-privacy-message-promo-vpn-1-cta",
-+      cta: { type: "OPEN_URL", data: { args: "https://example.com/monitor" } },
-+      ctaL10nId: "newtab-privacy-message-promo-monitor-1-cta",
-     };
- 
-     it("records the shown message ID as widget_variant on the impression", () => {
-@@ -991,7 +981,7 @@ describe("Privacy widget", () => {
-       const impressions = findImpressions(dispatch);
-       expect(impressions).toHaveLength(1);
-       expect(impressions[0].data.widget_variant).toBe(
--        "newtab-privacy-message-promo-vpn-1"
-+        "newtab-privacy-message-promo-monitor-1"
-       );
-     });
- 
-@@ -1203,7 +1193,7 @@ describe("Privacy widget", () => {
-         ).toBeTruthy();
-         expect(
-           container.querySelector(
--            '[data-l10n-id="newtab-privacy-message-promo-vpn-1"]'
-+            '[data-l10n-id="newtab-privacy-message-promo-monitor-1"]'
-           )
-         ).toBeFalsy();
-         expect(
-@@ -1248,7 +1238,7 @@ describe("Privacy widget", () => {
-         rerenderWithState(stateWithMessage(TIP_B, 50));
-         expect(
-           container.querySelector(
--            '[data-l10n-id="newtab-privacy-message-promo-vpn-1"]'
-+            '[data-l10n-id="newtab-privacy-message-promo-monitor-1"]'
-           )
-         ).toBeFalsy();
-         fireEvent.click(container.querySelector(".privacy-cta"));
-diff --git a/browser/extensions/newtab/test/jest/content-src/components/Widgets/WidgetsRegistry.test.jsx b/browser/extensions/newtab/test/jest/content-src/components/Widgets/WidgetsRegistry.test.jsx
-index 4e50075cea..a33bf174ea 100644
---- a/browser/extensions/newtab/test/jest/content-src/components/Widgets/WidgetsRegistry.test.jsx
-+++ b/browser/extensions/newtab/test/jest/content-src/components/Widgets/WidgetsRegistry.test.jsx
-@@ -29,7 +29,6 @@ import {
-   resolvePrivacyBlankChance,
-   resolvePrivacyMaxCount,
-   resolvePrivacyDisplayCount,
--  resolvePrivacyShowVpnMessages,
-   resolvePrivacyCelebrationThreshold,
-   setWidgetEnabled,
-   setWidgetSize,
-@@ -1502,63 +1501,6 @@ describe("resolvePrivacyDisplayCount", () => {
-   });
- });
- 
--describe("resolvePrivacyShowVpnMessages", () => {
--  it("prefers the dedicated widgetPrivacy key over the shared key and pref", () => {
--    expect(
--      resolvePrivacyShowVpnMessages({
--        "widgets.privacy.showVpnMessages": false,
--        trainhopConfig: {
--          widgetPrivacy: { showVpnMessages: true },
--          widgets: { privacyShowVpnMessages: false },
--        },
--      })
--    ).toBe(true);
--  });
--
--  it("lets a dedicated false win over a shared true", () => {
--    expect(
--      resolvePrivacyShowVpnMessages({
--        "widgets.privacy.showVpnMessages": true,
--        trainhopConfig: {
--          widgetPrivacy: { showVpnMessages: false },
--          widgets: { privacyShowVpnMessages: true },
--        },
--      })
--    ).toBe(false);
--  });
--
--  it("falls back to the shared key, then the pref, then false", () => {
--    expect(
--      resolvePrivacyShowVpnMessages({
--        "widgets.privacy.showVpnMessages": false,
--        trainhopConfig: { widgets: { privacyShowVpnMessages: true } },
--      })
--    ).toBe(true);
--    expect(
--      resolvePrivacyShowVpnMessages({
--        "widgets.privacy.showVpnMessages": true,
--      })
--    ).toBe(true);
--    expect(resolvePrivacyShowVpnMessages({})).toBe(false);
--  });
--
--  it("warns and falls through to the shared key when the dedicated value is a string", () => {
--    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
--    // Regression: the string used to mask the shared true and resolve to false,
--    // silently leaving VPN promos off in an experiment that asked for them on.
--    expect(
--      resolvePrivacyShowVpnMessages({
--        trainhopConfig: {
--          widgetPrivacy: { showVpnMessages: "true" },
--          widgets: { privacyShowVpnMessages: true },
--        },
--      })
--    ).toBe(true);
--    expect(warn).toHaveBeenCalled();
--    warn.mockRestore();
--  });
--});
--
- describe("resolvePrivacyCelebrationThreshold", () => {
-   const PREF = "widgets.privacy.celebrationThreshold";
- 
-diff --git a/browser/extensions/newtab/test/jest/lib/PrefsFeed.test.js b/browser/extensions/newtab/test/jest/lib/PrefsFeed.test.js
-index 6a1277aa37..7aad1ebe64 100644
---- a/browser/extensions/newtab/test/jest/lib/PrefsFeed.test.js
-+++ b/browser/extensions/newtab/test/jest/lib/PrefsFeed.test.js
-@@ -1705,7 +1705,6 @@ describe("PrefsFeed", () => {
-             type: "widgetPrivacy",
-             payload: {
-               enabled: true,
--              showVpnMessages: true,
-               maxDisplayCount: 50,
-               size: "large",
-             },
-@@ -1735,7 +1734,7 @@ describe("PrefsFeed", () => {
-           meta: { isRollout: false },
-           value: {
-             type: "widgetPrivacy",
--            payload: { showVpnMessages: true },
-+            payload: { maxDisplayCount: 50 },
-           },
-         },
-       ]);
-diff --git a/browser/extensions/newtab/test/jest/lib/Widgets/PrivacyMessages.test.js b/browser/extensions/newtab/test/jest/lib/Widgets/PrivacyMessages.test.js
-index ef31877c4c..ddb386ceab 100644
---- a/browser/extensions/newtab/test/jest/lib/Widgets/PrivacyMessages.test.js
-+++ b/browser/extensions/newtab/test/jest/lib/Widgets/PrivacyMessages.test.js
-@@ -40,11 +40,6 @@ function ctx(over = {}) {
-     streakDays: 1,
-     maxCount: 100,
-     blankChance: 0.4,
--    // Match the shipping default: VPN promos gated off. The fixture models a
--    // VPN-eligible user (vpnEnabled) whose promos are simply not opted in; the
--    // two gates are exercised explicitly in the showVpnMessages tests below.
--    showVpnMessages: false,
--    vpnEnabled: true,
-     profileCreatedMs: 0, // old profile -> normal caps
-     features: {},
-     ...over,
-@@ -264,62 +259,16 @@ describe("selectPrivacyMessage", () => {
-       NOW,
-       rand([0.999, 0.9])
-     );
--    // vpn/monitor promos have no signal, so a promo can still appear; just
-+    // Monitor promos have no signal, so a promo can still appear; just
-     // assert no suppressible promo (logins/relay/signin) is shown.
-     const msg = PRIVACY_MESSAGES.find(
-       m => m.id === withLogins.decision.messageId
-     );
-     if (msg?.category === CATEGORY.PROMO) {
--      expect(["vpn", "monitor", "private-window"]).toContain(msg.feature);
-+      expect(["monitor", "private-window"]).toContain(msg.feature);
-     }
-   });
- 
--  // Sample the promo pool across the whole rand range (selection is random and
--  // buildPool isn't exported) and collect which promo `feature`s can appear.
--  const sampledPromoFeatures = context => {
--    const base = state({
--      dayStamp: "2026-06-15",
--      lastCelebrationDay: "2026-06-15",
--    });
--    const feats = new Set();
--    for (let i = 0; i < 100; i++) {
--      const r = i / 100;
--      const { decision } = selectPrivacyMessage(
--        context,
--        base,
--        NOW,
--        rand([r, r])
--      );
--      const msg = PRIVACY_MESSAGES.find(m => m.id === decision.messageId);
--      if (msg?.category === CATEGORY.PROMO) {
--        feats.add(msg.feature);
--      }
--    }
--    return feats;
--  };
--
--  it("excludes VPN promos when showVpnMessages is false", () => {
--    const feats = sampledPromoFeatures(ctx({ showVpnMessages: false }));
--    expect(feats.has("vpn")).toBe(false);
--    // other promos still rotate
--    expect(feats.size).toBeGreaterThan(0);
--  });
--
--  it("includes VPN promos when showVpnMessages is true", () => {
--    const feats = sampledPromoFeatures(ctx({ showVpnMessages: true }));
--    expect(feats.has("vpn")).toBe(true);
--  });
--
--  it("excludes VPN promos when the VPN isn't available, even if opted in", () => {
--    // showVpnMessages on but browser.ipProtection.enabled off -> no VPN promos.
--    const feats = sampledPromoFeatures(
--      ctx({ showVpnMessages: true, vpnEnabled: false })
--    );
--    expect(feats.has("vpn")).toBe(false);
--    // other promos still rotate
--    expect(feats.size).toBeGreaterThan(0);
--  });
--
-   it("limits promos to one per day", () => {
-     const base = state({
-       lastCelebrationDay: "2026-06-15",
-diff --git a/browser/extensions/newtab/test/xpcshell/head.js b/browser/extensions/newtab/test/xpcshell/head.js
-index 64f01795fe..e6c397a259 100644
---- a/browser/extensions/newtab/test/xpcshell/head.js
-+++ b/browser/extensions/newtab/test/xpcshell/head.js
-@@ -117,24 +117,3 @@ function assertNewTabResourceMapping(expectedRootURISpec = null) {
-     "Got the expected chrome://newtab/content substitution"
-   );
- }
--
--/**
-- * Verify that newtabAddonVersion ASRouter targeting attribute is matching
-- * the expected newtab add-on version (which is expected to be set to either
-- * the version of the trainhop add-on XPI or the buil-in version, based on
-- * where the newtab resources are being currently being mapped to).
-- *
-- * @param {string} expectedNewtabVersion
-- *   newtab add-on version expected to be returned by the ASRouterTargeting
-- *   Environment targeting attribute named newtabAddonVersion.
-- */
--function assertASRouterTargetingNewtabAddonVersion(expectedNewtabVersion) {
--  const { ASRouterTargeting } = ChromeUtils.importESModule(
--    "resource:///modules/asrouter/ASRouterTargeting.sys.mjs"
--  );
--  Assert.equal(
--    ASRouterTargeting.Environment.newtabAddonVersion,
--    expectedNewtabVersion,
--    "Expect ASRouterTargeting.Environment.newtabAddonVersion to be set to the expected add-on version"
--  );
--}
-diff --git a/browser/extensions/newtab/test/xpcshell/test_PrivacyFeed.js b/browser/extensions/newtab/test/xpcshell/test_PrivacyFeed.js
-index b5e33a7c00..7bbe98e235 100644
---- a/browser/extensions/newtab/test/xpcshell/test_PrivacyFeed.js
-+++ b/browser/extensions/newtab/test/xpcshell/test_PrivacyFeed.js
-@@ -14,8 +14,6 @@ ChromeUtils.defineESModuleGetters(this, {
-   PrivacyFeed: "resource://newtab/lib/Widgets/PrivacyFeed.sys.mjs",
-   PrivacyMetricsService:
-     "moz-src:///browser/components/protections/PrivacyMetricsService.sys.mjs",
--  SpecialMessageActions:
--    "resource://messaging-system/lib/SpecialMessageActions.sys.mjs",
-   Sqlite: "resource://gre/modules/Sqlite.sys.mjs",
-   sinon: "resource://testing-common/Sinon.sys.mjs",
- });
-@@ -426,53 +424,6 @@ add_task(async function test_force_message_id_pins_the_message() {
-   sandbox.restore();
- });
- 
--add_task(async function test_cta_action_forwarded_to_sma() {
--  const feed = feedWithPrefs({});
--  const sandbox = sinon.createSandbox();
--  const handleAction = sandbox
--    .stub(SpecialMessageActions, "handleAction")
--    .resolves();
--  const smaAction = { type: "OPEN_ABOUT_PAGE", data: { args: "protections" } };
--  const browser = { documentGlobal: {} };
--
--  await feed.onAction({
--    type: actionTypes.WIDGETS_PRIVACY_CTA,
--    data: { action: smaAction, message_id: "newtab-privacy-message-info-1" },
--    _target: { browser },
--  });
--
--  Assert.ok(handleAction.calledOnce, "Runs the SpecialMessageAction");
--  Assert.deepEqual(
--    handleAction.firstCall.args[0],
--    smaAction,
--    "Forwards the message's action descriptor"
--  );
--  Assert.equal(
--    handleAction.firstCall.args[1],
--    browser,
--    "Targets the browser that fired the CTA"
--  );
--
--  sandbox.restore();
--});
--
--add_task(async function test_cta_action_ignored_without_target() {
--  const feed = feedWithPrefs({});
--  const sandbox = sinon.createSandbox();
--  const handleAction = sandbox
--    .stub(SpecialMessageActions, "handleAction")
--    .resolves();
--
--  await feed.onAction({
--    type: actionTypes.WIDGETS_PRIVACY_CTA,
--    data: { action: { type: "OPEN_ABOUT_PAGE" } },
--    // no _target
--  });
--
--  Assert.ok(handleAction.notCalled, "No-ops when the target browser is absent");
--  sandbox.restore();
--});
--
- add_task(async function test_getPeriodTotals_buckets_by_period() {
-   await TrackingDBService.clearAll();
-   // Today is in every period; a 400-day-old block is only in all-time (it
-diff --git a/browser/extensions/newtab/test/xpcshell/test_TelemetryFeed.js b/browser/extensions/newtab/test/xpcshell/test_TelemetryFeed.js
-index adac905d5d..68fcfe2097 100644
---- a/browser/extensions/newtab/test/xpcshell/test_TelemetryFeed.js
-+++ b/browser/extensions/newtab/test/xpcshell/test_TelemetryFeed.js
-@@ -1448,27 +1448,6 @@ add_task(async function test_handleNewTabInit_sets_nonpreloaded_session() {
-   sandbox.restore();
- });
- 
--add_task(async function test_sendPageTakeoverData_homepage_category() {
--  info(
--    "TelemetryFeed.sendPageTakeoverData should call " +
--      "handleASRouterUserEvent"
--  );
--  let sandbox = sinon.createSandbox();
--  let instance = new TelemetryFeed();
--  Services.fog.testResetFOG();
--
--  Services.prefs.setBoolPref(PREF_TELEMETRY, true);
--  sandbox.stub(HomePage, "get").returns("https://searchprovider.com");
--  sandbox.stub(instance, "configureContentPing");
--  instance._classifySite = () => Promise.resolve("other");
--
--  await instance.sendPageTakeoverData();
--  Assert.equal(Glean.newtab.homepageCategory.testGetValue(), "other");
--
--  Services.prefs.clearUserPref(PREF_TELEMETRY);
--  sandbox.restore();
--});
--
- add_task(async function test_sendPageTakeoverData_newtab_category_custom() {
-   info(
-     "TelemetryFeed.sendPageTakeoverData should send correct newtab " +
-diff --git a/browser/extensions/newtab/test/xpcshell/xpcshell.toml b/browser/extensions/newtab/test/xpcshell/xpcshell.toml
-index 419adde7b6..aafe30ee67 100644
---- a/browser/extensions/newtab/test/xpcshell/xpcshell.toml
-+++ b/browser/extensions/newtab/test/xpcshell/xpcshell.toml
-@@ -46,8 +46,6 @@ head = "head.js head_WidgetsMerinoResult.js"
- 
- ["test_NewTabGleanUtils.js"]
- 
--["test_NewTabMessaging.js"]
--
- ["test_PictureOfTheDayFeed.js"]
- head = "head.js head_WidgetsMerinoResult.js"
- 
-diff --git a/browser/extensions/newtab/webext-glue/moz.build b/browser/extensions/newtab/webext-glue/moz.build
-index 60f1e353ae..cd0ade4033 100644
---- a/browser/extensions/newtab/webext-glue/moz.build
-+++ b/browser/extensions/newtab/webext-glue/moz.build
-@@ -87,26 +87,6 @@ FINAL_TARGET_FILES.prerendered += [
-     "../prerendered/activity-stream.html",
+-    "newtab",
  ]
  
--# The following are resources that exist in other component folders that are
--# included in the newtab resources at build time. Specifically, these are for
--# external UI components maintained by other teams that have the ability to
--# "train-hop" with the rest of newtab.
--FINAL_TARGET_FILES.data.data.content["external-components"][
--    "asrouter-newtab-multistage"
--] += [
--    "../../../components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.bundle.js",
--    "../../../components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.css",
--]
--
--FINAL_TARGET_FILES.data.data.content["external-components"][
--    "asrouter-newtab-message"
--] += [
--    "../../../components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.css",
--    "../../../components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.mjs",
--    "../../../components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageChild.sys.mjs",
--    "../../../components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageParent.sys.mjs",
--]
--
- # Bug 2059104: Generate New Tab's localized Fluent files at build time and
- # package them into the XPI. en-US always comes from the in-tree copy; every
- # other locale is packaged only for shipped train-hop builds, which set
+ JAR_MANIFESTS += ["jar.mn"]
 diff --git a/browser/installer/linux/script/install-firefox-test-locale.py b/browser/installer/linux/script/install-firefox-test-locale.py
 index c689495f24..8c3b02b507 100644
 --- a/browser/installer/linux/script/install-firefox-test-locale.py
@@ -16190,6 +13845,44 @@ index 88bc0ae58f..6ddb194546 100644
  # Compute where to put transpiled files into omni.ja package
  # All DevTools modules are used via resource://devtools/ URI
  # See devtools/shared/jar.mn for how this resource is mapped into jar package.
+diff --git a/devtools/startup/DevToolsShim.sys.mjs b/devtools/startup/DevToolsShim.sys.mjs
+index f69bbf919e..0225476ea7 100644
+--- a/devtools/startup/DevToolsShim.sys.mjs
++++ b/devtools/startup/DevToolsShim.sys.mjs
+@@ -2,24 +2,15 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-const lazy = {};
+-ChromeUtils.defineLazyGetter(lazy, "DevToolsStartup", () => {
+-  return Cc["@mozilla.org/devtools/startup-clh;1"].getService(
+-    Ci.nsICommandLineHandler
+-  ).wrappedJSObject;
+-});
+-
+-// We don't want to spend time initializing the full loader here so we create
+-// our own lazy require.
+-ChromeUtils.defineLazyGetter(lazy, "Telemetry", function () {
+-  const { require } = ChromeUtils.importESModule(
+-    "resource://devtools/shared/loader/Loader.sys.mjs"
+-  );
+-  // eslint-disable-next-line no-shadow
+-  const Telemetry = require("devtools/client/shared/telemetry");
+-
+-  return Telemetry;
+-});
++const lazy = {
++  DevToolsStartup: {
++    isDevToolsUser: () => false,
++    initDevTools: () => {},
++  },
++  Telemetry: class {
++    recordEvent() {}
++  },
++};
+ 
+ const DEVTOOLS_POLICY_DISABLED_PREF = "devtools.policy.disabled";
+ 
 diff --git a/devtools/startup/moz.build b/devtools/startup/moz.build
 index 720572828c..527b359d11 100644
 --- a/devtools/startup/moz.build
@@ -16512,10 +14205,24 @@ index eb754e9939..8313b9bc4b 100644
  
  "use strict";
 diff --git a/python/mach/mach/command_util.py b/python/mach/mach/command_util.py
-index 55dac31843..6c40cc7fb2 100644
+index 55dac31843..9384602360 100644
 --- a/python/mach/mach/command_util.py
 +++ b/python/mach/mach/command_util.py
-@@ -103,9 +103,6 @@ MACH_COMMANDS = {
+@@ -50,13 +50,10 @@ class MachCommandReference:
+ 
+ 
+ MACH_COMMANDS = {
+-    "adb": MachCommandReference("mobile/android/mach_commands.py"),
+     "addstory": MachCommandReference("toolkit/content/widgets/mach_commands.py"),
+     "addtest": MachCommandReference("testing/mach_commands.py"),
+     "addwidget": MachCommandReference("toolkit/content/widgets/mach_commands.py"),
+     "ai": MachCommandReference("browser/components/ai/driver/mach_commands.py"),
+-    "android": MachCommandReference("mobile/android/mach_commands.py"),
+-    "android-emulator": MachCommandReference("mobile/android/mach_commands.py"),
+     "android-test": MachCommandReference("testing/android-test/mach_commands.py"),
+     "artifact": MachCommandReference(
+         "python/mozbuild/mozbuild/artifact_commands.py",
+@@ -103,9 +100,6 @@ MACH_COMMANDS = {
      "data-review": MachCommandReference(
          "toolkit/components/glean/build_scripts/mach_commands.py"
      ),
@@ -16525,6 +14232,36 @@ index 55dac31843..6c40cc7fb2 100644
      "doc": MachCommandReference("tools/moztreedocs/mach_commands.py"),
      "doctor": MachCommandReference("python/mozbuild/mozbuild/mach_commands.py"),
      "dte-ui-test": MachCommandReference("testing/dte-ui-test/mach_commands.py"),
+@@ -148,8 +142,6 @@ MACH_COMMANDS = {
+     "glean": MachCommandReference(
+         "toolkit/components/glean/build_scripts/mach_commands.py"
+     ),
+-    "gradle": MachCommandReference("mobile/android/mach_commands.py"),
+-    "gradle-install": MachCommandReference("mobile/android/mach_commands.py"),
+     "gtest": MachCommandReference(
+         "python/mozbuild/mozbuild/mach_commands.py", ["test"]
+     ),
+@@ -214,11 +206,8 @@ MACH_COMMANDS = {
+     "puppeteer-test": MachCommandReference("remote/mach_commands.py"),
+     "python": MachCommandReference("python/mach_commands.py"),
+     "python-test": MachCommandReference("python/mach_commands.py"),
+-    "raptor": MachCommandReference("testing/raptor/mach_commands.py"),
+-    "raptor-test": MachCommandReference("testing/raptor/mach_commands.py"),
+     "reftest": MachCommandReference("layout/tools/reftest/mach_commands.py"),
+     "release": MachCommandReference("python/mozrelease/mozrelease/mach_commands.py"),
+-    "release-history": MachCommandReference("taskcluster/mach_commands.py"),
+     "remote": MachCommandReference("remote/mach_commands.py"),
+     "repackage": MachCommandReference("python/mozbuild/mozbuild/mach_commands.py"),
+     "repackage-single-locales": MachCommandReference(
+@@ -243,8 +232,6 @@ MACH_COMMANDS = {
+     "storybook": MachCommandReference(
+         "browser/components/storybook/mach_commands.py", ["run"]
+     ),
+-    "talos-test": MachCommandReference("testing/talos/mach_commands.py"),
+-    "taskgraph": MachCommandReference("taskcluster/mach_commands.py"),
+     "telemetry-tests-client": MachCommandReference(
+         "toolkit/components/telemetry/tests/marionette/mach_commands.py"
+     ),
 diff --git a/services/settings/UptakeTelemetry.sys.mjs b/services/settings/UptakeTelemetry.sys.mjs
 index 68ed4220f7..13f2f744be 100644
 --- a/services/settings/UptakeTelemetry.sys.mjs
@@ -16684,6 +14421,24 @@ index e0ce51d3a1..751e16de21 100644
        case "SearchCTA:Search":
          this.performSearchCTASearch(message.data.query);
          break;
+diff --git a/toolkit/components/backgroundtasks/BackgroundTasksManager.sys.mjs b/toolkit/components/backgroundtasks/BackgroundTasksManager.sys.mjs
+index 023fd788e9..3da21ca897 100644
+--- a/toolkit/components/backgroundtasks/BackgroundTasksManager.sys.mjs
++++ b/toolkit/components/backgroundtasks/BackgroundTasksManager.sys.mjs
+@@ -24,11 +24,8 @@ ChromeUtils.defineLazyGetter(lazy, "log", () => {
+   return new ConsoleAPI(consoleOptions);
+ });
+ 
+-ChromeUtils.defineLazyGetter(lazy, "DevToolsStartup", () => {
+-  return Cc["@mozilla.org/devtools/startup-clh;1"].getService(
+-    Ci.nsICommandLineHandler
+-  ).wrappedJSObject;
+-});
++const DevToolsStartupStub = { jsdebuggerHelpInfo: "" };
++ChromeUtils.defineLazyGetter(lazy, "DevToolsStartup", () => DevToolsStartupStub);
+ 
+ // The default timing settings can be overriden by the preferences
+ // toolkit.backgroundtasks.defaultTimeoutSec and
 diff --git a/toolkit/components/backgroundtasks/BackgroundTasksUtils.sys.mjs b/toolkit/components/backgroundtasks/BackgroundTasksUtils.sys.mjs
 index 9c546b293a..9a9674dee1 100644
 --- a/toolkit/components/backgroundtasks/BackgroundTasksUtils.sys.mjs
@@ -16970,7 +14725,7 @@ index bf7eccbfa7..27a2f3bdba 100644
      let message = await Promise.race([messagePromise, stopPromise]);
      childId = message.childId;
 diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
-index 52d3e20c67..544fca2dcd 100644
+index 52d3e20c67..e56a502beb 100644
 --- a/toolkit/components/glean/metrics_index.py
 +++ b/toolkit/components/glean/metrics_index.py
 @@ -15,13 +15,6 @@
@@ -17013,7 +14768,7 @@ index 52d3e20c67..544fca2dcd 100644
      "browser/components/attribution/metrics.yaml",
      "browser/components/backup/metrics.yaml",
      "browser/components/contextualidentity/metrics.yaml",
-@@ -126,8 +115,6 @@ firefox_desktop_metrics = [
+@@ -126,19 +115,15 @@ firefox_desktop_metrics = [
      "browser/components/downloads/metrics.yaml",
      "browser/components/extensions/metrics.yaml",
      "browser/components/firefoxview/metrics.yaml",
@@ -17022,7 +14777,10 @@ index 52d3e20c67..544fca2dcd 100644
      "browser/components/metrics.yaml",
      "browser/components/migration/metrics.yaml",
      "browser/components/miniwindow/metrics.yaml",
-@@ -138,7 +125,6 @@ firefox_desktop_metrics = [
+-    "browser/components/newtab/metrics.yaml",
+     "browser/components/places/metrics.yaml",
+     "browser/components/preferences/metrics.yaml",
+     "browser/components/privatebrowsing/metrics.yaml",
      "browser/components/profiles/metrics.yaml",
      "browser/components/protections/metrics.yaml",
      "browser/components/referrals/metrics.yaml",
@@ -17030,7 +14788,7 @@ index 52d3e20c67..544fca2dcd 100644
      "browser/components/search/metrics.yaml",
      "browser/components/sessionstore/metrics.yaml",
      "browser/components/sharing/metrics.yaml",
-@@ -160,7 +146,6 @@ firefox_desktop_metrics = [
+@@ -160,7 +145,6 @@ firefox_desktop_metrics = [
      "toolkit/components/nimbus/metrics.yaml",
      "toolkit/components/pictureinpicture/metrics.yaml",
      "toolkit/components/places/metrics.yaml",
@@ -17038,15 +14796,17 @@ index 52d3e20c67..544fca2dcd 100644
      "toolkit/components/satchel/megalist/metrics.yaml",
      "toolkit/components/search/metrics.yaml",
      "toolkit/components/telemetry/metrics.yaml",
-@@ -227,7 +212,6 @@ gecko_pings = [
+@@ -227,9 +211,7 @@ gecko_pings = [
  # Pings that are sent by Firefox Desktop.
  # Order is lexicographical, enforced by t/c/glean/tests/pytest/test_yaml_indices.py
  firefox_desktop_pings = [
 -    "browser/components/asrouter/pings.yaml",
      "browser/components/backup/pings.yaml",
-     "browser/components/newtab/pings.yaml",
+-    "browser/components/newtab/pings.yaml",
      "browser/components/profiles/pings.yaml",
-@@ -238,7 +222,6 @@ firefox_desktop_pings = [
+     "browser/components/referrals/pings.yaml",
+     "browser/components/search/pings.yaml",
+@@ -238,7 +220,6 @@ firefox_desktop_pings = [
      "services/fxaccounts/pings.yaml",
      "services/sync/pings.yaml",
      "toolkit/components/nimbus/pings.yaml",
@@ -21260,15 +19020,15 @@ index f9ed983ac1..67da7a1eff 100644
            A profile created for a background task
          unknown
 diff --git a/toolkit/toolkit.mozbuild b/toolkit/toolkit.mozbuild
-index 125a6ab2f7..5da1571b97 100644
+index 125a6ab2f7..9fa43105f1 100644
 --- a/toolkit/toolkit.mozbuild
 +++ b/toolkit/toolkit.mozbuild
-@@ -5,16 +5,12 @@
+@@ -5,16 +5,11 @@
  include("/js/app.mozbuild")
  
  PYTHON_UNITTEST_MANIFESTS += [
 -    "/browser/components/asrouter/content-src/schemas/test/python.toml",
-     "/browser/components/newtab/test/python/python.toml",
+-    "/browser/components/newtab/test/python/python.toml",
 -    "/js/src/tests/test/python.toml",
      "/layout/tools/reftest/selftest/python.toml",
      "/testing/awsy/tests/python.toml",
