@@ -58,3 +58,9 @@ Every change is recorded here.
 - Fourth CI run: configure needs a WASI sysroot to sandbox some small libraries (RLBox). Disabled with
   `--without-wasm-sandboxed-libraries` for now. **Security debt:** those libraries run without the extra
   sandbox until a WASI toolchain is added to CI.
+- Fifth CI run: root Cargo workspace still listed `gluesmith` (restored that small crate).
+- Merged Antigravity's second wave: ML and AI leftovers (`toolkit/components/ml`), shopping, attribution,
+  content analysis, picture-in-picture, migration, default-browser prefs, and preferences sections. Test
+  manifest registrations are now removed from every `moz.build` (tests are not built or shipped).
+  Local artifact build passes. Known startup noise to clean: `Glean.gleanDistribution.ext`,
+  `Glean.pinnedTabs`, Nimbus `browserSettings` targeting, `ModelHub`, `StartupRecorder` registrations.
