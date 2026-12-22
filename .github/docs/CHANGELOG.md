@@ -73,3 +73,9 @@ Every change is recorded here.
 - Local full-build check found two more C++ breakages, fixed: the heap snapshot Glean metrics were missing
   from the index, and `WindowGlobalParent.cpp` recorded a GeckoView metric (the YAML went away with
   `mobile/`).
+- First visible UI step (artifact build, checked in a real Wayland window): the window shows only the
+  address bar and the extensions button. Removed the back, forward, stop/reload and main-menu widgets and
+  the code that attached the back/forward click-and-hold menus; default placements are now the address
+  bar alone. **Temporary:** the tab strip is hidden with one CSS rule in `browser/themes/linux/browser.css`
+  until tabs are removed in code. Still to do: pill shape and shrink-on-scroll, extensions into the
+  context menu, remove the tab strip and the first-run page.

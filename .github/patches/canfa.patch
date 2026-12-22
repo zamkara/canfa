@@ -2092,7 +2092,7 @@ index 89aef99481..129ff3d7ee 100644
      const rightCommand = this._getCommand(aEvent, ["swipe", "right"]);
  
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e..64da9a396a 100644
+index 0463fafb8e..47b4cf45ac 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
 @@ -171,7 +171,7 @@ var gBrowserInit = {
@@ -2170,7 +2170,15 @@ index 0463fafb8e..64da9a396a 100644
      Services.obs.addObserver(
        this._translationsEnabledStateObserver,
        "translations:enabled-state-changed"
-@@ -1142,11 +1113,6 @@ var gBrowserInit = {
+@@ -591,7 +562,6 @@ var gBrowserInit = {
+     // Setup click-and-hold gestures access to the session history
+     // menus if global click-and-hold isn't turned on
+     if (!Services.prefs.getBoolPref("ui.click_hold_context_menus", false)) {
+-      SetClickAndHoldHandlers();
+     }
+ 
+     function initBackForwardButtonTooltip(
+@@ -1142,11 +1112,6 @@ var gBrowserInit = {
        gBrowser.removeTabsProgressListener(window.TabsProgressListener);
      } catch (ex) {}
  
@@ -2835,7 +2843,7 @@ index fcde5c31b1..fb804d94aa 100644
        .getElementById("trustpanel-popup-multiView")
        .showSubView("trustpanel-siteIssueView", event.target);
 diff --git a/browser/base/content/browser.js b/browser/base/content/browser.js
-index a4bc1cc573..0caa169a13 100644
+index a4bc1cc573..d710520739 100644
 --- a/browser/base/content/browser.js
 +++ b/browser/base/content/browser.js
 @@ -12,8 +12,6 @@ var { AppConstants } = ChromeUtils.importESModule(
@@ -2963,7 +2971,49 @@ index a4bc1cc573..0caa169a13 100644
    "about:welcomeback",
    "chrome://browser/content/blanktab.html",
  ];
-@@ -1313,7 +1257,7 @@ function HandleAppCommandEvent(evt) {
+@@ -907,41 +851,6 @@ function updatePrintCommands(enabled) {
+   }
+ }
+ 
+-/**
+- * Click-and-Hold implementation for the Back and Forward buttons
+- * XXXmano: should this live in toolbarbutton.js?
+- */
+-function SetClickAndHoldHandlers() {
+-  // Bug 414797: Clone the back/forward buttons' context menu into both buttons.
+-  let popup = document.getElementById("backForwardMenu").cloneNode(true);
+-  popup.removeAttribute("id");
+-  // Prevent the back/forward buttons' context attributes from being inherited.
+-  popup.setAttribute("context", "");
+-
+-  function backForwardMenuCommand(event) {
+-    BrowserCommands.gotoHistoryIndex(event);
+-    // event.stopPropagation is here for the cloned version
+-    // to prevent already-handled clicks on menu items from
+-    // propagating to the back or forward button.
+-    event.stopPropagation();
+-  }
+-
+-  let backButton = document.getElementById("back-button");
+-  backButton.setAttribute("type", "menu");
+-  popup.addEventListener("command", backForwardMenuCommand);
+-  popup.addEventListener("popupshowing", FillHistoryMenu);
+-  backButton.prepend(popup);
+-  gClickAndHoldListenersOnElement.add(backButton);
+-
+-  let forwardButton = document.getElementById("forward-button");
+-  popup = popup.cloneNode(true);
+-  forwardButton.setAttribute("type", "menu");
+-  popup.addEventListener("command", backForwardMenuCommand);
+-  popup.addEventListener("popupshowing", FillHistoryMenu);
+-  forwardButton.prepend(popup);
+-  gClickAndHoldListenersOnElement.add(forwardButton);
+-}
+-
+ const gClickAndHoldListenersOnElement = {
+   _timers: new Map(),
+ 
+@@ -1313,7 +1222,7 @@ function HandleAppCommandEvent(evt) {
        SearchUIUtils.webSearch(window);
        break;
      case "Bookmarks":
@@ -2972,7 +3022,7 @@ index a4bc1cc573..0caa169a13 100644
        break;
      case "Home":
        BrowserCommands.home();
-@@ -1923,16 +1867,6 @@ let gFileMenu = {
+@@ -1923,16 +1832,6 @@ let gFileMenu = {
        );
      }
      PrintUtils.updatePrintSetupMenuHiddenState();
@@ -2989,7 +3039,7 @@ index a4bc1cc573..0caa169a13 100644
    },
  };
  
-@@ -2006,18 +1940,6 @@ var XULBrowserWindow = {
+@@ -2006,18 +1905,6 @@ var XULBrowserWindow = {
        "repair-text-encoding"
      ));
    },
@@ -3008,7 +3058,7 @@ index a4bc1cc573..0caa169a13 100644
    setDefaultStatus(status) {
      this.defaultStatus = status;
      StatusPanel.update();
-@@ -2336,7 +2258,6 @@ var XULBrowserWindow = {
+@@ -2336,7 +2223,6 @@ var XULBrowserWindow = {
      // If we've actually changed document, update the toolbar visibility.
      if (!isSameDocument) {
        updateBookmarkToolbarVisibility();
@@ -3016,7 +3066,7 @@ index a4bc1cc573..0caa169a13 100644
      }
  
      let closeOpenPanels = selector => {
-@@ -2455,22 +2376,6 @@ var XULBrowserWindow = {
+@@ -2455,22 +2341,6 @@ var XULBrowserWindow = {
        }
      }
  
@@ -3039,7 +3089,7 @@ index a4bc1cc573..0caa169a13 100644
    },
  
    /**
-@@ -3223,13 +3128,6 @@ var gUIDensity = {
+@@ -3223,13 +3093,6 @@ var gUIDensity = {
    // tabstrip height (see tabs.css).
    AUTO_COMPACT_REFERENCE_TABSTRIP_HEIGHT: 36,
  
@@ -3053,7 +3103,7 @@ index a4bc1cc573..0caa169a13 100644
    init() {
      this.update();
      UIDensityTelemetry.init(window);
-@@ -3242,22 +3140,6 @@ var gUIDensity = {
+@@ -3242,22 +3105,6 @@ var gUIDensity = {
      }
      window.addEventListener("resize", this);
  
@@ -3076,7 +3126,7 @@ index a4bc1cc573..0caa169a13 100644
    },
  
    uninit() {
-@@ -3269,14 +3151,6 @@ var gUIDensity = {
+@@ -3269,14 +3116,6 @@ var gUIDensity = {
        Services.prefs.removeObserver(pref, this);
      }
      window.removeEventListener("resize", this);
@@ -3091,7 +3141,7 @@ index a4bc1cc573..0caa169a13 100644
    },
  
    handleEvent(event) {
-@@ -3338,20 +3212,13 @@ var gUIDensity = {
+@@ -3338,20 +3177,13 @@ var gUIDensity = {
      if (!(threshold > 0)) {
        return false;
      }
@@ -3113,7 +3163,7 @@ index a4bc1cc573..0caa169a13 100644
      return false;
    },
  
-@@ -3371,30 +3238,6 @@ var gUIDensity = {
+@@ -3371,30 +3203,6 @@ var gUIDensity = {
      return { width: window.innerWidth, height: window.innerHeight };
    },
  
@@ -3144,7 +3194,7 @@ index a4bc1cc573..0caa169a13 100644
    // Whether the device is currently in a tablet mode that should influence the
    // UI density. Only Windows (Win10 or Win11) exposes such a signal.
    _inTabletMode() {
-@@ -3440,17 +3283,6 @@ var gUIDensity = {
+@@ -3440,17 +3248,6 @@ var gUIDensity = {
      }
  
      let docs = [document.documentElement];
@@ -3162,7 +3212,7 @@ index a4bc1cc573..0caa169a13 100644
      for (let doc of docs) {
        switch (mode) {
          case this.MODE_COMPACT:
-@@ -3464,14 +3296,6 @@ var gUIDensity = {
+@@ -3464,14 +3261,6 @@ var gUIDensity = {
            break;
        }
      }
@@ -3177,7 +3227,7 @@ index a4bc1cc573..0caa169a13 100644
      if (mode == this._appliedMode) {
        return;
      }
-@@ -3480,16 +3304,6 @@ var gUIDensity = {
+@@ -3480,16 +3269,6 @@ var gUIDensity = {
      let isInitialUpdate = this._appliedMode === undefined;
      this._appliedMode = mode;
  
@@ -3194,7 +3244,7 @@ index a4bc1cc573..0caa169a13 100644
      window.dispatchEvent(new CustomEvent("uidensitychanged"));
  
      if (!isInitialUpdate) {
-@@ -3897,11 +3711,6 @@ function CanCloseWindow() {
+@@ -3897,11 +3676,6 @@ function CanCloseWindow() {
    return true;
  }
  
@@ -3206,7 +3256,7 @@ index a4bc1cc573..0caa169a13 100644
  function WindowIsClosing(event) {
    let source;
    if (event) {
-@@ -3919,12 +3728,6 @@ function WindowIsClosing(event) {
+@@ -3919,12 +3693,6 @@ function WindowIsClosing(event) {
      return false;
    }
  
@@ -3219,7 +3269,7 @@ index a4bc1cc573..0caa169a13 100644
    // In theory we should exit here and the Window's internal Close
    // method should trigger canClose on BrowserDOMWindow. However, by
    // that point it's too late to be able to show a prompt for
-@@ -3938,92 +3741,6 @@ function WindowIsClosing(event) {
+@@ -3938,92 +3706,6 @@ function WindowIsClosing(event) {
    // prompt even when it's not actually shown.
    window.skipNextCanClose = true;
  
@@ -3312,7 +3362,7 @@ index a4bc1cc573..0caa169a13 100644
    // The quit request has yet to fire. If that request ultimately gets vetoed,
    // we don't want to leave skipNextCanClose set to true since the window would
    // survive with beforeunload permanently suppressed.
-@@ -5101,21 +4818,6 @@ var ConfirmationHint = {
+@@ -5101,21 +4783,6 @@ var ConfirmationHint = {
      MozXULElement.insertFTLIfNeeded("toolkit/branding/brandings.ftl");
      MozXULElement.insertFTLIfNeeded("browser/confirmationHints.ftl");
  
@@ -3334,7 +3384,7 @@ index a4bc1cc573..0caa169a13 100644
      document.l10n.setAttributes(this._message, messageId, l10nArgs);
      if (descriptionId) {
        document.l10n.setAttributes(this._description, descriptionId);
-@@ -5250,148 +4952,3 @@ var ConfirmationHint = {
+@@ -5250,148 +4917,3 @@ var ConfirmationHint = {
      }
    },
  };
@@ -4409,7 +4459,7 @@ index 626e465c49..0ec2ad262c 100644
    { once: true }
  );
 diff --git a/browser/base/content/navigator-toolbox.inc.xhtml b/browser/base/content/navigator-toolbox.inc.xhtml
-index 79bd57c7af..0dd02c9ce6 100644
+index 79bd57c7af..351282e589 100644
 --- a/browser/base/content/navigator-toolbox.inc.xhtml
 +++ b/browser/base/content/navigator-toolbox.inc.xhtml
 @@ -53,7 +53,6 @@
@@ -4420,7 +4470,40 @@ index 79bd57c7af..0dd02c9ce6 100644
            <arrowscrollbox id="pinned-tabs-container" orient="horizontal" clicktoscroll=""></arrowscrollbox>
            <splitter orient="vertical" id="vertical-pinned-tabs-splitter" resizebefore="sibling" resizeafter="none" hidden="true"/>
            <hbox class="tab-drop-indicator" hidden="true"/>
-@@ -388,15 +387,6 @@
+@@ -125,32 +124,6 @@
+     <toolbartabstop/>
+ 
+     <hbox id="nav-bar-customization-target" flex="1">
+-      <toolbarbutton id="back-button" class="toolbarbutton-1 chromeclass-toolbar-additional"
+-                     data-l10n-id="toolbar-button-back-3"
+-                     removable="false" overflows="false"
+-                     keepbroadcastattributeswhencustomizing="true"
+-                     command="Browser:BackOrBackDuplicate"
+-                     tooltip="back-button-tooltip"
+-                     context="backForwardMenu"/>
+-      <toolbarbutton id="forward-button" class="toolbarbutton-1 chromeclass-toolbar-additional"
+-                     data-l10n-id="toolbar-button-forward-3"
+-                     removable="false" overflows="false"
+-                     keepbroadcastattributeswhencustomizing="true"
+-                     command="Browser:ForwardOrForwardDuplicate"
+-                     tooltip="forward-button-tooltip"
+-                     context="backForwardMenu"/>
+-      <toolbaritem id="stop-reload-button" class="chromeclass-toolbar-additional"
+-                   data-l10n-id="toolbar-button-stop-reload-2"
+-                   removable="true" overflows="false">
+-        <toolbarbutton id="reload-button" class="toolbarbutton-1"
+-                       data-l10n-id="toolbar-button-reload-2"
+-                       command="Browser:ReloadOrDuplicate"
+-                       tooltip="dynamic-shortcut-tooltip"/>
+-        <toolbarbutton id="stop-button" class="toolbarbutton-1"
+-                       data-l10n-id="toolbar-button-stop-2"
+-                       command="Browser:Stop"
+-                       tooltip="dynamic-shortcut-tooltip"/>
+-      </toolbaritem>
+       <toolbarspring cui-areatype="toolbar" class="chromeclass-toolbar-additional"/>
+       <toolbarspring cui-areatype="toolbar"
+                    class="chromeclass-toolbar-additional titlebar-spacer"
+@@ -388,15 +361,6 @@
                    hidden="true">
                <image class="urlbar-icon"/>
              </hbox>
@@ -4436,7 +4519,7 @@ index 79bd57c7af..0dd02c9ce6 100644
              <toolbarbutton id="urlbar-zoom-button"
                      tooltip="dynamic-shortcut-tooltip"
                      hidden="true"/>
-@@ -492,29 +482,9 @@
+@@ -492,49 +456,11 @@
      <toolbarbutton id="taskbar-tabs-audio" class="toolbarbutton-1 chromeclass-toolbar-additional"
                      removable="false" overflows="false"/>
  
@@ -4464,9 +4547,29 @@ index 79bd57c7af..0dd02c9ce6 100644
 -      </toolbarbutton>
 -    </toolbaritem>
  
-     <toolbarbutton id="nav-bar-overflow-button"
-                    class="toolbarbutton-1 chromeclass-toolbar-additional"
-@@ -602,15 +572,6 @@
+-    <toolbarbutton id="nav-bar-overflow-button"
+-                   class="toolbarbutton-1 chromeclass-toolbar-additional"
+-                   delegatesanchor="true"
+-                   skipintoolbarset="true"
+-                   data-l10n-id="navbar-overflow-2">
+-      <box class="toolbarbutton-animatable-box">
+-        <image class="toolbarbutton-animatable-image"/>
+-      </box>
+-    </toolbarbutton>
+ 
+-    <toolbaritem id="PanelUI-button"
+-                 removable="false">
+-      <toolbarbutton id="PanelUI-menu-button"
+-                     class="toolbarbutton-1"
+-                     delegatesanchor="true"
+-                     badged="true"
+-                     consumeanchor="PanelUI-button"
+-                     data-l10n-id="appmenu-menu-button-closed2"/>
+-    </toolbaritem>
+     <hbox class="titlebar-spacer" type="post-tabs"/>
+     <toolbarbutton id="document-pip-return-to-opener-button" class="toolbarbutton-1"
+                     data-l10n-id="browser-window-return-to-opener"
+@@ -602,15 +528,6 @@
      </toolbaritem>
    </toolbar>
  
@@ -4482,7 +4585,7 @@ index 79bd57c7af..0dd02c9ce6 100644
    <toolbar id="notifications-toolbar" class="browser-toolbar" nowindowdrag="" fullscreentoolbar="true">
      <!-- NOTE: This gets instantiated in-place -->
      <html:template id="tab-notification-deck-template">
-@@ -649,10 +610,6 @@
+@@ -649,10 +566,6 @@
                   openInTabs="children"
                   side="top"
                   tooltip="bhTooltip" popupsinherittooltip="true">
@@ -9080,7 +9183,7 @@ index 18a26ebb96..576bfd5734 100644
  
      <panelview id="trustpanel-securityInformationView"
 diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
-index 07d46bd98d..f9dc82b95e 100644
+index 07d46bd98d..9304ae2cca 100644
 --- a/browser/components/customizableui/CustomizableUI.sys.mjs
 +++ b/browser/components/customizableui/CustomizableUI.sys.mjs
 @@ -41,10 +41,6 @@ const kPrefAutoHideDownloadsButton = "browser.download.autohideButton";
@@ -9185,23 +9288,34 @@ index 07d46bd98d..f9dc82b95e 100644
  ChromeUtils.defineLazyGetter(lazy, "log", () => {
    let { ConsoleAPI } = ChromeUtils.importESModule(
      "resource://gre/modules/Console.sys.mjs"
-@@ -365,7 +297,6 @@ var CustomizableUIInternal = {
+@@ -364,25 +296,7 @@ var CustomizableUIInternal = {
+       false
      );
  
-     let navbarPlacements = [
+-    let navbarPlacements = [
 -      lazy.sidebarRevampEnabled ? "sidebar-button" : null,
-       "back-button",
-       "forward-button",
-       "stop-reload-button",
-@@ -378,7 +309,6 @@ var CustomizableUIInternal = {
-       "spring",
-       "downloads-button",
-       AppConstants.MOZ_DEV_EDITION ? "developer-button" : null,
+-      "back-button",
+-      "forward-button",
+-      "stop-reload-button",
+-      Services.policies.isAllowed("removeHomeButtonByDefault")
+-        ? null
+-        : "home-button",
+-      "spring",
+-      "vertical-spacer",
+-      "urlbar-container",
+-      "spring",
+-      "downloads-button",
+-      AppConstants.MOZ_DEV_EDITION ? "developer-button" : null,
 -      lazy.ippEnabled ? "ipprotection-button" : null,
-       "fxa-toolbar-menu-button",
-       lazy.resetPBMToolbarButtonEnabled ? "reset-pbm-toolbar-button" : null,
-       lazy.fireButtonEnabled ? "fire-button" : null,
-@@ -392,8 +322,6 @@ var CustomizableUIInternal = {
+-      "fxa-toolbar-menu-button",
+-      lazy.resetPBMToolbarButtonEnabled ? "reset-pbm-toolbar-button" : null,
+-      lazy.fireButtonEnabled ? "fire-button" : null,
+-    ].filter(name => name);
++    let navbarPlacements = ["urlbar-container"];
+ 
+     this.registerArea(
+       CustomizableUI.AREA_NAVBAR,
+@@ -392,8 +306,6 @@ var CustomizableUIInternal = {
          defaultPlacements: navbarPlacements,
          verticalTabsAdditionalPlacements: [
            "alltabs-button",
@@ -9210,7 +9324,7 @@ index 07d46bd98d..f9dc82b95e 100644
          ],
          defaultCollapsed: false,
        },
-@@ -421,8 +349,6 @@ var CustomizableUIInternal = {
+@@ -421,22 +333,9 @@ var CustomizableUIInternal = {
            "new-tab-button",
            "spring",
            "alltabs-button",
@@ -9218,11 +9332,11 @@ index 07d46bd98d..f9dc82b95e 100644
 -          "ai-window-toggle",
          ],
          verticalTabsDefaultPlacements: [],
-         defaultCollapsed: null,
-@@ -430,17 +356,6 @@ var CustomizableUIInternal = {
-       true
-     );
- 
+-        defaultCollapsed: null,
+-      },
+-      true
+-    );
+-
 -    this.registerArea(
 -      CustomizableUI.AREA_VERTICAL_TABSTRIP,
 -      {
@@ -9230,14 +9344,18 @@ index 07d46bd98d..f9dc82b95e 100644
 -        defaultPlacements: [],
 -        verticalTabsDefaultPlacements: ["tabbrowser-tabs"],
 -        defaultCollapsed: null,
--      },
--      true
--    );
--
-     this.registerArea(
-       CustomizableUI.AREA_BOOKMARKS,
++        defaultCollapsed: true,
+       },
+       true
+     );
+@@ -446,23 +345,19 @@ var CustomizableUIInternal = {
        {
-@@ -452,17 +367,13 @@ var CustomizableUIInternal = {
+         type: CustomizableUI.TYPE_TOOLBAR,
+         defaultPlacements: ["personal-bookmarks"],
+-        defaultCollapsed: "newtab",
++        defaultCollapsed: true,
+       },
+       true
      );
      lazy.log.debug(`All the areas registered: ${[...gAreas.keys()]}`);
  
@@ -9259,7 +9377,7 @@ index 07d46bd98d..f9dc82b95e 100644
    },
  
    // Sets the default for browser.touchmode.auto (whether the UI density
-@@ -613,10 +524,6 @@ var CustomizableUIInternal = {
+@@ -613,10 +508,6 @@ var CustomizableUIInternal = {
          }
        }
  
@@ -9270,7 +9388,7 @@ index 07d46bd98d..f9dc82b95e 100644
        gSavedState.placements[CustomizableUI.AREA_NAVBAR] = newPlacements;
      }
  
-@@ -783,18 +690,6 @@ var CustomizableUIInternal = {
+@@ -783,18 +674,6 @@ var CustomizableUIInternal = {
        }
      }
  
@@ -9289,7 +9407,7 @@ index 07d46bd98d..f9dc82b95e 100644
      // Unified Extensions addon button migration, which puts any browser action
      // buttons in the overflow menu into the addons panel instead.
      if (currentVersion < 19) {
-@@ -848,18 +743,6 @@ var CustomizableUIInternal = {
+@@ -848,18 +727,6 @@ var CustomizableUIInternal = {
        }
      }
  
@@ -9308,7 +9426,7 @@ index 07d46bd98d..f9dc82b95e 100644
      if (currentVersion < 23) {
        const navbarPlacements =
          gSavedState.placements[CustomizableUI.AREA_NAVBAR];
-@@ -882,31 +765,6 @@ var CustomizableUIInternal = {
+@@ -882,31 +749,6 @@ var CustomizableUIInternal = {
        }
      }
  
@@ -9340,7 +9458,7 @@ index 07d46bd98d..f9dc82b95e 100644
      // Add the flexible space that replaced the post-tabs titlebar-spacer to the
      // left of the alltabs-button. Only the horizontal tab strip layout is
      // touched, to match the defaults (a fresh vertical-tabs profile doesn't get
-@@ -938,78 +796,6 @@ var CustomizableUIInternal = {
+@@ -938,78 +780,6 @@ var CustomizableUIInternal = {
        }
      }
  
@@ -9419,7 +9537,7 @@ index 07d46bd98d..f9dc82b95e 100644
      // The version 26 migration above anchored the flexible space to the
      // alltabs-button, so profiles that had removed that button kept no space
      // at all between the tab strip and the window controls. Put one back at
-@@ -1102,16 +888,6 @@ var CustomizableUIInternal = {
+@@ -1102,16 +872,6 @@ var CustomizableUIInternal = {
        }
      }
  
@@ -9436,7 +9554,7 @@ index 07d46bd98d..f9dc82b95e 100644
      Services.prefs.setIntPref(kPrefProtonToolbarVersion, VERSION);
    },
  
-@@ -2156,64 +1932,17 @@ var CustomizableUIInternal = {
+@@ -2156,64 +1916,17 @@ var CustomizableUIInternal = {
        "BrowserToolbarPalette"
      ).content;
  
@@ -9504,7 +9622,7 @@ index 07d46bd98d..f9dc82b95e 100644
    },
  
    /**
-@@ -4717,7 +4446,6 @@ var CustomizableUIInternal = {
+@@ -4717,7 +4430,6 @@ var CustomizableUIInternal = {
      // CUI reset also implies resetting verticalTabs back to false.
      // We do this before the rest of the reset so widgets are reset to their non-vertical
      // positions.
@@ -9512,7 +9630,7 @@ index 07d46bd98d..f9dc82b95e 100644
      this._resetUIState();
  
      // Rebuild each registered area (across windows) to reflect the state that
-@@ -4771,9 +4499,6 @@ var CustomizableUIInternal = {
+@@ -4771,9 +4483,6 @@ var CustomizableUIInternal = {
          kPrefAutoHideDownloadsButton
        );
        gUIStateBeforeReset.newElementCount = gNewElementCount;
@@ -9522,7 +9640,7 @@ index 07d46bd98d..f9dc82b95e 100644
      } catch (e) {}
  
      Services.prefs.clearUserPref(kPrefCustomizationState);
-@@ -4781,7 +4506,6 @@ var CustomizableUIInternal = {
+@@ -4781,7 +4490,6 @@ var CustomizableUIInternal = {
      Services.prefs.clearUserPref(kPrefUIDensity);
      Services.prefs.clearUserPref(kPrefAutoTouchMode);
      Services.prefs.clearUserPref(kPrefAutoHideDownloadsButton);
@@ -9530,7 +9648,7 @@ index 07d46bd98d..f9dc82b95e 100644
      gDefaultTheme.enable();
      gNewElementCount = 0;
      lazy.log.debug("State reset");
-@@ -4875,7 +4599,6 @@ var CustomizableUIInternal = {
+@@ -4875,7 +4583,6 @@ var CustomizableUIInternal = {
        autoTouchMode,
        autoTouchModeHadUserValue,
        autoHideDownloadsButton,
@@ -9538,7 +9656,7 @@ index 07d46bd98d..f9dc82b95e 100644
      } = gUIStateBeforeReset;
      gNewElementCount = gUIStateBeforeReset.newElementCount;
  
-@@ -4899,10 +4622,6 @@ var CustomizableUIInternal = {
+@@ -4899,10 +4606,6 @@ var CustomizableUIInternal = {
        kPrefAutoHideDownloadsButton,
        autoHideDownloadsButton
      );
@@ -9549,7 +9667,7 @@ index 07d46bd98d..f9dc82b95e 100644
      currentTheme.enable();
      this.loadSavedState();
      // If the user just customizes toolbar/titlebar visibility, gSavedState will be null
-@@ -5249,11 +4968,6 @@ var CustomizableUIInternal = {
+@@ -5249,11 +4952,6 @@ var CustomizableUIInternal = {
        return false;
      }
  
@@ -9561,7 +9679,7 @@ index 07d46bd98d..f9dc82b95e 100644
      return true;
    },
  
-@@ -5344,201 +5058,6 @@ var CustomizableUIInternal = {
+@@ -5344,201 +5042,6 @@ var CustomizableUIInternal = {
        CustomizableUI.setToolbarVisibility(toolbar, visibility == "true");
      }
  
@@ -9763,7 +9881,7 @@ index 07d46bd98d..f9dc82b95e 100644
    },
  
    /**
-@@ -5547,139 +5066,9 @@ var CustomizableUIInternal = {
+@@ -5547,139 +5050,9 @@ var CustomizableUIInternal = {
     * @type {boolean}
     */
    get tabstripAreasReady() {
@@ -9904,7 +10022,7 @@ index 07d46bd98d..f9dc82b95e 100644
  };
  Object.freeze(CustomizableUIInternal);
  
-@@ -5785,7 +5174,7 @@ export var CustomizableUI = {
+@@ -5785,7 +5158,7 @@ export var CustomizableUI = {
    },
  
    get verticalTabsEnabled() {
@@ -9913,7 +10031,7 @@ index 07d46bd98d..f9dc82b95e 100644
    },
  
    /**
-@@ -6766,8 +6155,7 @@ export var CustomizableUI = {
+@@ -6766,8 +6139,7 @@ export var CustomizableUI = {
        gUIStateBeforeReset.drawInTitlebar != null ||
        gUIStateBeforeReset.currentTheme != null ||
        gUIStateBeforeReset.autoTouchMode != null ||
@@ -9923,7 +10041,7 @@ index 07d46bd98d..f9dc82b95e 100644
      );
    },
  
-@@ -7859,8 +7247,6 @@ class OverflowableToolbar {
+@@ -7859,8 +7231,6 @@ class OverflowableToolbar {
  
      if (!this.#initialized) {
        Services.obs.removeObserver(this, "browser-delayed-startup-finished");
@@ -29679,6 +29797,19 @@ index f14e613597..52da90643c 100644
 -        "/toolkit/themes/shared/design-system/src/tokens/components/toolbarbutton.nova.tokens.json",
 -    ],
 -)
+diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
+index 89c5baa957..5c19ba104f 100644
+--- a/browser/themes/linux/browser.css
++++ b/browser/themes/linux/browser.css
+@@ -331,3 +331,8 @@
+ .titlebar-return-to-opener {
+   --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
+ }
++
++/* Canfa, temporary: the tab strip stays in the tree until tabs are removed in code. */
++#TabsToolbar {
++  display: none !important;
++}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
 --- a/browser/themes/moz.build
