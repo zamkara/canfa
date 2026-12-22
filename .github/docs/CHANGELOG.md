@@ -55,3 +55,6 @@ Every change is recorded here.
   initialisation after the sidebar removal (restored an over-deleted `CustomizableUI.sys.mjs`, removed the
   vertical-tabs area). Local artifact build passes and the headless window starts with no new errors
   besides DevTools registrations that come from the prebuilt C++ part.
+- Fourth CI run: configure needs a WASI sysroot to sandbox some small libraries (RLBox). Disabled with
+  `--without-wasm-sandboxed-libraries` for now. **Security debt:** those libraries run without the extra
+  sandbox until a WASI toolchain is added to CI.
