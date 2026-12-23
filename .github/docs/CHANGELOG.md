@@ -106,3 +106,4 @@ Every change is recorded here.
   actors for web content need `safeForUntrustedWebProcess: true`, and the parent finds its window through
   `browsingContext.topChromeWindow`.
 - Decision: find in page (Ctrl+F) and similar keybinds are handled inside the pill, not in separate bars. Recorded in SPEC, not built yet.
+- Pill behavior changed from shrinking to hiding: it slides away while scrolling down and returns on scroll up, focus (Ctrl+L) or at the top of the page.
