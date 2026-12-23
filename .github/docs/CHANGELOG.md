@@ -136,3 +136,7 @@ Every change is recorded here.
   (no way to send keys to the window here). Note: `Services.search` does not exist in this build; the
   config code imports `SearchService` directly.
 - Fixed install.sh: the checksum lookup did not match because SHA256SUMS lists files as packages/NAME. Verified against the real nightly-13 download: checksum OK. The pacman step still needs a real run.
+- Notices: `termsofuse.bypassNotification` and `datareporting.policy.dataSubmissionPolicyBypassNotification` are
+  now true in every build. The first installed release (nightly-13, an official-style build) showed a gray
+  bar under the pill; the likely cause is the terms-of-use or data-reporting notice, which local
+  non-official builds hide by default. Not verified: only a full official-style build reproduces it.

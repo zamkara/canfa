@@ -748,7 +748,7 @@ index a3a8eeb54d..bd910feb84 100644
  # autoplay video/audio
 -origin	autoplay-media	1	about:welcome
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index aae2a44d32..3a811b1aef 100644
+index aae2a44d32..e0cf43435d 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
 @@ -272,16 +272,7 @@ sticky_pref("browser.uidensity", 0);
@@ -859,7 +859,24 @@ index aae2a44d32..3a811b1aef 100644
  // Version of the TOU that the user last accepted
  pref("termsofuse.acceptedVersion", 0);
  // Stringified timestamp of when the user last accepted the TOU
-@@ -2054,246 +2016,116 @@ pref("termsofuse.minimumVersion", 4);
+@@ -2037,13 +1999,9 @@ pref("termsofuse.currentVersion", 4);
+ // The minimum version of the TOU that a user must have accepted to not be
+ // presented with the TOU modal
+ pref("termsofuse.minimumVersion", 4);
+-// Should we bypass the TOU modal notification completely, currently only true
+-// for local/non-official builds
+-#ifdef MOZILLA_OFFICIAL
+-  pref("termsofuse.bypassNotification", false);
+-#else
+-  pref("termsofuse.bypassNotification", true);
+-#endif
++// Canfa shows no terms-of-use or data-reporting notice, in any build.
++pref("termsofuse.bypassNotification", true);
++pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+ 
+ // Should we bypass auto-triggering actions that show an OS-level consent
+ // prompt, currently only true for local/non-official builds
+@@ -2054,246 +2012,116 @@ pref("termsofuse.minimumVersion", 4);
  #endif
  
  // Show "Download Firefox for mobile" QR code modal on newtab
@@ -1106,7 +1123,7 @@ index aae2a44d32..3a811b1aef 100644
  
  // URLs from the user's history that contain this search param will be hidden
  // from the top sites. The value is a string with one of the following forms:
-@@ -2301,55 +2133,26 @@ pref("browser.newtabpage.activity-stream.logowordmark.alwaysVisible", true);
+@@ -2301,55 +2129,26 @@ pref("browser.newtabpage.activity-stream.logowordmark.alwaysVisible", true);
  // - "key" - Search param named "key" with any or no value
  // - "key=" - Search param named "key" with no value
  // - "key=value" - Search param named "key" with value "value"
@@ -1164,7 +1181,7 @@ index aae2a44d32..3a811b1aef 100644
  #endif
  
  // Enable the targeting context telemetry by default, but allow it to be
-@@ -2388,311 +2191,8 @@ pref("pdfjs.previousHandler.alwaysAskBeforeHandling", false);
+@@ -2388,311 +2187,8 @@ pref("pdfjs.previousHandler.alwaysAskBeforeHandling", false);
  // Try to convert PDFs sent as octet-stream
  pref("pdfjs.handleOctetStream", true);
  
@@ -1476,7 +1493,7 @@ index aae2a44d32..3a811b1aef 100644
  
  // Block insecure active content on https pages
  pref("security.mixed_content.block_active_content", true);
-@@ -2818,20 +2318,6 @@ pref("media.videocontrols.picture-in-picture.auto-close.timeoutMs", 1000);
+@@ -2818,20 +2314,6 @@ pref("media.videocontrols.picture-in-picture.auto-close.timeoutMs", 1000);
  
  pref("media.contextmenu.video-overlay-detection", true);
  
@@ -1497,7 +1514,7 @@ index aae2a44d32..3a811b1aef 100644
  // Telemetry settings.
  // Determines if Telemetry pings can be archived locally.
  pref("toolkit.telemetry.archive.enabled", true);
-@@ -3101,12 +2587,6 @@ pref("browser.tabs.fadeOutUnloadedTabs", false);
+@@ -3101,12 +2583,6 @@ pref("browser.tabs.fadeOutUnloadedTabs", false);
  // Whether tabs can be "split" or displayed side by side at once.
  pref("browser.tabs.splitView.enabled", true);
  pref("browser.tabs.splitview.hasUsed", false);
@@ -1510,7 +1527,7 @@ index aae2a44d32..3a811b1aef 100644
  // Whether SVG favicons should be safely re-encoded using the moz-remote-image:// protocol.
  pref("browser.tabs.remoteSVGIconDecoding", true);
  
-@@ -3179,7 +2659,6 @@ pref("browser.migrate.vivaldi.enabled", true);
+@@ -3179,7 +2655,6 @@ pref("browser.migrate.vivaldi.enabled", true);
  pref("browser.migrate.content-modal.import-all.enabled", true);
  
  // Values can be: "default", "autoclose", "standalone", "embedded".
@@ -1518,7 +1535,7 @@ index aae2a44d32..3a811b1aef 100644
  
  // The maximum age of history entries we'll import, in days.
  pref("browser.migrate.history.maxAgeInDays", 180);
-@@ -3252,36 +2731,6 @@ pref("browser.sessionstore.restore_tabs_lazily", true);
+@@ -3252,36 +2727,6 @@ pref("browser.sessionstore.restore_tabs_lazily", true);
  
  pref("browser.suppress_first_window_animation", true);
  
@@ -1555,7 +1572,7 @@ index aae2a44d32..3a811b1aef 100644
  // DoH Rollout: whether to clear the mode value at shutdown.
  pref("doh-rollout.clearModeOnShutdown", false);
  
-@@ -3297,7 +2746,6 @@ pref("network.trr_ui.fallback_was_checked", true);
+@@ -3297,7 +2742,6 @@ pref("network.trr_ui.fallback_was_checked", true);
  //  *.liveReload - Switching a langpack will change the language without a restart.
  //  *.liveReloadBidirectional - Allows switching when moving between LTR and RTL
  //      languages without a full restart.
@@ -1563,7 +1580,7 @@ index aae2a44d32..3a811b1aef 100644
  //      to allow a user to change their language when there is a language mismatch between
  //      the app and browser.
  #if defined(RELEASE_OR_BETA) && !defined(MOZ_DEV_EDITION)
-@@ -3305,13 +2753,11 @@ pref("network.trr_ui.fallback_was_checked", true);
+@@ -3305,13 +2749,11 @@ pref("network.trr_ui.fallback_was_checked", true);
    pref("intl.multilingual.downloadEnabled", true);
    pref("intl.multilingual.liveReload", true);
    pref("intl.multilingual.liveReloadBidirectional", false);
@@ -1577,7 +1594,7 @@ index aae2a44d32..3a811b1aef 100644
  #endif
  
  // Enable personalized extension recommendations
-@@ -3321,7 +2767,6 @@ pref("browser.engagement.recent_visited_origins.expiry", 86400); // 24 * 60 * 60
+@@ -3321,7 +2763,6 @@ pref("browser.engagement.recent_visited_origins.expiry", 86400); // 24 * 60 * 60
  pref("browser.engagement.downloads-button.has-used", false);
  pref("browser.engagement.fxa-toolbar-menu-button.has-used", false);
  pref("browser.engagement.home-button.has-used", false);
@@ -1585,7 +1602,7 @@ index aae2a44d32..3a811b1aef 100644
  pref("browser.engagement.library-button.has-used", false);
  pref("browser.engagement.ctrlTab.has-used", false);
  
-@@ -3851,10 +3296,6 @@ pref("browser.shareqrcode.embed_logo", true);
+@@ -3851,10 +3292,6 @@ pref("browser.shareqrcode.embed_logo", true);
  // available.
  pref("svg.context-properties.content.allowed-domains", "profile.accounts.firefox.com,profile.stage.mozaws.net");
  
@@ -1596,7 +1613,7 @@ index aae2a44d32..3a811b1aef 100644
  
  #if defined(XP_MACOSX) || defined(XP_WIN)
  pref("browser.firefoxbridge.enabled", false);
-@@ -3866,14 +3307,6 @@ pref("browser.firefoxbridge.extensionOrigins",
+@@ -3866,14 +3303,6 @@ pref("browser.firefoxbridge.extensionOrigins",
  // Turn on interaction measurements
  pref("browser.places.interactions.enabled", true);
  
@@ -1611,7 +1628,7 @@ index aae2a44d32..3a811b1aef 100644
  
  // If the user has seen the pdf.js feature tour this value reflects the tour
  // message id, the id of the last screen they saw, and whether they completed the tour
-@@ -3956,39 +3389,6 @@ pref("browser.mailto.dualPrompt.onLocationChange", false);
+@@ -3956,39 +3385,6 @@ pref("browser.mailto.dualPrompt.onLocationChange", false);
  pref("browser.mailto.dualPrompt.dismissNotNowMinutes", 525600); // one year
  pref("browser.mailto.dualPrompt.dismissXClickMinutes", 1440); // one day
  
@@ -1651,7 +1668,7 @@ index aae2a44d32..3a811b1aef 100644
  
  // Pref to enable the new profiles
  pref("browser.profiles.enabled", true);
-@@ -4014,54 +3414,6 @@ pref("toolkit.contentRelevancy.log", false);
+@@ -4014,54 +3410,6 @@ pref("toolkit.contentRelevancy.log", false);
  // rotation altogether.
  pref("browser.contextual-services.contextId.rotation-in-days", 3);
  pref("browser.contextual-services.contextId.rust-component.enabled", true);
@@ -1706,7 +1723,7 @@ index aae2a44d32..3a811b1aef 100644
  
  // Pref to enable aboug:glean redesign.
  pref("about.glean.redesign.enabled", false);
-@@ -4110,3 +3462,6 @@ pref("distribution.mozillaonline.ignore", true);
+@@ -4110,3 +3458,6 @@ pref("distribution.mozillaonline.ignore", true);
  #ifdef XP_MACOSX
    pref("browser.macAppMenu.setAsDefaultShown", false);
  #endif
