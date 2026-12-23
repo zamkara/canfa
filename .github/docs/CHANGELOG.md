@@ -82,3 +82,13 @@ Every change is recorded here.
 - Seventh CI run compiled for about 70 minutes before failing: the generated Glean-to-legacy telemetry map
   referenced event IDs that the language and messaging removals had deleted from `Events.yaml`. Restored
   `Events.yaml` from upstream. Local full builds now use a real `nasm`, so they can run to the end.
+- Context menu: removed the non-contextual items (back, forward, reload, stop, bookmark page, save page,
+  send to device, containers, split view, desktop background, visual search, frame submenu); the Passwords
+  item is always shown, and there is a new Extensions cascade filled from the active extensions
+  (`gCanfaExtensions`; clicking one triggers its toolbar action). Merged Antigravity's third wave
+  (telemetry callers, Nimbus `browserSettings`, ModelHub, StartupRecorder registrations).
+- Pill: the navigator toolbox is now absolutely positioned over the page with a transparent background;
+  the native address bar is centred at 640 px (max 70% of the window). The downloads, account and
+  extensions toolbar buttons are removed from the markup (the account and downloads entry points come
+  back through the context menu and config file). Still using one temporary CSS rule to hide the tab
+  strip. Not done yet: shrink on scroll, remove the tab strip in code.

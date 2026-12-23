@@ -658,4 +658,5 @@ toolkit/locales/l10n.ini
 toolkit/locales/l10n.mk
 toolkit/locales/l10n.toml
 toolkit/mozapps/extensions/content/components/smartwindow-themes-notice.mjs
+toolkit/mozapps/extensions/internal/ModelHubProvider.sys.mjs
 toolkit/mozapps/extensions/test/browser/browser_html_smartwindow_themes_notice.js

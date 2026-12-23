@@ -1849,10 +1849,67 @@ index 29a9fb7244..25480a1ae8 100644
 -  </vbox>
  </hbox>
 diff --git a/browser/base/content/browser-context.inc.xhtml b/browser/base/content/browser-context.inc.xhtml
-index bd7ff0c500..351023eef0 100644
+index bd7ff0c500..6a7d0529d9 100644
 --- a/browser/base/content/browser-context.inc.xhtml
 +++ b/browser/base/content/browser-context.inc.xhtml
-@@ -103,20 +103,10 @@
+@@ -20,34 +20,7 @@
+                 data-l10n-id="main-context-menu-stop-mac"
+                 command="Browser:Stop"/>
+ #else
+-      <menugroup id="context-navigation">
+-        <menuitem id="context-back"
+-                  data-l10n-id="main-context-menu-back-3"
+-                  data-l10n-args='{"shortcut":""}'
+-                  class="menuitem-iconic"
+-                  command="Browser:BackOrBackDuplicate"/>
+-        <menuitem id="context-forward"
+-                  data-l10n-id="main-context-menu-forward-3"
+-                  data-l10n-args='{"shortcut":""}'
+-                  class="menuitem-iconic"
+-                  command="Browser:ForwardOrForwardDuplicate"/>
+-        <menuitem id="context-reload"
+-                  class="menuitem-iconic"
+-                  tooltip="dynamic-shortcut-tooltip"
+-                  data-l10n-id="main-context-menu-reload-2"
+-                  command="Browser:ReloadOrDuplicate"/>
+-        <menuitem id="context-stop"
+-                  class="menuitem-iconic"
+-                  tooltip="dynamic-shortcut-tooltip"
+-                  data-l10n-id="main-context-menu-stop-2"
+-                  command="Browser:Stop"/>
+-        <menuitem id="context-bookmarkpage"
+-                  class="menuitem-iconic"
+-                  data-l10n-id="main-context-menu-bookmark-page-2"
+-                  />
+-      </menugroup>
+ #endif
+-      <menuseparator id="context-sep-navigation"/>
+       <menuitem id="context-viewsource-goToLine"
+                 data-l10n-id="view-source-context-go-to-line"
+                 intended-duplicate-accesskey="context-copylink context-copyemail"
+@@ -81,50 +54,17 @@
+                 data-l10n-id="main-context-menu-open-link-2"
+                 />
+ # label and data-usercontextid are dynamically set.
+-      <menuitem id="context-openlinkincontainertab"
+-                class="context-menu-open-link"
+-                data-l10n-id="main-context-menu-open-link-in-container-tab-2"
+-                data-l10n-args='{"containerName":""}'
+-                />
+-      <menuitem id="context-openlinkintab"
+-                class="context-menu-open-link"
+-                data-l10n-id="main-context-menu-open-link-new-tab-2"
+-                data-usercontextid="0"
+-                />
+ 
+-      <menu id="context-openlinkinusercontext-menu"
+-            class="context-menu-open-link"
+-            data-l10n-id="main-context-menu-open-link-container-tab-2"
+-            hidden="true">
+-        <menupopup id="context-openlinkinusercontext-popup"/>
+-      </menu>
+ 
+       <menuitem id="context-openlink"
                  class="context-menu-open-link"
                  data-l10n-id="main-context-menu-open-link-new-window-2"
                  />
@@ -1871,9 +1928,88 @@ index bd7ff0c500..351023eef0 100644
 -                intended-duplicate-accesskey="context-searchselect context-setDesktopBackground context-video-saveimage"
 -                />
        <menuseparator id="context-sep-open"/>
-       <menuitem id="context-openlinkinsplitview"
-                 class="context-menu-open-link"
-@@ -358,8 +348,7 @@
+-      <menuitem id="context-openlinkinsplitview"
+-                class="context-menu-open-link"
+-                data-l10n-id="main-context-menu-open-link-split-view-2"
+-                data-usercontextid="0"
+-                hidden="true"
+-                />
+-      <menuseparator id="context-sep-splitview"/>
+       <menuitem id="context-copyemail"
+                 data-l10n-id="main-context-menu-copy-email"
+                 />
+@@ -142,18 +82,6 @@
+       <menuitem id="context-savelink"
+                 data-l10n-id="main-context-menu-save-link"
+                 />
+-      <menuitem id="context-bookmarklink"
+-                data-l10n-id="main-context-menu-bookmark-link-3"
+-                />
+-      <menu id="context-sendlinktodevice"
+-            class="sync-ui-item"
+-            data-l10n-id="main-context-menu-link-send-to-your-devices"
+-            hidden="true"
+-            intended-duplicate-accesskey="context-translate-selection spell-undo-add-to-dictionary">
+-            <menupopup id="context-sendlinktodevice-popup"/>
+-      </menu>
+-      <menuseparator id="context-sep-sendlinktodevice" class="sync-ui-item"
+-                hidden="true"/>
+       <menuitem id="context-media-play"
+                 data-l10n-id="main-context-menu-media-play"
+                 />
+@@ -251,15 +179,6 @@
+       <menuitem id="context-copyaudiourl"
+                 data-l10n-id="main-context-menu-audio-copy-link"
+                 />
+-      <menuitem id="context-sendimage"
+-                data-l10n-id="main-context-menu-image-email"
+-                />
+-      <menuitem id="context-sendvideo"
+-                data-l10n-id="main-context-menu-video-email"
+-                />
+-      <menuitem id="context-sendaudio"
+-                data-l10n-id="main-context-menu-audio-email"
+-                />
+       <menuitem id="context-imagetext"
+                 data-l10n-id="main-context-menu-image-copy-text"
+                 />
+@@ -270,23 +189,8 @@
+       <menuitem id="context-viewimagedesc"
+                 data-l10n-id="main-context-menu-image-desc"
+                 />
+-      <menuitem id="context-visual-search"
+-                hidden="true"
+-                intended-duplicate-accesskey="context-viewpartialsource-selection"
+-                />
+-      <menuseparator id="context-sep-setbackground"/>
+-      <menuitem id="context-setDesktopBackground"
+-                data-l10n-id="main-context-menu-image-set-image-as-background"
+-                />
+-      <menuseparator id="context-sep-sharing"/>
+ #ifdef XP_MACOSX
+-      <menuitem id="context-bookmarkpage"
+-                data-l10n-id="main-context-menu-bookmark-page-mac"
+-                />
+ #endif
+-      <menuitem id="context-savepage"
+-                data-l10n-id="main-context-menu-page-save"
+-                />
+       <menu id="fill-login" hidden="true">
+         <menupopup id="fill-login-popup" />
+       </menu>
+@@ -303,6 +207,11 @@
+                 hidden="true"
+                 />
+       <menuseparator id="passwordmgr-items-separator"/>
++      <menu id="context-extensions" label="Extensions">
++        <menupopup id="context-extensions-popup"
++                   onpopupshowing="gCanfaExtensions.fill(this);"/>
++      </menu>
++      <menuseparator id="context-sep-extensions"/>
+       <menuitem id="context-undo"
+                 data-l10n-id="text-action-undo"
+                 command="cmd_undo"
+@@ -358,8 +267,7 @@
                  intended-duplicate-accesskey="context-print-selection"/>
        <menuseparator id="context-sep-pdfjs-redo"/>
        <menuitem id="context-pdfjs-cut"
@@ -1883,7 +2019,7 @@ index bd7ff0c500..351023eef0 100644
        <menuitem id="context-pdfjs-copy"
                  data-l10n-id="text-action-copy"/>
        <menuitem id="context-pdfjs-paste"
-@@ -381,30 +370,10 @@
+@@ -381,30 +289,10 @@
                  data-l10n-id="main-context-menu-pdfjs-save-page2"/>
        <menuseparator id="context-sep-pdfjs-save-page"/>
  
@@ -1914,8 +2050,57 @@ index bd7ff0c500..351023eef0 100644
        <menuseparator id="context-sep-search"/>
        <menuitem id="context-copy-link-to-highlight"
                  data-l10n-id="text-action-copy-link-to-highlight-2"
+@@ -414,48 +302,6 @@
+                 intended-duplicate-accesskey="context-savelink"
+                 />
+ 
+-      <menuseparator id="frame-sep"/>
+-      <menu id="frame" data-l10n-id="main-context-menu-frame">
+-        <menupopup>
+-          <menuitem id="context-showonlythisframe"
+-                    data-l10n-id="main-context-menu-frame-show-this"
+-                    />
+-          <menuitem id="context-openframeintab"
+-                    data-l10n-id="main-context-menu-frame-open-tab"
+-                    />
+-          <menuitem id="context-openframe"
+-                    data-l10n-id="main-context-menu-frame-open-window"
+-                    />
+-          <menuseparator id="open-frame-sep"/>
+-          <menuitem id="context-reloadframe"
+-                    data-l10n-id="main-context-menu-frame-reload"
+-                    />
+-          <menuseparator/>
+-          <menuitem id="context-bookmarkframe"
+-                    data-l10n-id="main-context-menu-frame-add-bookmark"
+-                    />
+-          <menuitem id="context-saveframe"
+-                    data-l10n-id="main-context-menu-frame-save-as"
+-                    />
+-          <menuseparator/>
+-          <menuitem id="context-printframe"
+-                    data-l10n-id="main-context-menu-frame-print"
+-                    />
+-          <menuseparator id="print-frame-sep"/>
+-          <menuitem id="context-viewframesource"
+-                    data-l10n-id="main-context-menu-frame-view-source"
+-                    />
+-          <menuitem id="context-viewframeinfo"
+-                    data-l10n-id="main-context-menu-frame-view-info"
+-                    />
+-#ifdef NIGHTLY_BUILD
+-          <menuitem id="context-frameOsPid"
+-                    label="PID: Unknown"
+-                    role="note"
+-                    disabled="true"/>
+-#endif
+-        </menupopup>
+-      </menu>
+       <menuseparator id="spell-separator"/>
+       <menuitem id="spell-check-enabled"
+                 data-l10n-id="text-action-spell-check-toggle"
 diff --git a/browser/base/content/browser-context.js b/browser/base/content/browser-context.js
-index 0f33b500f8..b4c06bc3c3 100644
+index 0f33b500f8..1a216b25e0 100644
 --- a/browser/base/content/browser-context.js
 +++ b/browser/base/content/browser-context.js
 @@ -49,15 +49,9 @@ document.addEventListener(
@@ -1976,6 +2161,49 @@ index 0f33b500f8..b4c06bc3c3 100644
          case "context-showonlythisframe":
            gContextMenu.showOnlyThisFrame();
            break;
+@@ -357,14 +330,34 @@ document.addEventListener(
+       // Reset Send Tab exposure tracking when context menu closes
+       gSync._resetSendTabExposureTracking();
+     });
+-
+-    // The command events bubble up to the popup element.
+-    let userContextPopup = document.getElementById(
+-      "context-openlinkinusercontext-popup"
+-    );
+-    userContextPopup.addEventListener("command", event =>
+-      gContextMenu.openLinkInTab(event)
+-    );
+   },
+   { once: true }
+ );
++
++// Canfa: the Extensions cascade of the context menu, built when it opens.
++var gCanfaExtensions = {
++  fill(popup) {
++    popup.textContent = "";
++    let policies = gUnifiedExtensions.getActivePolicies();
++    if (!policies.length) {
++      let none = document.createXULElement("menuitem");
++      none.setAttribute("label", "No extensions");
++      none.setAttribute("disabled", "true");
++      popup.appendChild(none);
++      return;
++    }
++    for (let policy of policies) {
++      let item = document.createXULElement("menuitem");
++      item.setAttribute("label", policy.name);
++      item.addEventListener("command", () => {
++        let action = gUnifiedExtensions.browserActionFor(policy);
++        if (action) {
++          action.triggerAction(window);
++        } else {
++          gUnifiedExtensions.manageExtension({ triggerNode: item, extensionId: policy.id });
++        }
++      });
++      popup.appendChild(item);
++    }
++  },
++};
 diff --git a/browser/base/content/browser-fullScreenAndPointerLock.js b/browser/base/content/browser-fullScreenAndPointerLock.js
 index 4a66d5942b..ea235d3256 100644
 --- a/browser/base/content/browser-fullScreenAndPointerLock.js
@@ -3534,7 +3762,7 @@ index a4bc1cc573..d710520739 100644
 -  },
 -};
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..b71848a04e 100644
+index 32d6987b65..d7a17e5178 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -1,6 +1,5 @@
@@ -3570,7 +3798,14 @@ index 32d6987b65..b71848a04e 100644
    "UpdateUtils",
    "URILoadingHelper",
    "UrlbarPrefs",
-@@ -173,8 +168,6 @@
+@@ -167,14 +162,13 @@
+   "BrowserAddonUI",
+   "gExtensionsNotifications",
+   "gUnifiedExtensions",
++  "gCanfaExtensions",
+   "gXPInstallObserver",
+   "CustomizationHandler",
+   "PointerLock",
    "FullScreen",
    "gIdentityHandler",
    "gPermissionPanel",
@@ -4459,7 +4694,7 @@ index 626e465c49..0ec2ad262c 100644
    { once: true }
  );
 diff --git a/browser/base/content/navigator-toolbox.inc.xhtml b/browser/base/content/navigator-toolbox.inc.xhtml
-index 79bd57c7af..351282e589 100644
+index 79bd57c7af..b904fbcd80 100644
 --- a/browser/base/content/navigator-toolbox.inc.xhtml
 +++ b/browser/base/content/navigator-toolbox.inc.xhtml
 @@ -53,7 +53,6 @@
@@ -4519,7 +4754,56 @@ index 79bd57c7af..351282e589 100644
              <toolbarbutton id="urlbar-zoom-button"
                      tooltip="dynamic-shortcut-tooltip"
                      hidden="true"/>
-@@ -492,49 +456,11 @@
+@@ -443,98 +407,18 @@
+ 
+       <toolbarspring cui-areatype="toolbar" class="chromeclass-toolbar-additional"/>
+ 
+-      <toolbarbutton id="downloads-button"
+-                     class="toolbarbutton-1 chromeclass-toolbar-additional"
+-                     delegatesanchor="true"
+-                     badged="true"
+-                     key="key_openDownloads"
+-                     data-l10n-id="navbar-downloads"
+-                     removable="true"
+-                     overflows="false"
+-                     cui-areatype="toolbar"
+-                     hidden="true"
+-                     tooltip="dynamic-shortcut-tooltip">
+-        <box id="downloads-indicator-anchor"
+-               consumeanchor="downloads-button">
+-          <image id="downloads-indicator-icon"/>
+-        </box>
+-        <box class="toolbarbutton-animatable-box" id="downloads-indicator-progress-outer">
+-          <box id="downloads-indicator-progress-inner"/>
+-        </box>
+-        <box class="toolbarbutton-animatable-box" id="downloads-indicator-start-box">
+-          <image class="toolbarbutton-animatable-image" id="downloads-indicator-start-image"/>
+-        </box>
+-        <box class="toolbarbutton-animatable-box" id="downloads-indicator-finish-box">
+-          <image class="toolbarbutton-animatable-image" id="downloads-indicator-finish-image"/>
+-        </box>
+-      </toolbarbutton>
+ 
+-      <toolbarbutton id="fxa-toolbar-menu-button" class="toolbarbutton-1 chromeclass-toolbar-additional subviewbutton-nav"
+-                     badged="true"
+-                     delegatesanchor="true"
+-                     consumeanchor="fxa-toolbar-menu-button"
+-                     closemenu="none"
+-                     data-l10n-id="toolbar-button-account"
+-                     cui-areatype="toolbar"
+-                     removable="true">
+-        <label id="fxa-avatar-label" hidden="true"/>
+-      </toolbarbutton>
+ 
+-      <toolbarbutton id="unified-extensions-button"
+-                     class="toolbarbutton-1 chromeclass-toolbar-additional"
+-                     delegatesanchor="true"
+-                     data-l10n-id="unified-extensions-button"
+-                     hidden="true"
+-                     overflows="false"
+-                     removable="false"/>
+     </hbox>
+ 
      <toolbarbutton id="taskbar-tabs-audio" class="toolbarbutton-1 chromeclass-toolbar-additional"
                      removable="false" overflows="false"/>
  
@@ -4569,7 +4853,7 @@ index 79bd57c7af..351282e589 100644
      <hbox class="titlebar-spacer" type="post-tabs"/>
      <toolbarbutton id="document-pip-return-to-opener-button" class="toolbarbutton-1"
                      data-l10n-id="browser-window-return-to-opener"
-@@ -602,15 +528,6 @@
+@@ -602,15 +486,6 @@
      </toolbaritem>
    </toolbar>
  
@@ -4585,7 +4869,7 @@ index 79bd57c7af..351282e589 100644
    <toolbar id="notifications-toolbar" class="browser-toolbar" nowindowdrag="" fullscreentoolbar="true">
      <!-- NOTE: This gets instantiated in-place -->
      <html:template id="tab-notification-deck-template">
-@@ -649,10 +566,6 @@
+@@ -649,10 +524,6 @@
                   openInTabs="children"
                   side="top"
                   tooltip="bhTooltip" popupsinherittooltip="true">
@@ -4597,7 +4881,7 @@ index 79bd57c7af..351282e589 100644
                    data-l10n-id="bookmarks-search"/>
          <!-- NB: temporary solution for bug 985024, this should go away soon. -->
 diff --git a/browser/base/content/navigator-toolbox.js b/browser/base/content/navigator-toolbox.js
-index 28d6343b34..de31a3893b 100644
+index 28d6343b34..475b5ac723 100644
 --- a/browser/base/content/navigator-toolbox.js
 +++ b/browser/base/content/navigator-toolbox.js
 @@ -3,8 +3,6 @@
@@ -4705,7 +4989,7 @@ index 28d6343b34..de31a3893b 100644
  
      function onKeyPress(event) {
        const isLikeLeftClick = event.key === "Enter" || event.key === " ";
-@@ -348,16 +321,13 @@ document.addEventListener(
+@@ -348,16 +321,12 @@ document.addEventListener(
          #trust-icon-container,
          #identity-icon-box,
          #identity-permission-box,
@@ -4715,14 +4999,15 @@ index 28d6343b34..de31a3893b 100644
          #downloads-button,
          #fxa-toolbar-menu-button,
          #unified-extensions-button,
-         #library-button,
+-        #library-button,
 -        #ipprotection-button,
-         #split-view-button,
+-        #split-view-button,
 -        #smartwindow-ask-button
++        #library-button
        `);
        if (!element) {
          return;
-@@ -419,9 +389,6 @@ document.addEventListener(
+@@ -419,9 +388,6 @@ document.addEventListener(
            gPermissionPanel.handleIdentityButtonEvent(event);
            break;
  
@@ -4732,7 +5017,7 @@ index 28d6343b34..de31a3893b 100644
  
          case "alltabs-button":
            gTabsPanel.showAllTabsPanel(event, "alltabs-button");
-@@ -447,21 +414,12 @@ document.addEventListener(
+@@ -447,21 +413,12 @@ document.addEventListener(
            PanelUI.showSubView("appMenu-libraryView", element, event);
            break;
  
@@ -4783,7 +5068,7 @@ index 43479fccbf..e8753b97b0 100644
      ];
      var element;
 diff --git a/browser/base/content/nsContextMenu.sys.mjs b/browser/base/content/nsContextMenu.sys.mjs
-index 00340aeb8d..c98687ceb1 100644
+index 00340aeb8d..292317ee10 100644
 --- a/browser/base/content/nsContextMenu.sys.mjs
 +++ b/browser/base/content/nsContextMenu.sys.mjs
 @@ -5,10 +5,6 @@
@@ -4858,7 +5143,17 @@ index 00340aeb8d..c98687ceb1 100644
      this.initPasswordControlItems();
      this.initTextFragmentItems();
      this.pdfjsContextMenu.initItems();
-@@ -552,32 +519,12 @@ export class nsContextMenu {
+@@ -525,9 +492,6 @@ export class nsContextMenu {
+     var inContainer = false;
+     if (this.contentData.userContextId) {
+       inContainer = true;
+-      var item = document.getElementById("context-openlinkincontainertab");
+-
+-      item.setAttribute("data-usercontextid", this.contentData.userContextId);
+ 
+       var label = lazy.ContextualIdentityService.getUserContextLabel(
+         this.contentData.userContextId
+@@ -552,32 +516,12 @@ export class nsContextMenu {
        "browser.tabs.splitView.enabled"
      );
  
@@ -4891,7 +5186,7 @@ index 00340aeb8d..c98687ceb1 100644
      this.showItem("context-openlinkintab", shouldShow && !inContainer);
      this.showItem("context-openlinkincontainertab", shouldShow && inContainer);
      this.showItem(
-@@ -585,10 +532,6 @@ export class nsContextMenu {
+@@ -585,10 +529,6 @@ export class nsContextMenu {
        shouldShow && !isWindowPrivate && showContainers
      );
      this.showItem("context-openlinkincurrent", this.onPlainTextLink);
@@ -4902,7 +5197,14 @@ index 00340aeb8d..c98687ceb1 100644
      let isHiddenTab = !!window.gBrowser?.getTabForBrowser(this.browser)?.hidden;
      let isPinnedTab = !!window.gBrowser?.getTabForBrowser(this.browser)?.pinned;
      this.showItem(
-@@ -873,13 +816,9 @@ export class nsContextMenu {
+@@ -866,20 +806,12 @@ export class nsContextMenu {
+ 
+     this.showItem("context-setDesktopBackground", canSetDesktopBackground);
+ 
+-    if (canSetDesktopBackground) {
+-      this.document.getElementById("context-setDesktopBackground").disabled =
+-        this.contentData.disableSetDesktopBackground;
+-    }
    }
  
    initViewItems() {
@@ -4916,7 +5218,7 @@ index 00340aeb8d..c98687ceb1 100644
          this.isContentSelected &&
          this.selectionInfo.isDocumentLevelSelection
      );
-@@ -901,14 +840,12 @@ export class nsContextMenu {
+@@ -901,14 +833,12 @@ export class nsContextMenu {
        this.onAudio ||
        this.onLink ||
        this.onTextInput ||
@@ -4932,7 +5234,31 @@ index 00340aeb8d..c98687ceb1 100644
        Services.prefs.getBoolPref("devtools.inspector.enabled", true) &&
        !Services.prefs.getBoolPref("devtools.policy.disabled", false) &&
        !(
-@@ -980,29 +917,6 @@ export class nsContextMenu {
+@@ -942,23 +872,6 @@ export class nsContextMenu {
+ 
+   initMiscItems() {
+     let { window, document } = this;
+-    // Use "Bookmark Link…" if on a link.
+-    let bookmarkPage = document.getElementById("context-bookmarkpage");
+-    this.showItem(
+-      bookmarkPage,
+-      !(
+-        this.isContentSelected ||
+-        this.onTextInput ||
+-        this.onLink ||
+-        this.onImage ||
+-        this.onVideo ||
+-        this.onAudio ||
+-        this.onCanvas ||
+-        this.inWebExtBrowser ||
+-        this.window.browsingContext.isDocumentPiP
+-      )
+-    );
+-
+     this.showItem(
+       "context-bookmarklink",
+       (this.onLink &&
+@@ -980,29 +893,6 @@ export class nsContextMenu {
  
      this.showLookUpItem();
      this.showAndFormatSearchContextItem();
@@ -4962,7 +5288,16 @@ index 00340aeb8d..c98687ceb1 100644
  
      // srcdoc cannot be opened separately due to concerns about web
      // content with about:srcdoc in location bar masquerading as trusted
-@@ -1482,36 +1396,6 @@ export class nsContextMenu {
+@@ -1355,7 +1245,7 @@ export class nsContextMenu {
+       this.showItem("fill-login", showUseSavedLogin);
+       this.showItem("fill-login-generated-password", showGenerate);
+       this.showItem("use-relay-mask", showRelay);
+-      this.showItem("manage-saved-logins", showManage);
++      this.showItem("manage-saved-logins", true);
+       this.setItemAttr(
+         "fill-login-generated-password",
+         "disabled",
+@@ -1482,36 +1372,6 @@ export class nsContextMenu {
      }
    }
  
@@ -4999,7 +5334,7 @@ index 00340aeb8d..c98687ceb1 100644
  
    initPasswordControlItems() {
      let shouldShow =
-@@ -1654,16 +1538,6 @@ export class nsContextMenu {
+@@ -1654,16 +1514,6 @@ export class nsContextMenu {
      );
    }
  
@@ -5016,7 +5351,7 @@ index 00340aeb8d..c98687ceb1 100644
    // Open linked-to URL in a new tab.
    openLinkInTab(event) {
      let params = {
-@@ -1702,18 +1576,6 @@ export class nsContextMenu {
+@@ -1702,18 +1552,6 @@ export class nsContextMenu {
      win.openLinkIn(this.linkURL, "tab", this._openLinkInParameters(params));
    }
  
@@ -5035,7 +5370,7 @@ index 00340aeb8d..c98687ceb1 100644
  
    // open URL in current tab
    openLinkInCurrent() {
-@@ -1763,20 +1625,6 @@ export class nsContextMenu {
+@@ -1763,20 +1601,6 @@ export class nsContextMenu {
      });
    }
  
@@ -5056,7 +5391,7 @@ index 00340aeb8d..c98687ceb1 100644
    // View Partial Source
    viewPartialSource() {
      let { browser } = this;
-@@ -2424,12 +2272,6 @@ export class nsContextMenu {
+@@ -2424,12 +2248,6 @@ export class nsContextMenu {
      );
    }
  
@@ -5069,7 +5404,7 @@ index 00340aeb8d..c98687ceb1 100644
    /**
     * Copies a stripped version of a URI to the clipboard.
     * 'Stripped' means that query parameters for tracking/ link decoration
-@@ -2737,316 +2579,6 @@ export class nsContextMenu {
+@@ -2737,316 +2555,6 @@ export class nsContextMenu {
      this.window.openTrustedLinkIn(drmInfoURL, dest);
    }
  
@@ -5386,6 +5721,16 @@ index 00340aeb8d..c98687ceb1 100644
    /**
     * Displays or hides the macOS 'Look Up "<selection>"' item.
     */
+@@ -3226,6 +2734,9 @@ export class nsContextMenu {
+    */
+   showAndFormatVisualSearchContextItem() {
+     let menuitem = this.window.document.getElementById("context-visual-search");
++    if (!menuitem) {
++      return;
++    }
+     this.#updateSearchMenuitem({
+       menuitem,
+       isContextRelevant:
 diff --git a/browser/base/content/sanitizeDialog.js b/browser/base/content/sanitizeDialog.js
 index cedb02ebaf..6c4aedb3b1 100644
 --- a/browser/base/content/sanitizeDialog.js
@@ -9124,6 +9469,28 @@ index dd5a3555f9..bb112386c0 100644
      "../sessionstore",
      "../shell",
  ]
+diff --git a/browser/components/components.conf b/browser/components/components.conf
+index bda9fc3437..e5634ed267 100644
+--- a/browser/components/components.conf
++++ b/browser/components/components.conf
+@@ -47,16 +47,4 @@ Classes = [
+     },
+ ]
+ 
+-if (buildconfig.substs.get('MOZ_DEBUG') or
+-        buildconfig.substs.get('MOZ_DEV_EDITION') or
+-        buildconfig.substs.get('NIGHTLY_BUILD')):
+-    Classes += [
+-        {
+-            'cid': '{11c095b2-e42e-4bdf-9dd0-aed87595f6a4}',
+-            'contract_ids': ['@mozilla.org/test/startuprecorder;1'],
+-            'esModule': 'moz-src:///browser/components/StartupRecorder.sys.mjs',
+-            'constructor': 'StartupRecorder',
+-            'categories': {'app-startup': 'startupRecorder'},
+-            'processes': ProcessSelector.MAIN_PROCESS_ONLY,
+-        },
+-    ]
++
 diff --git a/browser/components/contextualidentity/moz.build b/browser/components/contextualidentity/moz.build
 index aee212392a..6c3bb668be 100644
 --- a/browser/components/contextualidentity/moz.build
@@ -23559,7 +23926,7 @@ index 551602ad03..dbb243387b 100644
      if (!this.contains(event.relatedTarget)) {
        this._mouseleave();
 diff --git a/browser/components/tabbrowser/content/tabgroup-menu.mjs b/browser/components/tabbrowser/content/tabgroup-menu.mjs
-index 7363eead43..91e38cb99c 100644
+index 7363eead43..1b140ecae3 100644
 --- a/browser/components/tabbrowser/content/tabgroup-menu.mjs
 +++ b/browser/components/tabbrowser/content/tabgroup-menu.mjs
 @@ -2,8 +2,7 @@
@@ -23635,7 +24002,25 @@ index 7363eead43..91e38cb99c 100644
      this.panel.addEventListener("popupshown", this);
      this.panel.addEventListener("popuphidden", this);
      this.panel.addEventListener("keypress", this);
-@@ -846,11 +817,6 @@ export class MozTabbrowserTabGroupMenu extends MozXULElement {
+@@ -655,13 +626,10 @@ export class MozTabbrowserTabGroupMenu extends MozXULElement {
+   }
+ 
+   #initSuggestions() {
+-    if (!this.smartTabGroupsEnabled || this.#smartTabGroupsInitiated) {
+-      return;
+-    }
+-    const { SmartTabGroupingManager } = ChromeUtils.importESModule(
+-      "moz-src:///browser/components/tabbrowser/SmartTabGrouping.sys.mjs"
+-    );
+-    this.#smartTabGroupingManager = new SmartTabGroupingManager();
++    return;
++  }
++
++  #unusedInitSuggestions() {
+ 
+     // Init Suggestion Button
+     this.#suggestionButton = this.querySelector("#tab-group-suggestion-button");
+@@ -846,11 +814,6 @@ export class MozTabbrowserTabGroupMenu extends MozXULElement {
    }
  
    get #panelPosition() {
@@ -23647,7 +24032,7 @@ index 7363eead43..91e38cb99c 100644
      return "bottomleft topleft";
    }
  
-@@ -1009,11 +975,6 @@ export class MozTabbrowserTabGroupMenu extends MozXULElement {
+@@ -1009,11 +972,6 @@ export class MozTabbrowserTabGroupMenu extends MozXULElement {
  
      this.#commandButtons.shareTabGroup.hidden =
        !lazy.ContentSharingUtils.isEnabled;
@@ -28558,7 +28943,7 @@ index 62086f2eec..d1f2d76c0a 100644
        win = this.win;
      } else {
 diff --git a/browser/modules/BrowserUsageTelemetry.sys.mjs b/browser/modules/BrowserUsageTelemetry.sys.mjs
-index f6129d54bc..91968a9c08 100644
+index f6129d54bc..a489a25294 100644
 --- a/browser/modules/BrowserUsageTelemetry.sys.mjs
 +++ b/browser/modules/BrowserUsageTelemetry.sys.mjs
 @@ -36,28 +36,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
@@ -28608,16 +28993,22 @@ index f6129d54bc..91968a9c08 100644
          Glean.browserEngagement.maxConcurrentVerticalTabPinnedCount.set(
            pinnedTabs
          );
-@@ -595,7 +573,7 @@ export let BrowserUsageTelemetry = {
+@@ -594,13 +572,7 @@ export let BrowserUsageTelemetry = {
+     }
    },
  
-   recordPinnedTabsCount(count = getPinnedTabsCount()) {
+-  recordPinnedTabsCount(count = getPinnedTabsCount()) {
 -    if (lazy.sidebarVerticalTabs) {
-+    if (false) {
-       Glean.pinnedTabs.count.sidebar.set(count);
-     } else {
-       Glean.pinnedTabs.count.horizontalBar.set(count);
-@@ -1396,7 +1374,7 @@ export let BrowserUsageTelemetry = {
+-      Glean.pinnedTabs.count.sidebar.set(count);
+-    } else {
+-      Glean.pinnedTabs.count.horizontalBar.set(count);
+-    }
+-  },
++  recordPinnedTabsCount() {},
+ 
+   /**
+    * Resets the masked add-on identifiers. Only for use in tests.
+@@ -1396,7 +1368,7 @@ export let BrowserUsageTelemetry = {
     */
    _onTabOpen(event) {
      // Update the "tab opened" count and its maximum.
@@ -28626,7 +29017,7 @@ index f6129d54bc..91968a9c08 100644
        Glean.browserEngagement.verticalTabOpenEventCount.add(1);
      } else {
        Glean.browserEngagement.tabOpenEventCount.add(1);
-@@ -1494,7 +1472,7 @@ export let BrowserUsageTelemetry = {
+@@ -1494,7 +1466,7 @@ export let BrowserUsageTelemetry = {
        const pinnedTabs = getPinnedTabsCount();
        this.recordPinnedTabsCount(pinnedTabs - 1);
        Glean.pinnedTabs.close.record({
@@ -28635,7 +29026,7 @@ index f6129d54bc..91968a9c08 100644
        });
      }
  
-@@ -1510,7 +1488,7 @@ export let BrowserUsageTelemetry = {
+@@ -1510,7 +1482,7 @@ export let BrowserUsageTelemetry = {
      const pinnedTabs = getPinnedTabsCount();
  
      // Update the "tab pinned" count and its maximum.
@@ -28644,7 +29035,7 @@ index f6129d54bc..91968a9c08 100644
        Glean.browserEngagement.verticalTabPinnedEventCount.add(1);
      } else {
        Glean.browserEngagement.tabPinnedEventCount.add(1);
-@@ -1518,7 +1496,7 @@ export let BrowserUsageTelemetry = {
+@@ -1518,7 +1490,7 @@ export let BrowserUsageTelemetry = {
      this.updateMaxTabPinnedCount(pinnedTabs);
      this.recordPinnedTabsCount(pinnedTabs);
      Glean.pinnedTabs.pin.record({
@@ -28653,7 +29044,7 @@ index f6129d54bc..91968a9c08 100644
        source: event.detail.metricsContext.telemetrySource,
      });
    },
-@@ -1530,7 +1508,7 @@ export let BrowserUsageTelemetry = {
+@@ -1530,7 +1502,7 @@ export let BrowserUsageTelemetry = {
    _onTabGroupCreateByUser(event) {
      Glean.tabgroup.createGroup.record({
        id: event.target.id,
@@ -28662,7 +29053,7 @@ index f6129d54bc..91968a9c08 100644
          ? lazy.TabMetrics.METRIC_TABS_LAYOUT.VERTICAL
          : lazy.TabMetrics.METRIC_TABS_LAYOUT.HORIZONTAL,
        source: event.detail.metricsContext.telemetrySource,
-@@ -1722,7 +1700,7 @@ export let BrowserUsageTelemetry = {
+@@ -1722,7 +1694,7 @@ export let BrowserUsageTelemetry = {
            Glean.tabgroup.addTab.record({
              source: metricsContext.telemetrySource,
              tabs: tabMovementsRecord.numberAddedToTabGroup,
@@ -28671,7 +29062,7 @@ index f6129d54bc..91968a9c08 100644
                ? lazy.TabMetrics.METRIC_TABS_LAYOUT.VERTICAL
                : lazy.TabMetrics.METRIC_TABS_LAYOUT.HORIZONTAL,
              group_type: groupType,
-@@ -1801,7 +1779,7 @@ export let BrowserUsageTelemetry = {
+@@ -1801,7 +1773,7 @@ export let BrowserUsageTelemetry = {
        interaction.add();
      }
      if (event.target.pinned) {
@@ -29798,10 +30189,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..5c19ba104f 100644
+index 89c5baa957..f247ec42ab 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,8 @@
+@@ -331,3 +331,41 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -29809,6 +30200,39 @@ index 89c5baa957..5c19ba104f 100644
 +/* Canfa, temporary: the tab strip stays in the tree until tabs are removed in code. */
 +#TabsToolbar {
 +  display: none !important;
++}
++
++/* Canfa: the address bar is a floating pill over the page. */
++#navigator-toolbox {
++  position: absolute;
++  top: 10px;
++  inset-inline: 0;
++  z-index: 100;
++  background: transparent !important;
++  border: none !important;
++  box-shadow: none !important;
++  appearance: none !important;
++  pointer-events: none;
++}
++
++#nav-bar {
++  background: transparent !important;
++  border: none !important;
++  box-shadow: none !important;
++  appearance: none !important;
++  padding: 0 !important;
++  pointer-events: none;
++}
++
++#nav-bar-customization-target {
++  justify-content: center;
++}
++
++#urlbar-container {
++  pointer-events: auto;
++  flex: none !important;
++  width: min(640px, 70vw);
++  margin-inline: auto !important;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
@@ -36767,6 +37191,654 @@ index 0000000000..d2af0233cf
 +JavaScript error: resource://gre/modules/ExtensionParent.sys.mjs, line 2142: Error: Extension browser was disconnected before loading its background view
 +[Parent 340805, IPC I/O Parent] WARNING: waiting for process 341022 failed with error 104: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:174
 +[Parent 340805, IPC I/O Parent] WARNING: process 340921 exited on signal 15: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:161
+diff --git a/startup2.log b/startup2.log
+new file mode 100644
+index 0000000000..c8a43b7a04
+--- /dev/null
++++ b/startup2.log
+@@ -0,0 +1,642 @@
++*** You are running in headless mode.
++Pending updates will not be applied because CLAUDECODE is set in the environment, which indicates a launch by an AI agent. Set MOZ_AGENT_ALLOW_UPDATE_PROCESSING=1 to apply pending updates at startup.
++Missing chrome or resource URL: moz-src:///browser/components/StartupRecorder.sys.mjs
++JavaScript error: , line 0: Error: Failed to load moz-src:///browser/components/StartupRecorder.sys.mjs
++JavaScript error: resource://gre/modules/TelemetryEnvironment.sys.mjs, line 1523: TypeError: can't access property "set", Glean.gleanDistribution.ext is undefined
++Missing chrome or resource URL: moz-src:///devtools/startup/DevToolsStartup.sys.mjs
++JavaScript error: , line 0: Error: Failed to load moz-src:///devtools/startup/DevToolsStartup.sys.mjs
++Missing chrome or resource URL: resource://devtools/client/jsonview/Sniffer.sys.mjs
++JavaScript error: , line 0: Error: Failed to load resource://devtools/client/jsonview/Sniffer.sys.mjs
++Missing chrome or resource URL: moz-src:///browser/components/tabbrowser/SmartTabGrouping.sys.mjs
++JavaScript error: chrome://browser/content/tabbrowser/tabgroup-menu.mjs, line 632: Error: Failed to load moz-src:///browser/components/tabbrowser/SmartTabGrouping.sys.mjs
++Missing chrome or resource URL: resource://devtools/client/jsonview/Sniffer.sys.mjs
++JavaScript error: , line 0: Error: Failed to load resource://devtools/client/jsonview/Sniffer.sys.mjs
++console.error: Region.sys.mjs: "Error fetching region" (new TypeError("NetworkError when attempting to fetch resource.", ""))
++console.error: Region.sys.mjs: "Failed to fetch region" (new Error("NO_RESULT", "resource://gre/modules/Region.sys.mjs", 394))
++[GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt
++Missing chrome or resource URL: chrome://global/content/ml/ModelHub.sys.mjs
++JavaScript error: resource://gre/modules/addons/ModelHubProvider.sys.mjs, line 163: Error: Failed to load chrome://global/content/ml/ModelHub.sys.mjs
++Missing chrome or resource URL: moz-src:///browser/components/migration/MigrationUtils.sys.mjs
++console.error: "Unable to load MigrationUtils.sys.mjs: Error: Failed to load moz-src:///browser/components/migration/MigrationUtils.sys.mjs"
++JavaScript error: resource:///modules/BrowserUsageTelemetry.sys.mjs, line 579: TypeError: can't access property "horizontalBar", Glean.pinnedTabs.count is undefined
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++console.error: "AttributeError: browserSettings"
++console.error: (new TypeError("can't access property \"set\", Glean.gleanDistribution.ext is undefined", "resource://gre/modules/TelemetryEnvironment.sys.mjs", 1523))
++[GFX1-]: VideoBridgeParent receives IPC close with reason=AbnormalShutdown
++[Parent 579214, IPC I/O Parent] WARNING: waiting for process 579396 failed with error 104: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:174
++[Parent 579214, IPC I/O Parent] WARNING: waiting for process 579507 failed with error 104: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:174
++[Parent 579214, IPC I/O Parent] WARNING: waiting for process 579512 failed with error 104: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:174
++[Parent 579214, IPC I/O Parent] WARNING: process 579275 exited on signal 15: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:161
++[Parent 579214, IPC I/O Parent] WARNING: waiting for process 579519 failed with error 10: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:174
++[Parent 579214, IPC I/O Parent] WARNING: waiting for process 579334 failed with error 10: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:174
++[Parent 579214, IPC I/O Parent] WARNING: waiting for process 579418 failed with error 10: file checkouts/gecko/ipc/chromium/src/chrome/common/process_watcher_posix_sigchld.cc:174
++WARNING: A blocker encountered an error while we were waiting.
++          Blocker:  TelemetryController: shutting down
++          Phase: IOUtils: waiting for sendTelemetry IO to complete
++          State: {"initialized":false,"initStarted":false,"haveDelayedInitTask":false,"shutdownBarrier":"Not started","connectionsBarrier":"Not started","sendModule":{"sendingEnabled":false,"pendingPingRequestCount":0,"pendingPingActivityCount":0,"unpersistedPingCount":0,"persistedPingCount":0,"schedulerState":{"shutdown":false,"hasSendTask":false,"sendsFailed":false,"sendTaskState":null,"backoffDelay":60000}},"haveDelayedNewProfileTask":false}
++WARNING: TypeError: can't access property "set", Glean.gleanDistribution.ext is undefined
++WARNING: _getPartner@resource://gre/modules/TelemetryEnvironment.sys.mjs:1523:5
++EnvironmentCache@resource://gre/modules/TelemetryEnvironment.sys.mjs:595:19
++getGlobal@resource://gre/modules/TelemetryEnvironment.sys.mjs:90:26
++shutdown@resource://gre/modules/TelemetryEnvironment.sys.mjs:172:12
++_cleanupOnShutdown@resource://gre/modules/TelemetryControllerParent.sys.mjs:901:33
++shutdown/<@resource://gre/modules/TelemetryControllerParent.sys.mjs:960:24
++observe@resource://gre/modules/AsyncShutdown.sys.mjs:588:17
++
++WARNING: A blocker encountered an error while we were waiting.
++          Blocker:  Waiting for ping task
++          Phase: TelemetryController: Waiting for pending ping activity
++          State: (none)
++WARNING: TypeError: can't access property "set", Glean.gleanDistribution.ext is undefined
++WARNING: _getPartner@resource://gre/modules/TelemetryEnvironment.sys.mjs:1523:5
++EnvironmentCache@resource://gre/modules/TelemetryEnvironment.sys.mjs:595:19
++getGlobal@resource://gre/modules/TelemetryEnvironment.sys.mjs:90:26
++get currentEnvironment@resource://gre/modules/TelemetryEnvironment.sys.mjs:97:12
++assemblePing@resource://gre/modules/TelemetryControllerParent.sys.mjs:416:1
++_submitPingLogic@resource://gre/modules/TelemetryControllerParent.sys.mjs:479:25
++observe@resource://gre/modules/AsyncShutdown.sys.mjs:588:17
++
++JavaScript error: resource://gre/modules/TelemetryEnvironment.sys.mjs, line 1523: TypeError: can't access property "set", Glean.gleanDistribution.ext is undefined
++JavaScript error: resource://gre/modules/TelemetryEnvironment.sys.mjs, line 1523: TypeError: can't access property "set", Glean.gleanDistribution.ext is undefined
++JavaScript error: resource://gre/modules/TelemetryEnvironment.sys.mjs, line 1523: TypeError: can't access property "set", Glean.gleanDistribution.ext is undefined
 diff --git a/startupcache/moz.build b/startupcache/moz.build
 index 53b699a64a..b3236098cc 100644
 --- a/startupcache/moz.build
@@ -40769,7 +41841,7 @@ index e0bc863621..83881136c0 100644
      let result = null;
      try {
 diff --git a/toolkit/components/nimbus/lib/TargetingContextRecorder.sys.mjs b/toolkit/components/nimbus/lib/TargetingContextRecorder.sys.mjs
-index 7859dcc6ca..0be891a838 100644
+index 7859dcc6ca..766282fcd5 100644
 --- a/toolkit/components/nimbus/lib/TargetingContextRecorder.sys.mjs
 +++ b/toolkit/components/nimbus/lib/TargetingContextRecorder.sys.mjs
 @@ -5,14 +5,11 @@
@@ -40788,7 +41860,17 @@ index 7859dcc6ca..0be891a838 100644
  });
  
  const { PREF_INVALID, PREF_STRING, PREF_INT, PREF_BOOL } = Ci.nsIPrefBranch;
-@@ -158,7 +155,6 @@ export const ATTRIBUTE_TRANSFORMS = Object.freeze({
+@@ -128,9 +125,6 @@ export const ATTRIBUTE_TRANSFORMS = Object.freeze({
+   allowedNotificationOrigins: typeAssertions.quantity,
+   archBits: typeAssertions.quantity,
+   attributionData: pick("medium", "source", "ua"),
+-  browserSettings: pickWith({
+-    update: pick("channel"),
+-  }),
+   buildId: typeAssertions.integer,
+   currentDate: typeAssertions.date,
+   defaultPDFHandler: pick("knownBrowser", "registered"),
+@@ -158,7 +152,6 @@ export const ATTRIBUTE_TRANSFORMS = Object.freeze({
    launchOnLoginEnabled: typeAssertions.boolean,
    locale: typeAssertions.string,
    memoryMB: typeAssertions.quantity,
@@ -40796,7 +41878,7 @@ index 7859dcc6ca..0be891a838 100644
    newtabSettings: pick("isCustomUrl", "isDefault", "isWebExt"),
    os: pick(
      "isLinux",
-@@ -227,9 +223,6 @@ export function normalizeAttributeName(attr) {
+@@ -227,9 +220,6 @@ export function normalizeAttributeName(attr) {
   */
  export const PREFS = Object.freeze({
    "browser.ai.control.default": PREF_STRING,
@@ -40806,7 +41888,7 @@ index 7859dcc6ca..0be891a838 100644
    "browser.newtabpage.activity-stream.feeds.section.highlights": PREF_BOOL,
    "browser.newtabpage.activity-stream.feeds.section.topstories": PREF_BOOL,
    "browser.newtabpage.activity-stream.feeds.topsites": PREF_BOOL,
-@@ -246,7 +239,6 @@ export const PREFS = Object.freeze({
+@@ -246,7 +236,6 @@ export const PREFS = Object.freeze({
    "media.videocontrols.picture-in-picture.enabled": PREF_BOOL,
    "media.videocontrols.picture-in-picture.video-toggle.enabled": PREF_BOOL,
    "media.videocontrols.picture-in-picture.video-toggle.has-used": PREF_BOOL,
@@ -40814,7 +41896,7 @@ index 7859dcc6ca..0be891a838 100644
    "network.trr.mode": PREF_INT,
    "nimbus.qa.pref-1": PREF_STRING,
    "nimbus.qa.pref-2": PREF_STRING,
-@@ -255,7 +247,6 @@ export const PREFS = Object.freeze({
+@@ -255,7 +244,6 @@ export const PREFS = Object.freeze({
    "termsofuse.acceptedVersion": PREF_INT,
    "termsofuse.bypassNotification": PREF_BOOL,
    "termsofuse.firstAcceptedDate": PREF_STRING,
@@ -40822,7 +41904,7 @@ index 7859dcc6ca..0be891a838 100644
  });
  
  /**
-@@ -370,12 +361,9 @@ function recordPrefValues() {
+@@ -370,12 +358,9 @@ function recordPrefValues() {
   * `nimbusTelemetry` feature to debug evaluation failures.
   */
  async function recordTargetingContextAttributes() {
@@ -42706,6 +43788,24 @@ index 61c0346543..5715f31d1a 100644
  
  EXTRA_JS_MODULES += ["TaskScheduler.sys.mjs"]
  
+diff --git a/toolkit/components/telemetry/app/TelemetryEnvironment.sys.mjs b/toolkit/components/telemetry/app/TelemetryEnvironment.sys.mjs
+index 4cc2cc59f1..dbeb85a2d1 100644
+--- a/toolkit/components/telemetry/app/TelemetryEnvironment.sys.mjs
++++ b/toolkit/components/telemetry/app/TelemetryEnvironment.sys.mjs
+@@ -1520,13 +1520,6 @@ EnvironmentCache.prototype = {
+     partnerData.partnerNames = partnerBranch.getChildList("");
+ 
+     Services.fog.updateDistribution(partnerData.distributionId);
+-    Glean.gleanDistribution.ext.set({
+-      distributionVersion: partnerData.distributionVersion,
+-      partnerId: partnerData.partnerId,
+-      distributor: partnerData.distributor,
+-      distributorChannel: partnerData.distributorChannel,
+-      partnerNames: partnerData.partnerNames,
+-    });
+ 
+     return partnerData;
+   },
 diff --git a/toolkit/components/telemetry/app/TelemetryReportingPolicy.sys.mjs b/toolkit/components/telemetry/app/TelemetryReportingPolicy.sys.mjs
 index 58d7351c6a..e6f29926fa 100644
 --- a/toolkit/components/telemetry/app/TelemetryReportingPolicy.sys.mjs
@@ -158484,6 +159584,30 @@ index 7013af33e2..3300e599af 100644
    }
  
    list.setSections(sections);
+diff --git a/toolkit/mozapps/extensions/extensions.manifest b/toolkit/mozapps/extensions/extensions.manifest
+index abb82cae6e..a3c206ddd7 100644
+--- a/toolkit/mozapps/extensions/extensions.manifest
++++ b/toolkit/mozapps/extensions/extensions.manifest
+@@ -6,7 +6,6 @@ category update-timer addonManager @mozilla.org/addons/integration;1,getService,
+ #ifndef MOZ_THUNDERBIRD
+ #ifndef MOZ_WIDGET_ANDROID
+ category addon-provider-module GMPProvider resource://gre/modules/addons/GMPProvider.sys.mjs
+-category addon-provider-module ModelHubProvider resource://gre/modules/addons/ModelHubProvider.sys.mjs
+ category addon-provider-module SitePermsAddonProvider resource://gre/modules/addons/SitePermsAddonProvider.sys.mjs
+ #endif
+ #endif
+diff --git a/toolkit/mozapps/extensions/internal/moz.build b/toolkit/mozapps/extensions/internal/moz.build
+index 2d89b848c5..138697a3b9 100644
+--- a/toolkit/mozapps/extensions/internal/moz.build
++++ b/toolkit/mozapps/extensions/internal/moz.build
+@@ -19,7 +19,6 @@ EXTRA_JS_MODULES.addons += [
+ if CONFIG["MOZ_WIDGET_TOOLKIT"] != "android":
+     EXTRA_JS_MODULES.addons += [
+         "GMPProvider.sys.mjs",
+-        "ModelHubProvider.sys.mjs",
+         ## TODO consider extending it to mobile builds too (See Bug 1790084).
+         "SitePermsAddonProvider.sys.mjs",
+     ]
 diff --git a/toolkit/mozapps/extensions/moz.build b/toolkit/mozapps/extensions/moz.build
 index 8d28e75337..551f061e18 100644
 --- a/toolkit/mozapps/extensions/moz.build
