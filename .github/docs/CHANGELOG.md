@@ -140,3 +140,8 @@ Every change is recorded here.
   now true in every build. The first installed release (nightly-13, an official-style build) showed a gray
   bar under the pill; the likely cause is the terms-of-use or data-reporting notice, which local
   non-official builds hide by default. Not verified: only a full official-style build reproduces it.
+- Startup errors cleared in a real window (remaining ones come only from the artifact build's prebuilt C++):
+  extensions-button and app-menu-button code now tolerate the missing buttons, removed the DevTools socket
+  check from the remote-control cue, the install attribution lookup in Nimbus targeting, and the migration
+  module lookups in profile code. Telemetry still tries to read attribution inside a try/catch, which only
+  logs "Missing chrome or resource URL".
