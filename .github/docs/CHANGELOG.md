@@ -92,3 +92,6 @@ Every change is recorded here.
   extensions toolbar buttons are removed from the markup (the account and downloads entry points come
   back through the context menu and config file). Still using one temporary CSS rule to hide the tab
   strip. Not done yet: shrink on scroll, remove the tab strip in code.
+- Dynamic action slot (`gCanfaAction`): the bookmark star at the right end of the pill turns into a
+  Download button when a download finishes (tested in a real window with an HTTP download saved straight
+  to the configured folder), and goes back after 15 seconds or on click. More states planned (see SPEC).

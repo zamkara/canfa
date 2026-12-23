@@ -2320,7 +2320,7 @@ index 89aef99481..129ff3d7ee 100644
      const rightCommand = this._getCommand(aEvent, ["swipe", "right"]);
  
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e..47b4cf45ac 100644
+index 0463fafb8e..943ad15818 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
 @@ -171,7 +171,7 @@ var gBrowserInit = {
@@ -2390,7 +2390,16 @@ index 0463fafb8e..47b4cf45ac 100644
        // adjust browser UI for popups
        gURLBar.readOnly = true;
      }
-@@ -553,7 +525,6 @@ var gBrowserInit = {
+@@ -507,6 +479,8 @@ var gBrowserInit = {
+ 
+     this._cancelDelayedStartup();
+ 
++    gCanfaAction.init();
++
+     gBrowser.addEventListener(
+       "PermissionStateChange",
+       function () {
+@@ -553,7 +527,6 @@ var gBrowserInit = {
      Services.obs.addObserver(gXPInstallObserver, "addon-install-confirmation");
      Services.obs.addObserver(gKeywordURIFixup, "keyword-uri-fixup");
      Services.obs.addObserver(gLocaleChangeObserver, "intl:app-locales-changed");
@@ -2398,7 +2407,7 @@ index 0463fafb8e..47b4cf45ac 100644
      Services.obs.addObserver(
        this._translationsEnabledStateObserver,
        "translations:enabled-state-changed"
-@@ -591,7 +562,6 @@ var gBrowserInit = {
+@@ -591,7 +564,6 @@ var gBrowserInit = {
      // Setup click-and-hold gestures access to the session history
      // menus if global click-and-hold isn't turned on
      if (!Services.prefs.getBoolPref("ui.click_hold_context_menus", false)) {
@@ -2406,7 +2415,7 @@ index 0463fafb8e..47b4cf45ac 100644
      }
  
      function initBackForwardButtonTooltip(
-@@ -1142,11 +1112,6 @@ var gBrowserInit = {
+@@ -1142,11 +1114,6 @@ var gBrowserInit = {
        gBrowser.removeTabsProgressListener(window.TabsProgressListener);
      } catch (ex) {}
  
@@ -2537,7 +2546,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..4da4b0f526 100644
+index e9b2b7de7a..7a383ee25f 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -2580,6 +2589,72 @@ index e9b2b7de7a..4da4b0f526 100644
      );
    },
  
+@@ -2461,3 +2446,65 @@ var BookmarkingUI = {
+     return otherBookmarksButton;
+   },
+ };
++
++/**
++ * Canfa: the button at the right end of the address bar is one slot whose
++ * action follows the situation. It is the bookmark star by default; for now it
++ * becomes a Download button for a few seconds after a download finishes.
++ */
++var gCanfaAction = {
++  _state: "bookmark",
++  _download: null,
++  _timer: null,
++
++  get box() {
++    return document.getElementById("star-button-box");
++  },
++
++  async init() {
++    this.box.addEventListener("click", this, true);
++    let { Downloads } = ChromeUtils.importESModule(
++      "resource://gre/modules/Downloads.sys.mjs"
++    );
++    let list = await Downloads.getList(Downloads.ALL);
++    list.addView({
++      onDownloadChanged: download => {
++        if (download.succeeded && !download.canfaSeen) {
++          download.canfaSeen = true;
++          this.show("download", download);
++        }
++      },
++    });
++  },
++
++  show(state, data) {
++    clearTimeout(this._timer);
++    this._state = state;
++    this._download = data;
++    let box = this.box;
++    box.setAttribute("canfa-action", state);
++    box.hidden = false;
++    box.setAttribute("tooltiptext", state == "download" ? "Open download" : "");
++    this._timer = setTimeout(() => this.reset(), 15000);
++  },
++
++  reset() {
++    clearTimeout(this._timer);
++    this._state = "bookmark";
++    this._download = null;
++    this.box.removeAttribute("canfa-action");
++    this.box.removeAttribute("tooltiptext");
++    BookmarkingUI.updateBookmarkPageMenuItem?.();
++  },
++
++  handleEvent(event) {
++    if (this._state == "bookmark" || event.button != 0) {
++      return;
++    }
++    event.stopPropagation();
++    event.preventDefault();
++    let download = this._download;
++    this.reset();
++    download?.launch().catch(() => {});
++  },
++};
 diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
 index 0b1d9fb110..68ff4644c4 100644
 --- a/browser/base/content/browser-sets.inc.xhtml
@@ -3762,7 +3837,7 @@ index a4bc1cc573..d710520739 100644
 -  },
 -};
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..d7a17e5178 100644
+index 32d6987b65..e2d5995e88 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -1,6 +1,5 @@
@@ -3798,11 +3873,12 @@ index 32d6987b65..d7a17e5178 100644
    "UpdateUtils",
    "URILoadingHelper",
    "UrlbarPrefs",
-@@ -167,14 +162,13 @@
+@@ -167,14 +162,14 @@
    "BrowserAddonUI",
    "gExtensionsNotifications",
    "gUnifiedExtensions",
 +  "gCanfaExtensions",
++  "gCanfaAction",
    "gXPInstallObserver",
    "CustomizationHandler",
    "PointerLock",
@@ -30860,6 +30936,20 @@ index f370d81d8a..1576441dcd 100644
  .dialogTitleBar {
    padding: 0.4em 0.2em;
    border-block-end: 1px solid var(--border-color);
+diff --git a/browser/themes/shared/star-button.css b/browser/themes/shared/star-button.css
+index 5fee24eedf..826b93bbe2 100644
+--- a/browser/themes/shared/star-button.css
++++ b/browser/themes/shared/star-button.css
+@@ -131,3 +131,9 @@
+     opacity: 1;
+   }
+ }
++
++/* Canfa: the slot switches function with the situation. */
++#star-button-box[canfa-action="download"] #star-button {
++  list-style-image: url("chrome://browser/skin/downloads/downloads.svg");
++  fill: var(--toolbarbutton-icon-fill-attention);
++}
 diff --git a/browser/themes/shared/tabbrowser/content-area.css b/browser/themes/shared/tabbrowser/content-area.css
 index 6277f770b6..79278a51e7 100644
 --- a/browser/themes/shared/tabbrowser/content-area.css

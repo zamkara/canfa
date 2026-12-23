@@ -29,6 +29,10 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
   (like Dynamic Island). Full size at the top of a page, shrinks when scrolling down.
   In an empty window the pill sits at the top.
   Assumption: it expands again at the top of the page, on click, or with Ctrl+L.
+- The button at the right end of the pill is one **dynamic slot**: the bookmark star by default, and it
+  changes with the situation. Done: it becomes a Download button after a download finishes (click opens
+  the file; reverts after 15 seconds). Planned states, each only while relevant: reader mode available,
+  media playing (mute), picture-in-picture, blocked popup or permission request, password save prompt.
 - Colors and background come from the active Omarchy theme.
 - Context menu: contextual items only (Back, Reload, Copy, Paste, open link in new window, save image),
   Passwords, and Extensions > list of extensions (popup opens near the cursor).
