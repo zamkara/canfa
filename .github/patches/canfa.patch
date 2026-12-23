@@ -377,10 +377,10 @@ index 4a7bac56a2..21d756f941 100644
  
 diff --git a/browser/actors/CanfaScrollChild.sys.mjs b/browser/actors/CanfaScrollChild.sys.mjs
 new file mode 100644
-index 0000000000..0d2543c172
+index 0000000000..33f7341660
 --- /dev/null
 +++ b/browser/actors/CanfaScrollChild.sys.mjs
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,70 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -394,6 +394,7 @@ index 0000000000..0d2543c172
 +  #lastY = 0;
 +  #lastColor = undefined;
 +  #timer = 0;
++  #polling = false;
 +
 +  // The strip behind the pill takes the color of whatever sits right under it.
 +  #sendColor() {
@@ -427,8 +428,9 @@ index 0000000000..0d2543c172
 +    if (event.type == "DOMContentLoaded" || event.type == "load") {
 +      if (event.target == this.document) {
 +        this.#sendColor();
-+        for (let ms of [600, 2000, 5000]) {
-+          this.contentWindow.setTimeout(() => this.#sendColor(), ms);
++        if (!this.#polling) {
++          this.#polling = true;
++          this.contentWindow.setInterval(() => this.#sendColor(), 1000);
 +        }
 +      }
 +      return;
