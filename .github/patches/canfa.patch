@@ -375,6 +375,60 @@ index 4a7bac56a2..21d756f941 100644
      }
    }
  
+diff --git a/browser/actors/CanfaScrollChild.sys.mjs b/browser/actors/CanfaScrollChild.sys.mjs
+new file mode 100644
+index 0000000000..3b360d26fc
+--- /dev/null
++++ b/browser/actors/CanfaScrollChild.sys.mjs
+@@ -0,0 +1,22 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++/**
++ * Canfa: reports to the browser window whether the page is scrolled away from
++ * its top, so the address bar pill can shrink while reading.
++ */
++export class CanfaScrollChild extends JSWindowActorChild {
++  #scrolled = false;
++
++  handleEvent(event) {
++    if (event.type != "scroll" || event.target != this.document) {
++      return;
++    }
++    let scrolled = this.contentWindow.scrollY > 40;
++    if (scrolled != this.#scrolled) {
++      this.#scrolled = scrolled;
++      this.sendAsyncMessage("CanfaScroll:State", { scrolled });
++    }
++  }
++}
+diff --git a/browser/actors/CanfaScrollParent.sys.mjs b/browser/actors/CanfaScrollParent.sys.mjs
+new file mode 100644
+index 0000000000..d148db2f99
+--- /dev/null
++++ b/browser/actors/CanfaScrollParent.sys.mjs
+@@ -0,0 +1,20 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++export class CanfaScrollParent extends JSWindowActorParent {
++  receiveMessage(message) {
++    if (message.name != "CanfaScroll:State") {
++      return;
++    }
++    let bc = this.browsingContext;
++    let win = bc.topChromeWindow;
++    if (!win || win.gBrowser?.selectedBrowser.browsingContext != bc.top) {
++      return;
++    }
++    win.document.documentElement.toggleAttribute(
++      "canfa-scrolled",
++      message.data.scrolled
++    );
++  }
++}
 diff --git a/browser/actors/PromptParent.sys.mjs b/browser/actors/PromptParent.sys.mjs
 index 7f46aec59a..02840536e3 100644
 --- a/browser/actors/PromptParent.sys.mjs
@@ -555,7 +609,7 @@ index e70c192d14..61ed66431d 100644
 -  return notification;
 -}
 diff --git a/browser/actors/moz.build b/browser/actors/moz.build
-index 04f4e98640..d4d6ded3e5 100644
+index 04f4e98640..8b27478e09 100644
 --- a/browser/actors/moz.build
 +++ b/browser/actors/moz.build
 @@ -71,9 +71,6 @@ with Files("PromptParent.sys.mjs"):
@@ -568,7 +622,16 @@ index 04f4e98640..d4d6ded3e5 100644
  with Files("SearchSERPTelemetry*.sys.mjs"):
      BUG_COMPONENT = ("Firefox", "Search")
  
-@@ -132,7 +129,6 @@ FINAL_TARGET_FILES.actors += [
+@@ -104,6 +101,8 @@ FINAL_TARGET_FILES.actors += [
+     "BlockedSiteParent.sys.mjs",
+     "BrowserProcessChild.sys.mjs",
+     "BrowserTabChild.sys.mjs",
++    "CanfaScrollChild.sys.mjs",
++    "CanfaScrollParent.sys.mjs",
+     "ClickHandlerChild.sys.mjs",
+     "ClickHandlerParent.sys.mjs",
+     "ContentSearchChild.sys.mjs",
+@@ -132,7 +131,6 @@ FINAL_TARGET_FILES.actors += [
      "PromptParent.sys.mjs",
      "RefreshBlockerChild.sys.mjs",
      "RefreshBlockerParent.sys.mjs",
@@ -576,7 +639,7 @@ index 04f4e98640..d4d6ded3e5 100644
      "SearchSERPTelemetryChild.sys.mjs",
      "SearchSERPTelemetryParent.sys.mjs",
      "SpeechDispatcherChild.sys.mjs",
-@@ -144,6 +140,3 @@ FINAL_TARGET_FILES.actors += [
+@@ -144,6 +142,3 @@ FINAL_TARGET_FILES.actors += [
      "WebRTCParent.sys.mjs",
  ]
  
@@ -8132,7 +8195,7 @@ index afa6a6f9f3..791ba1ff93 100644
    /**
     * Open preferences even if there are no open windows.
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
-index afb228c91a..c8d1f9986d 100644
+index afb228c91a..45b8ec535a 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
 @@ -34,15 +34,6 @@ let JSPROCESSACTORS = {
@@ -8151,31 +8214,36 @@ index afb228c91a..c8d1f9986d 100644
    RefreshBlockerObserver: {
      child: {
        esModuleURI: "resource:///actors/RefreshBlockerChild.sys.mjs",
-@@ -79,23 +70,6 @@ let JSPROCESSACTORS = {
+@@ -79,21 +70,19 @@ let JSPROCESSACTORS = {
   * available at https://source.firefox.dev/docs/dom/ipc/jsactors.html
   */
  let JSWINDOWACTORS = {
 -  Megalist: {
--    parent: {
++  CanfaScroll: {
+     parent: {
 -      esModuleURI: "resource://gre/actors/MegalistParent.sys.mjs",
--    },
--    child: {
++      esModuleURI: "resource:///actors/CanfaScrollParent.sys.mjs",
+     },
+     child: {
 -      esModuleURI: "resource://gre/actors/MegalistChild.sys.mjs",
--      events: {
++      esModuleURI: "resource:///actors/CanfaScrollChild.sys.mjs",
+       events: {
 -        DOMContentLoaded: {},
--      },
--    },
++        scroll: { capture: true },
+       },
+     },
 -    includeChrome: true,
 -    matches: ["chrome://global/content/megalist/megalist.html"],
 -    allFrames: true,
 -    enablePreference: "browser.contextual-password-manager.enabled",
 -    remoteTypes: ["parent"],
--  },
--
++    matches: ["http://*/*", "https://*/*", "file:///*"],
++    allFrames: false,
++    safeForUntrustedWebProcess: true,
+   },
+ 
    AboutLogins: {
-     parent: {
-       esModuleURI:
-@@ -130,22 +104,6 @@ let JSWINDOWACTORS = {
+@@ -130,22 +119,6 @@ let JSWINDOWACTORS = {
      remoteTypes: ["privilegedabout"],
    },
  
@@ -8198,7 +8266,7 @@ index afb228c91a..c8d1f9986d 100644
    AboutPrivateBrowsing: {
      parent: {
        esModuleURI: "resource:///actors/AboutPrivateBrowsingParent.sys.mjs",
-@@ -211,186 +169,10 @@ let JSWINDOWACTORS = {
+@@ -211,186 +184,10 @@ let JSWINDOWACTORS = {
      remoteTypes: ["parent"],
    },
  
@@ -8385,7 +8453,7 @@ index afb228c91a..c8d1f9986d 100644
  
    BlockedSite: {
      parent: {
-@@ -417,35 +199,6 @@ let JSWINDOWACTORS = {
+@@ -417,35 +214,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8421,7 +8489,7 @@ index afb228c91a..c8d1f9986d 100644
    ClickHandler: {
      parent: {
        esModuleURI: "resource:///actors/ClickHandlerParent.sys.mjs",
-@@ -495,7 +248,6 @@ let JSWINDOWACTORS = {
+@@ -495,7 +263,6 @@ let JSWINDOWACTORS = {
      },
      matches: [
        "about:home",
@@ -8429,7 +8497,7 @@ index afb228c91a..c8d1f9986d 100644
        "about:newtab",
        "about:privatebrowsing",
        "about:test-about-content-search-ui",
-@@ -519,21 +271,6 @@ let JSWINDOWACTORS = {
+@@ -519,21 +286,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8451,7 +8519,7 @@ index afb228c91a..c8d1f9986d 100644
  
    CustomKeys: {
      parent: {
-@@ -623,63 +360,6 @@ let JSWINDOWACTORS = {
+@@ -623,63 +375,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8515,7 +8583,7 @@ index afb228c91a..c8d1f9986d 100644
    LightweightTheme: {
      child: {
        esModuleURI: "resource:///actors/LightweightThemeChild.sys.mjs",
-@@ -691,25 +371,12 @@ let JSWINDOWACTORS = {
+@@ -691,25 +386,12 @@ let JSWINDOWACTORS = {
      includeChrome: true,
      allFrames: true,
      matches: [
@@ -8541,7 +8609,7 @@ index afb228c91a..c8d1f9986d 100644
      ],
      remoteTypes: ["parent", "privilegedabout"],
    },
-@@ -735,34 +402,6 @@ let JSWINDOWACTORS = {
+@@ -735,34 +417,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8576,7 +8644,7 @@ index afb228c91a..c8d1f9986d 100644
    PageInfo: {
      child: {
        esModuleURI: "resource:///actors/PageInfoChild.sys.mjs",
-@@ -872,7 +511,6 @@ let JSWINDOWACTORS = {
+@@ -872,7 +526,6 @@ let JSWINDOWACTORS = {
        "about:newprofile",
        "about:newtab",
        "about:home",
@@ -8584,7 +8652,7 @@ index afb228c91a..c8d1f9986d 100644
      ],
      remoteTypes: ["privilegedabout"],
    },
-@@ -899,43 +537,6 @@ let JSWINDOWACTORS = {
+@@ -899,43 +552,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8628,7 +8696,7 @@ index afb228c91a..c8d1f9986d 100644
    AboutStudies: {
      parent: {
        esModuleURI:
-@@ -954,74 +555,7 @@ let JSWINDOWACTORS = {
+@@ -954,74 +570,7 @@ let JSWINDOWACTORS = {
      remoteTypes: ["privilegedabout"],
    },
  
@@ -8703,7 +8771,7 @@ index afb228c91a..c8d1f9986d 100644
  
    SpeechDispatcher: {
      parent: {
-@@ -1038,28 +572,6 @@ let JSWINDOWACTORS = {
+@@ -1038,28 +587,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8732,7 +8800,7 @@ index afb228c91a..c8d1f9986d 100644
    SwitchDocumentDirection: {
      child: {
        esModuleURI: "resource:///actors/SwitchDocumentDirectionChild.sys.mjs",
-@@ -1069,22 +581,6 @@ let JSWINDOWACTORS = {
+@@ -1069,22 +596,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -30299,10 +30367,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..f247ec42ab 100644
+index 89c5baa957..89de5f810d 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,41 @@
+@@ -331,3 +331,50 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -30343,6 +30411,15 @@ index 89c5baa957..f247ec42ab 100644
 +  flex: none !important;
 +  width: min(640px, 70vw);
 +  margin-inline: auto !important;
++}
++
++/* Canfa: the pill shrinks while the page is scrolled and expands again on focus. */
++#urlbar-container {
++  transition: width 180ms ease;
++}
++
++:root[canfa-scrolled] #urlbar-container:not(:focus-within) {
++  width: 260px;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644

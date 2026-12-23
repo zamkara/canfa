@@ -101,3 +101,7 @@ Every change is recorded here.
   that script, removed the DevTools lines from `package-manifest.in`, removed the `langpack` call from
   `browser/installer/Makefile.in`. A local full build now takes about 26 minutes on the dev machine and
   packages to a 97 MB tarball (x86_64).
+- Pill shrinks while the page is scrolled: new `CanfaScroll` window actor (child reports scroll position,
+  parent sets `canfa-scrolled` on the window), CSS transition on `#urlbar-container`. Pitfalls found: window
+  actors for web content need `safeForUntrustedWebProcess: true`, and the parent finds its window through
+  `browsingContext.topChromeWindow`.

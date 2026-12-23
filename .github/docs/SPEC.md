@@ -33,6 +33,8 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
   changes with the situation. Done: it becomes a Download button after a download finishes (click opens
   the file; reverts after 15 seconds). Planned states, each only while relevant: reader mode available,
   media playing (mute), picture-in-picture, blocked popup or permission request, password save prompt.
+- The pill shrinks (660 px to 260 px) while the page is scrolled and expands when focused (done, via the
+  `CanfaScroll` window actor setting a `canfa-scrolled` attribute on the window).
 - Colors and background come from the active Omarchy theme.
 - Context menu: contextual items only (Back, Reload, Copy, Paste, open link in new window, save image),
   Passwords, and Extensions > list of extensions (popup opens near the cursor).
