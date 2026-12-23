@@ -2672,7 +2672,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..883808d2c4 100644
+index e9b2b7de7a..b42f66d397 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -2715,7 +2715,7 @@ index e9b2b7de7a..883808d2c4 100644
      );
    },
  
-@@ -2461,3 +2446,304 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,311 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -2927,8 +2927,12 @@ index e9b2b7de7a..883808d2c4 100644
 +        let visible = bar().hasAttribute("canfa-hover");
 +        this._show = setTimeout(
 +          () => {
-+            bar().setAttribute("canfa-hover", url);
++            if (gURLBar.focused) {
++              return;
++            }
++            bar().setAttribute("canfa-hover", "true");
 +            root.setAttribute("canfa-hover", "true");
++            gURLBar.inputField.value = url;
 +          },
 +          visible ? 120 : 350
 +        );
@@ -2937,7 +2941,10 @@ index e9b2b7de7a..883808d2c4 100644
 +        clearTimeout(this._hide);
 +        // Keep the label a moment after the pointer leaves.
 +        this._hide = setTimeout(() => {
-+          bar().removeAttribute("canfa-hover");
++          if (bar().hasAttribute("canfa-hover")) {
++            bar().removeAttribute("canfa-hover");
++            gURLBar.handleRevert();
++          }
 +          root.removeAttribute("canfa-hover");
 +        }, 500);
 +      }
@@ -30687,10 +30694,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..db412487db 100644
+index 89c5baa957..0e65b99bdd 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,142 @@
+@@ -331,3 +331,119 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -30773,32 +30780,9 @@ index 89c5baa957..db412487db 100644
 +  display: none !important;
 +}
 +
-+@keyframes canfa-hover-in {
-+  from {
-+    opacity: 0;
-+  }
-+}
-+
-+#urlbar[canfa-hover]::before {
-+  animation: canfa-hover-in 150ms ease-out;
-+  content: attr(canfa-hover);
-+  position: absolute;
-+  inset-block: 0;
-+  inset-inline: 0 40%;
-+  z-index: 5;
-+  display: block;
-+  line-height: 38px;
-+  padding-inline: 16px;
-+  border-radius: inherit;
++#urlbar[canfa-hover] #urlbar-input {
 +  color: var(--text-color-deemphasized);
-+  overflow: hidden;
-+  white-space: nowrap;
-+  text-overflow: ellipsis;
-+  pointer-events: none;
-+}
-+
-+#urlbar[canfa-hover] .urlbar-input-container {
-+  visibility: hidden;
++  max-width: 60%;
 +}
 +
 +#canfa-find-prev,
