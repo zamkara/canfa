@@ -26,7 +26,10 @@ case "$ACTION" in
     pkg=$tmp/$(basename "$url")
     curl -fL --progress-bar -o "$pkg" "$url"
     curl -fsSL -o "$tmp/SHA256SUMS" "$sums"
-    (cd "$tmp" && grep " $(basename "$pkg")\$" SHA256SUMS | sed 's|  .*/|  |' | sha256sum -c -)
+    name=$(basename "$pkg")
+    awk -v n="$name" '{ f = $2; sub(".*/", "", f); if (f == n) print $1 "  " n }' "$tmp/SHA256SUMS" > "$tmp/check"
+    [ -s "$tmp/check" ] || { echo "No checksum for $name in SHA256SUMS." >&2; exit 1; }
+    (cd "$tmp" && sha256sum -c check)
     sudo pacman -U --noconfirm "$pkg"
     echo "Canfa installed. Run: canfa"
     ;;

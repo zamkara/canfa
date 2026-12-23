@@ -135,3 +135,4 @@ Every change is recorded here.
   search engine and keybinding all applied. Not yet verified: the keybinding itself and opening the editor
   (no way to send keys to the window here). Note: `Services.search` does not exist in this build; the
   config code imports `SearchService` directly.
+- Fixed install.sh: the checksum lookup did not match because SHA256SUMS lists files as packages/NAME. Verified against the real nightly-13 download: checksum OK. The pacman step still needs a real run.
