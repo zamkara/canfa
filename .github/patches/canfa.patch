@@ -377,10 +377,10 @@ index 4a7bac56a2..21d756f941 100644
  
 diff --git a/browser/actors/CanfaScrollChild.sys.mjs b/browser/actors/CanfaScrollChild.sys.mjs
 new file mode 100644
-index 0000000000..bd83b49803
+index 0000000000..0d2543c172
 --- /dev/null
 +++ b/browser/actors/CanfaScrollChild.sys.mjs
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,68 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -392,12 +392,54 @@ index 0000000000..bd83b49803
 +export class CanfaScrollChild extends JSWindowActorChild {
 +  #hidden = false;
 +  #lastY = 0;
++  #lastColor = undefined;
++  #timer = 0;
++
++  // The strip behind the pill takes the color of whatever sits right under it.
++  #sendColor() {
++    let doc = this.document;
++    let win = this.contentWindow;
++    if (!doc || !win) {
++      return;
++    }
++    let solid = el => {
++      let c = el && win.getComputedStyle(el).backgroundColor;
++      return c && c != "rgba(0, 0, 0, 0)" && c != "transparent" ? c : null;
++    };
++    let color = null;
++    let el = doc.elementFromPoint(win.innerWidth / 2, 2);
++    while (el && !color) {
++      color = solid(el);
++      el = el.parentElement;
++    }
++    // The canvas color is what the page really paints behind everything,
++    // including pages that only declare a color scheme.
++    color ||= win.windowUtils.canvasBackgroundColor || null;
++    color ||= solid(doc.body) || solid(doc.documentElement);
++    color ||= doc.querySelector('meta[name="theme-color"]')?.content || null;
++    if (color != this.#lastColor) {
++      this.#lastColor = color;
++      this.sendAsyncMessage("CanfaScroll:Color", { color });
++    }
++  }
 +
 +  handleEvent(event) {
++    if (event.type == "DOMContentLoaded" || event.type == "load") {
++      if (event.target == this.document) {
++        this.#sendColor();
++        for (let ms of [600, 2000, 5000]) {
++          this.contentWindow.setTimeout(() => this.#sendColor(), ms);
++        }
++      }
++      return;
++    }
 +    if (event.type != "scroll" || event.target != this.document) {
 +      return;
 +    }
-+    let y = this.contentWindow.scrollY;
++    let win = this.contentWindow;
++    win.clearTimeout(this.#timer);
++    this.#timer = win.setTimeout(() => this.#sendColor(), 250);
++    let y = win.scrollY;
 +    // Hide while reading downwards, show again on any upward scroll or at the top.
 +    let hidden = y > 40 && (y > this.#lastY || (this.#hidden && y == this.#lastY));
 +    this.#lastY = y;
@@ -409,21 +451,36 @@ index 0000000000..bd83b49803
 +}
 diff --git a/browser/actors/CanfaScrollParent.sys.mjs b/browser/actors/CanfaScrollParent.sys.mjs
 new file mode 100644
-index 0000000000..d148db2f99
+index 0000000000..0c14278889
 --- /dev/null
 +++ b/browser/actors/CanfaScrollParent.sys.mjs
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,35 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 +
 +export class CanfaScrollParent extends JSWindowActorParent {
 +  receiveMessage(message) {
++    let bc = this.browsingContext;
++    let win = bc.topChromeWindow;
++    if (message.name == "CanfaScroll:Color") {
++      if (win?.gBrowser?.selectedBrowser.browsingContext == bc.top) {
++        let root = win.document.documentElement;
++        // A page with no background of its own shows the browser's default canvas color.
++        let color =
++          message.data.color ||
++          Services.prefs.getStringPref("browser.display.background_color", "");
++        if (color) {
++          root.style.setProperty("--canfa-strip", color);
++        } else {
++          root.style.removeProperty("--canfa-strip");
++        }
++      }
++      return;
++    }
 +    if (message.name != "CanfaScroll:State") {
 +      return;
 +    }
-+    let bc = this.browsingContext;
-+    let win = bc.topChromeWindow;
 +    if (!win || win.gBrowser?.selectedBrowser.browsingContext != bc.top) {
 +      return;
 +    }
@@ -2387,7 +2444,7 @@ index 89aef99481..129ff3d7ee 100644
      const rightCommand = this._getCommand(aEvent, ["swipe", "right"]);
  
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e..53c7f24146 100644
+index 0463fafb8e..c73a46aa8b 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
 @@ -171,7 +171,7 @@ var gBrowserInit = {
@@ -2457,19 +2514,18 @@ index 0463fafb8e..53c7f24146 100644
        // adjust browser UI for popups
        gURLBar.readOnly = true;
      }
-@@ -507,6 +479,11 @@ var gBrowserInit = {
+@@ -507,6 +479,10 @@ var gBrowserInit = {
  
      this._cancelDelayedStartup();
  
 +    gCanfaAction.init();
 +    gCanfaHover.init();
 +    gCanfaTheme.init();
-+    gCanfaPageInset.init();
 +
      gBrowser.addEventListener(
        "PermissionStateChange",
        function () {
-@@ -553,7 +530,6 @@ var gBrowserInit = {
+@@ -553,7 +529,6 @@ var gBrowserInit = {
      Services.obs.addObserver(gXPInstallObserver, "addon-install-confirmation");
      Services.obs.addObserver(gKeywordURIFixup, "keyword-uri-fixup");
      Services.obs.addObserver(gLocaleChangeObserver, "intl:app-locales-changed");
@@ -2477,7 +2533,7 @@ index 0463fafb8e..53c7f24146 100644
      Services.obs.addObserver(
        this._translationsEnabledStateObserver,
        "translations:enabled-state-changed"
-@@ -591,7 +567,6 @@ var gBrowserInit = {
+@@ -591,7 +566,6 @@ var gBrowserInit = {
      // Setup click-and-hold gestures access to the session history
      // menus if global click-and-hold isn't turned on
      if (!Services.prefs.getBoolPref("ui.click_hold_context_menus", false)) {
@@ -2485,7 +2541,7 @@ index 0463fafb8e..53c7f24146 100644
      }
  
      function initBackForwardButtonTooltip(
-@@ -1142,11 +1117,6 @@ var gBrowserInit = {
+@@ -1142,11 +1116,6 @@ var gBrowserInit = {
        gBrowser.removeTabsProgressListener(window.TabsProgressListener);
      } catch (ex) {}
  
@@ -2616,7 +2672,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..a146fd166f 100644
+index e9b2b7de7a..883808d2c4 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -2659,7 +2715,7 @@ index e9b2b7de7a..a146fd166f 100644
      );
    },
  
-@@ -2461,3 +2446,308 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,304 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -2855,16 +2911,35 @@ index e9b2b7de7a..a146fd166f 100644
 + * floating status label in the bottom corner.
 + */
 +var gCanfaHover = {
++  _show: 0,
++  _hide: 0,
++
 +  init() {
++    let bar = () => document.getElementById("urlbar");
++    let root = document.documentElement;
 +    window.addEventListener("OverLink", e => {
 +      let url = e.detail.url || "";
-+      let root = document.documentElement;
 +      if (url && !gCanfaFind.active) {
-+        document.getElementById("urlbar").setAttribute("canfa-hover", url);
-+        root.setAttribute("canfa-hover", "true");
++        // Wait for the pointer to rest on a link, and change quickly once the
++        // label is already showing, so sweeping over links does not flicker.
++        clearTimeout(this._hide);
++        clearTimeout(this._show);
++        let visible = bar().hasAttribute("canfa-hover");
++        this._show = setTimeout(
++          () => {
++            bar().setAttribute("canfa-hover", url);
++            root.setAttribute("canfa-hover", "true");
++          },
++          visible ? 120 : 350
++        );
 +      } else {
-+        document.getElementById("urlbar").removeAttribute("canfa-hover");
-+        root.removeAttribute("canfa-hover");
++        clearTimeout(this._show);
++        clearTimeout(this._hide);
++        // Keep the label a moment after the pointer leaves.
++        this._hide = setTimeout(() => {
++          bar().removeAttribute("canfa-hover");
++          root.removeAttribute("canfa-hover");
++        }, 500);
 +      }
 +    });
 +  },
@@ -2942,29 +3017,6 @@ index e9b2b7de7a..a146fd166f 100644
 +    Services.prefs.setStringPref(pref, c.background);
 +    for (let b of gBrowser.browsers) {
 +      b.style.backgroundColor = c.background;
-+    }
-+  },
-+};
-+
-+/**
-+ * Canfa: every page gets an empty band at its top, painted with the page's own
-+ * background, so content starts below the floating pill instead of under it.
-+ */
-+var gCanfaPageInset = {
-+  init() {
-+    let sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(
-+      Ci.nsIStyleSheetService
-+    );
-+    let uri = Services.io.newURI(
-+      "data:text/css," +
-+        encodeURIComponent(
-+          `@-moz-document url-prefix("http://"), url-prefix("https://"), url-prefix("file://") {
-+            html { padding-top: 58px !important; box-sizing: border-box; }
-+          }`
-+        )
-+    );
-+    if (!sss.sheetRegistered(uri, sss.USER_SHEET)) {
-+      sss.loadAndRegisterSheet(uri, sss.USER_SHEET);
 +    }
 +  },
 +};
@@ -4164,7 +4216,7 @@ index a4bc1cc573..d710520739 100644
 -  },
 -};
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..b4a2b793a7 100644
+index 32d6987b65..d4c7157a63 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -1,6 +1,5 @@
@@ -4200,7 +4252,7 @@ index 32d6987b65..b4a2b793a7 100644
    "UpdateUtils",
    "URILoadingHelper",
    "UrlbarPrefs",
-@@ -167,14 +162,18 @@
+@@ -167,14 +162,17 @@
    "BrowserAddonUI",
    "gExtensionsNotifications",
    "gUnifiedExtensions",
@@ -4209,7 +4261,6 @@ index 32d6987b65..b4a2b793a7 100644
 +  "gCanfaFind",
 +  "gCanfaHover",
 +  "gCanfaTheme",
-+  "gCanfaPageInset",
    "gXPInstallObserver",
    "CustomizationHandler",
    "PointerLock",
@@ -8463,7 +8514,7 @@ index afa6a6f9f3..791ba1ff93 100644
    /**
     * Open preferences even if there are no open windows.
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
-index afb228c91a..45b8ec535a 100644
+index afb228c91a..3aef3485dd 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
 @@ -34,15 +34,6 @@ let JSPROCESSACTORS = {
@@ -8482,7 +8533,7 @@ index afb228c91a..45b8ec535a 100644
    RefreshBlockerObserver: {
      child: {
        esModuleURI: "resource:///actors/RefreshBlockerChild.sys.mjs",
-@@ -79,21 +70,19 @@ let JSPROCESSACTORS = {
+@@ -79,21 +70,21 @@ let JSPROCESSACTORS = {
   * available at https://source.firefox.dev/docs/dom/ipc/jsactors.html
   */
  let JSWINDOWACTORS = {
@@ -8496,8 +8547,9 @@ index afb228c91a..45b8ec535a 100644
 -      esModuleURI: "resource://gre/actors/MegalistChild.sys.mjs",
 +      esModuleURI: "resource:///actors/CanfaScrollChild.sys.mjs",
        events: {
--        DOMContentLoaded: {},
 +        scroll: { capture: true },
+         DOMContentLoaded: {},
++        load: { capture: true },
        },
      },
 -    includeChrome: true,
@@ -8511,7 +8563,7 @@ index afb228c91a..45b8ec535a 100644
    },
  
    AboutLogins: {
-@@ -130,22 +119,6 @@ let JSWINDOWACTORS = {
+@@ -130,22 +121,6 @@ let JSWINDOWACTORS = {
      remoteTypes: ["privilegedabout"],
    },
  
@@ -8534,7 +8586,7 @@ index afb228c91a..45b8ec535a 100644
    AboutPrivateBrowsing: {
      parent: {
        esModuleURI: "resource:///actors/AboutPrivateBrowsingParent.sys.mjs",
-@@ -211,186 +184,10 @@ let JSWINDOWACTORS = {
+@@ -211,186 +186,10 @@ let JSWINDOWACTORS = {
      remoteTypes: ["parent"],
    },
  
@@ -8721,7 +8773,7 @@ index afb228c91a..45b8ec535a 100644
  
    BlockedSite: {
      parent: {
-@@ -417,35 +214,6 @@ let JSWINDOWACTORS = {
+@@ -417,35 +216,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8757,7 +8809,7 @@ index afb228c91a..45b8ec535a 100644
    ClickHandler: {
      parent: {
        esModuleURI: "resource:///actors/ClickHandlerParent.sys.mjs",
-@@ -495,7 +263,6 @@ let JSWINDOWACTORS = {
+@@ -495,7 +265,6 @@ let JSWINDOWACTORS = {
      },
      matches: [
        "about:home",
@@ -8765,7 +8817,7 @@ index afb228c91a..45b8ec535a 100644
        "about:newtab",
        "about:privatebrowsing",
        "about:test-about-content-search-ui",
-@@ -519,21 +286,6 @@ let JSWINDOWACTORS = {
+@@ -519,21 +288,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8787,7 +8839,7 @@ index afb228c91a..45b8ec535a 100644
  
    CustomKeys: {
      parent: {
-@@ -623,63 +375,6 @@ let JSWINDOWACTORS = {
+@@ -623,63 +377,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8851,7 +8903,7 @@ index afb228c91a..45b8ec535a 100644
    LightweightTheme: {
      child: {
        esModuleURI: "resource:///actors/LightweightThemeChild.sys.mjs",
-@@ -691,25 +386,12 @@ let JSWINDOWACTORS = {
+@@ -691,25 +388,12 @@ let JSWINDOWACTORS = {
      includeChrome: true,
      allFrames: true,
      matches: [
@@ -8877,7 +8929,7 @@ index afb228c91a..45b8ec535a 100644
      ],
      remoteTypes: ["parent", "privilegedabout"],
    },
-@@ -735,34 +417,6 @@ let JSWINDOWACTORS = {
+@@ -735,34 +419,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8912,7 +8964,7 @@ index afb228c91a..45b8ec535a 100644
    PageInfo: {
      child: {
        esModuleURI: "resource:///actors/PageInfoChild.sys.mjs",
-@@ -872,7 +526,6 @@ let JSWINDOWACTORS = {
+@@ -872,7 +528,6 @@ let JSWINDOWACTORS = {
        "about:newprofile",
        "about:newtab",
        "about:home",
@@ -8920,7 +8972,7 @@ index afb228c91a..45b8ec535a 100644
      ],
      remoteTypes: ["privilegedabout"],
    },
-@@ -899,43 +552,6 @@ let JSWINDOWACTORS = {
+@@ -899,43 +554,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -8964,7 +9016,7 @@ index afb228c91a..45b8ec535a 100644
    AboutStudies: {
      parent: {
        esModuleURI:
-@@ -954,74 +570,7 @@ let JSWINDOWACTORS = {
+@@ -954,74 +572,7 @@ let JSWINDOWACTORS = {
      remoteTypes: ["privilegedabout"],
    },
  
@@ -9039,7 +9091,7 @@ index afb228c91a..45b8ec535a 100644
  
    SpeechDispatcher: {
      parent: {
-@@ -1038,28 +587,6 @@ let JSWINDOWACTORS = {
+@@ -1038,28 +589,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9068,7 +9120,7 @@ index afb228c91a..45b8ec535a 100644
    SwitchDocumentDirection: {
      child: {
        esModuleURI: "resource:///actors/SwitchDocumentDirectionChild.sys.mjs",
-@@ -1069,22 +596,6 @@ let JSWINDOWACTORS = {
+@@ -1069,22 +598,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -30635,10 +30687,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..47fae9ec8f 100644
+index 89c5baa957..d6e6eef89b 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,117 @@
+@@ -331,3 +331,141 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -30650,15 +30702,15 @@ index 89c5baa957..47fae9ec8f 100644
 +
 +/* Canfa: the address bar is a floating pill over the page. */
 +#navigator-toolbox {
-+  position: absolute;
-+  top: 10px;
-+  inset-inline: 0;
-+  z-index: 100;
-+  background: transparent !important;
++  /* A strip above the page, in the page's own color (set by the CanfaScroll actor). */
++  height: 58px;
++  padding-top: 10px;
++  box-sizing: border-box;
++  background: var(--canfa-strip, var(--canfa-background, Canvas)) !important;
 +  border: none !important;
 +  box-shadow: none !important;
 +  appearance: none !important;
-+  pointer-events: none;
++  transition: background-color 200ms ease;
 +}
 +
 +#nav-bar {
@@ -30721,7 +30773,14 @@ index 89c5baa957..47fae9ec8f 100644
 +  display: none !important;
 +}
 +
++@keyframes canfa-hover-in {
++  from {
++    opacity: 0;
++  }
++}
++
 +#urlbar[canfa-hover]::before {
++  animation: canfa-hover-in 150ms ease-out;
 +  content: attr(canfa-hover);
 +  position: absolute;
 +  inset: 0;
@@ -30755,6 +30814,23 @@ index 89c5baa957..47fae9ec8f 100644
 +#tabbrowser-tabpanels,
 +#tabbrowser-tabbox {
 +  background-color: var(--canfa-background, transparent) !important;
++}
++
++/* Canfa: no separator line between the strip and the page. */
++#navigator-toolbox::after,
++#nav-bar::after,
++#nav-bar::before {
++  display: none !important;
++}
++
++#navigator-toolbox,
++#nav-bar {
++  border-block: none !important;
++  outline: none !important;
++}
++
++:root {
++  --chrome-content-separator-color: transparent !important;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
@@ -31397,9 +31473,18 @@ index 5fee24eedf..826b93bbe2 100644
 +  fill: var(--toolbarbutton-icon-fill-attention);
 +}
 diff --git a/browser/themes/shared/tabbrowser/content-area.css b/browser/themes/shared/tabbrowser/content-area.css
-index 6277f770b6..79278a51e7 100644
+index 6277f770b6..74784d14c8 100644
 --- a/browser/themes/shared/tabbrowser/content-area.css
 +++ b/browser/themes/shared/tabbrowser/content-area.css
+@@ -71,7 +71,7 @@
+ 
+   outline: none;
+   box-shadow: none;
+-  border-block-start: var(--border-width) solid var(--chrome-content-separator-color);
++  border-block-start: none;
+ 
+   /* Fullscreen slides the toolbox off-screen (and DOM fullscreen hides the
+    * chrome outright), so the block-start edge then meets the screen and the
 @@ -82,41 +82,6 @@
      border-block-start: none;
    }

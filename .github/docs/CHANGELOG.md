@@ -117,3 +117,7 @@ Every change is recorded here.
   `@-moz-document` (without the limit it also padded the browser window itself). The empty band shows the
   page's own background, so content starts below the pill. Sticky or fixed site headers still sit at the very
   top of the viewport, so they can pass under the pill while it is visible.
+- Replaced the page padding (broke on sites with fixed headers, e.g. GitHub) with a strip above the page whose
+  color is sampled from the page (`CanfaScroll` child: element under the strip, then `canvasBackgroundColor`,
+  then body/html; `theme-color` meta is last because sites such as GitHub declare a color that differs from
+  what they show). Removed the content-area top border. Link hover is now debounced and faded.
