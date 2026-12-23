@@ -121,3 +121,4 @@ Every change is recorded here.
   color is sampled from the page (`CanfaScroll` child: element under the strip, then `canvasBackgroundColor`,
   then body/html; `theme-color` meta is last because sites such as GitHub declare a color that differs from
   what they show). Removed the content-area top border. Link hover is now debounced and faded.
+- Link hover in the pill uses the secondary tone and is truncated to about 60% of the pill with an ellipsis.
