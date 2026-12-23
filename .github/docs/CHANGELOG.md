@@ -129,3 +129,9 @@ Every change is recorded here.
 - Added `.github/install.sh`: one command to install or update (latest release, SHA256 checked, `pacman -U`)
   and to uninstall (`pacman -Rns`, then removes `~/.config/canfa` and `~/.cache/canfa`). Untested until the
   first release exists. It does not touch `~/.mozilla`, which Firefox may share.
+- Config (`gCanfaConfig`): `~/.config/canfa/config.json` is created with defaults on first run (download folder,
+  search engine, search suggestions, `keybindings.openConfig` = Ctrl+,). It is applied at startup and
+  re-read every 3 seconds when changed. Verified in a real run: file created, download folder, folder mode,
+  search engine and keybinding all applied. Not yet verified: the keybinding itself and opening the editor
+  (no way to send keys to the window here). Note: `Services.search` does not exist in this build; the
+  config code imports `SearchService` directly.

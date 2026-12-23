@@ -2448,7 +2448,7 @@ index 89aef99481..129ff3d7ee 100644
      const rightCommand = this._getCommand(aEvent, ["swipe", "right"]);
  
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e..c73a46aa8b 100644
+index 0463fafb8e..d161dc3bfb 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
 @@ -171,7 +171,7 @@ var gBrowserInit = {
@@ -2518,18 +2518,19 @@ index 0463fafb8e..c73a46aa8b 100644
        // adjust browser UI for popups
        gURLBar.readOnly = true;
      }
-@@ -507,6 +479,10 @@ var gBrowserInit = {
+@@ -507,6 +479,11 @@ var gBrowserInit = {
  
      this._cancelDelayedStartup();
  
 +    gCanfaAction.init();
 +    gCanfaHover.init();
 +    gCanfaTheme.init();
++    gCanfaConfig.init();
 +
      gBrowser.addEventListener(
        "PermissionStateChange",
        function () {
-@@ -553,7 +529,6 @@ var gBrowserInit = {
+@@ -553,7 +530,6 @@ var gBrowserInit = {
      Services.obs.addObserver(gXPInstallObserver, "addon-install-confirmation");
      Services.obs.addObserver(gKeywordURIFixup, "keyword-uri-fixup");
      Services.obs.addObserver(gLocaleChangeObserver, "intl:app-locales-changed");
@@ -2537,7 +2538,7 @@ index 0463fafb8e..c73a46aa8b 100644
      Services.obs.addObserver(
        this._translationsEnabledStateObserver,
        "translations:enabled-state-changed"
-@@ -591,7 +566,6 @@ var gBrowserInit = {
+@@ -591,7 +567,6 @@ var gBrowserInit = {
      // Setup click-and-hold gestures access to the session history
      // menus if global click-and-hold isn't turned on
      if (!Services.prefs.getBoolPref("ui.click_hold_context_menus", false)) {
@@ -2545,7 +2546,7 @@ index 0463fafb8e..c73a46aa8b 100644
      }
  
      function initBackForwardButtonTooltip(
-@@ -1142,11 +1116,6 @@ var gBrowserInit = {
+@@ -1142,11 +1117,6 @@ var gBrowserInit = {
        gBrowser.removeTabsProgressListener(window.TabsProgressListener);
      } catch (ex) {}
  
@@ -2676,7 +2677,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..b42f66d397 100644
+index e9b2b7de7a..f4098572b9 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -2719,7 +2720,7 @@ index e9b2b7de7a..b42f66d397 100644
      );
    },
  
-@@ -2461,3 +2446,311 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,424 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -3029,6 +3030,119 @@ index e9b2b7de7a..b42f66d397 100644
 +    for (let b of gBrowser.browsers) {
 +      b.style.backgroundColor = c.background;
 +    }
++  },
++};
++
++/**
++ * Canfa: the small config file, ~/.config/canfa/config.json.
++ * It is created with defaults on first run, applied at startup and whenever
++ * it changes, and opened in the system editor with the openConfig keybinding.
++ */
++var gCanfaConfig = {
++  _mtime: 0,
++  _keys: {},
++
++  get search() {
++    return ChromeUtils.importESModule(
++      "moz-src:///toolkit/components/search/SearchService.sys.mjs"
++    ).SearchService;
++  },
++
++  get path() {
++    return PathUtils.join(
++      Services.dirsvc.get("Home", Ci.nsIFile).path,
++      ".config",
++      "canfa",
++      "config.json"
++    );
++  },
++
++  get defaults() {
++    return {
++      downloadFolder: Services.dirsvc.get("DfltDwnld", Ci.nsIFile).path,
++      searchEngine: this.search.defaultEngine?.name ?? "Google",
++      searchSuggestions: true,
++      keybindings: { openConfig: "Ctrl+," },
++    };
++  },
++
++  async init() {
++    await this.search.init();
++    if (!(await IOUtils.exists(this.path))) {
++      await IOUtils.makeDirectory(PathUtils.parent(this.path), {
++        createAncestors: true,
++      });
++      await IOUtils.writeUTF8(
++        this.path,
++        JSON.stringify(this.defaults, null, 2) + "\n"
++      );
++    }
++    window.addEventListener("keydown", e => this.onKey(e), true);
++    this.apply();
++    setInterval(() => this.apply(), 3000);
++  },
++
++  async apply() {
++    let config;
++    try {
++      let { lastModified } = await IOUtils.stat(this.path);
++      if (lastModified == this._mtime) {
++        return;
++      }
++      this._mtime = lastModified;
++      config = { ...this.defaults, ...(await IOUtils.readJSON(this.path)) };
++    } catch (e) {
++      return;
++    }
++    Services.prefs.setBoolPref("browser.download.useDownloadDir", true);
++    Services.prefs.setIntPref("browser.download.folderList", 2);
++    Services.prefs.setBoolPref(
++      "browser.download.always_ask_before_handling_new_types",
++      false
++    );
++    Services.prefs.setStringPref("browser.download.dir", config.downloadFolder);
++    Services.prefs.setBoolPref(
++      "browser.search.suggest.enabled",
++      !!config.searchSuggestions
++    );
++    Services.prefs.setBoolPref(
++      "browser.urlbar.suggest.searches",
++      !!config.searchSuggestions
++    );
++    let engine = this.search.getEngineByName(config.searchEngine);
++    if (engine && engine != this.search.defaultEngine) {
++      this.search.setDefault(engine, Ci.nsISearchService.CHANGE_REASON_USER);
++    }
++    this._keys = {};
++    for (let [action, combo] of Object.entries(config.keybindings || {})) {
++      this._keys[action] = String(combo).toLowerCase();
++    }
++  },
++
++  onKey(e) {
++    let combo = [
++      e.ctrlKey && "ctrl",
++      e.altKey && "alt",
++      e.shiftKey && "shift",
++      e.metaKey && "meta",
++      e.key.toLowerCase(),
++    ]
++      .filter(Boolean)
++      .join("+");
++    if (combo == this._keys.openConfig) {
++      e.preventDefault();
++      e.stopPropagation();
++      this.open();
++    }
++  },
++
++  // Opens the file in the system's default editor.
++  open() {
++    let xdg = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
++    xdg.initWithPath("/usr/bin/xdg-open");
++    let proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
++    proc.init(xdg);
++    proc.run(false, [this.path], 1);
 +  },
 +};
 diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
@@ -4227,7 +4341,7 @@ index a4bc1cc573..d710520739 100644
 -  },
 -};
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..d4c7157a63 100644
+index 32d6987b65..54fca67ca2 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -1,6 +1,5 @@
@@ -4263,7 +4377,7 @@ index 32d6987b65..d4c7157a63 100644
    "UpdateUtils",
    "URILoadingHelper",
    "UrlbarPrefs",
-@@ -167,14 +162,17 @@
+@@ -167,14 +162,18 @@
    "BrowserAddonUI",
    "gExtensionsNotifications",
    "gUnifiedExtensions",
@@ -4272,6 +4386,7 @@ index 32d6987b65..d4c7157a63 100644
 +  "gCanfaFind",
 +  "gCanfaHover",
 +  "gCanfaTheme",
++  "gCanfaConfig",
    "gXPInstallObserver",
    "CustomizationHandler",
    "PointerLock",
