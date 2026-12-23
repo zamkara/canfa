@@ -113,3 +113,7 @@ Every change is recorded here.
 - Colors from the system: new `gCanfaTheme` reads the Omarchy `colors.toml` (re-checked every 3 seconds) and
   sets the window, empty-page, pill and panel colors. Rule recorded: no hardcoded colors. Stage 2 (removing
   Firefox's own themes and CSS colors) is planned.
+- Page inset: every http, https and file page gets 58 px of top padding through a user stylesheet limited with
+  `@-moz-document` (without the limit it also padded the browser window itself). The empty band shows the
+  page's own background, so content starts below the pill. Sticky or fixed site headers still sit at the very
+  top of the viewport, so they can pass under the pill while it is visible.

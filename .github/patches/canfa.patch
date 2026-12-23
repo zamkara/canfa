@@ -2387,7 +2387,7 @@ index 89aef99481..129ff3d7ee 100644
      const rightCommand = this._getCommand(aEvent, ["swipe", "right"]);
  
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e..c73a46aa8b 100644
+index 0463fafb8e..53c7f24146 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
 @@ -171,7 +171,7 @@ var gBrowserInit = {
@@ -2457,18 +2457,19 @@ index 0463fafb8e..c73a46aa8b 100644
        // adjust browser UI for popups
        gURLBar.readOnly = true;
      }
-@@ -507,6 +479,10 @@ var gBrowserInit = {
+@@ -507,6 +479,11 @@ var gBrowserInit = {
  
      this._cancelDelayedStartup();
  
 +    gCanfaAction.init();
 +    gCanfaHover.init();
 +    gCanfaTheme.init();
++    gCanfaPageInset.init();
 +
      gBrowser.addEventListener(
        "PermissionStateChange",
        function () {
-@@ -553,7 +529,6 @@ var gBrowserInit = {
+@@ -553,7 +530,6 @@ var gBrowserInit = {
      Services.obs.addObserver(gXPInstallObserver, "addon-install-confirmation");
      Services.obs.addObserver(gKeywordURIFixup, "keyword-uri-fixup");
      Services.obs.addObserver(gLocaleChangeObserver, "intl:app-locales-changed");
@@ -2476,7 +2477,7 @@ index 0463fafb8e..c73a46aa8b 100644
      Services.obs.addObserver(
        this._translationsEnabledStateObserver,
        "translations:enabled-state-changed"
-@@ -591,7 +566,6 @@ var gBrowserInit = {
+@@ -591,7 +567,6 @@ var gBrowserInit = {
      // Setup click-and-hold gestures access to the session history
      // menus if global click-and-hold isn't turned on
      if (!Services.prefs.getBoolPref("ui.click_hold_context_menus", false)) {
@@ -2484,7 +2485,7 @@ index 0463fafb8e..c73a46aa8b 100644
      }
  
      function initBackForwardButtonTooltip(
-@@ -1142,11 +1116,6 @@ var gBrowserInit = {
+@@ -1142,11 +1117,6 @@ var gBrowserInit = {
        gBrowser.removeTabsProgressListener(window.TabsProgressListener);
      } catch (ex) {}
  
@@ -2615,7 +2616,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..e6f36301cc 100644
+index e9b2b7de7a..a146fd166f 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -2658,7 +2659,7 @@ index e9b2b7de7a..e6f36301cc 100644
      );
    },
  
-@@ -2461,3 +2446,285 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,308 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -2941,6 +2942,29 @@ index e9b2b7de7a..e6f36301cc 100644
 +    Services.prefs.setStringPref(pref, c.background);
 +    for (let b of gBrowser.browsers) {
 +      b.style.backgroundColor = c.background;
++    }
++  },
++};
++
++/**
++ * Canfa: every page gets an empty band at its top, painted with the page's own
++ * background, so content starts below the floating pill instead of under it.
++ */
++var gCanfaPageInset = {
++  init() {
++    let sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(
++      Ci.nsIStyleSheetService
++    );
++    let uri = Services.io.newURI(
++      "data:text/css," +
++        encodeURIComponent(
++          `@-moz-document url-prefix("http://"), url-prefix("https://"), url-prefix("file://") {
++            html { padding-top: 58px !important; box-sizing: border-box; }
++          }`
++        )
++    );
++    if (!sss.sheetRegistered(uri, sss.USER_SHEET)) {
++      sss.loadAndRegisterSheet(uri, sss.USER_SHEET);
 +    }
 +  },
 +};
@@ -4140,7 +4164,7 @@ index a4bc1cc573..d710520739 100644
 -  },
 -};
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..d4c7157a63 100644
+index 32d6987b65..b4a2b793a7 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -1,6 +1,5 @@
@@ -4176,7 +4200,7 @@ index 32d6987b65..d4c7157a63 100644
    "UpdateUtils",
    "URILoadingHelper",
    "UrlbarPrefs",
-@@ -167,14 +162,17 @@
+@@ -167,14 +162,18 @@
    "BrowserAddonUI",
    "gExtensionsNotifications",
    "gUnifiedExtensions",
@@ -4185,6 +4209,7 @@ index 32d6987b65..d4c7157a63 100644
 +  "gCanfaFind",
 +  "gCanfaHover",
 +  "gCanfaTheme",
++  "gCanfaPageInset",
    "gXPInstallObserver",
    "CustomizationHandler",
    "PointerLock",
