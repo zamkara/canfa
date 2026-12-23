@@ -30687,10 +30687,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..3c5bec5f77 100644
+index 89c5baa957..db412487db 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,144 @@
+@@ -331,3 +331,142 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -30790,9 +30790,7 @@ index 89c5baa957..3c5bec5f77 100644
 +  line-height: 38px;
 +  padding-inline: 16px;
 +  border-radius: inherit;
-+  /* Secondary, not primary: the same quiet tone as the URL host. */
-+  color: color-mix(in srgb, currentColor 55%, transparent);
-+  font-size: 0.92em;
++  color: var(--text-color-deemphasized);
 +  overflow: hidden;
 +  white-space: nowrap;
 +  text-overflow: ellipsis;

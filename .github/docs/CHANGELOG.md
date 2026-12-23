@@ -122,3 +122,4 @@ Every change is recorded here.
   then body/html; `theme-color` meta is last because sites such as GitHub declare a color that differs from
   what they show). Removed the content-area top border. Link hover is now debounced and faded.
 - Link hover in the pill uses the secondary tone and is truncated to about 60% of the pill with an ellipsis.
+- Hover label uses the default urlbar font size and Firefox's own deemphasized text token; removed my custom size and color mix. Rule for this project: reuse existing Firefox tokens and sizes, do not invent new ones.
