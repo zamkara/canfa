@@ -377,10 +377,10 @@ index 4a7bac56a2..21d756f941 100644
  
 diff --git a/browser/actors/CanfaScrollChild.sys.mjs b/browser/actors/CanfaScrollChild.sys.mjs
 new file mode 100644
-index 0000000000..33f7341660
+index 0000000000..1814b5034c
 --- /dev/null
 +++ b/browser/actors/CanfaScrollChild.sys.mjs
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,72 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -403,21 +403,23 @@ index 0000000000..33f7341660
 +    if (!doc || !win) {
 +      return;
 +    }
-+    let solid = el => {
-+      let c = el && win.getComputedStyle(el).backgroundColor;
-+      return c && c != "rgba(0, 0, 0, 0)" && c != "transparent" ? c : null;
-+    };
++    // Read the pixel the page really paints at its top edge.
 +    let color = null;
-+    let el = doc.elementFromPoint(win.innerWidth / 2, 2);
-+    while (el && !color) {
-+      color = solid(el);
-+      el = el.parentElement;
-+    }
-+    // The canvas color is what the page really paints behind everything,
-+    // including pages that only declare a color scheme.
++    try {
++      let canvas = doc.createElementNS(
++        "http://www.w3.org/1999/xhtml",
++        "canvas"
++      );
++      canvas.width = 1;
++      canvas.height = 1;
++      let ctx = canvas.getContext("2d");
++      ctx.drawWindow(win, Math.floor(win.innerWidth / 2), 0, 1, 1, "rgba(0,0,0,0)");
++      let [r, g, bl, alpha] = ctx.getImageData(0, 0, 1, 1).data;
++      if (alpha) {
++        color = `rgb(${r}, ${g}, ${bl})`;
++      }
++    } catch (e) {}
 +    color ||= win.windowUtils.canvasBackgroundColor || null;
-+    color ||= solid(doc.body) || solid(doc.documentElement);
-+    color ||= doc.querySelector('meta[name="theme-color"]')?.content || null;
 +    if (color != this.#lastColor) {
 +      this.#lastColor = color;
 +      this.sendAsyncMessage("CanfaScroll:Color", { color });

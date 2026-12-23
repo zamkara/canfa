@@ -125,3 +125,4 @@ Every change is recorded here.
 - Hover label uses the default urlbar font size and Firefox's own deemphasized text token; removed my custom size and color mix. Rule for this project: reuse existing Firefox tokens and sizes, do not invent new ones.
 - Hover link now writes the URL into the real address bar input (restored with handleRevert), so font, position and truncation are native; only the secondary text color and a 60% width limit are added. The custom overlay was removed.
 - Strip color is re-read once per second (sent only when it changes) instead of at fixed delays, so pages that restyle late are followed.
+- Strip color now comes from the pixel the page actually paints at its top edge (drawWindow of 1x1 at top center, once per second, sent only on change), with the canvas color as fallback. The earlier element-walk missed sites like Google dark, which paint their background on a sibling element.
