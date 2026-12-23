@@ -39,7 +39,12 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
   puts the pill in find mode with the match count and up/down chevrons in the star slot (Enter and
   Shift+Enter also step, Escape ends); the link under the pointer is shown inside the pill instead of the
   corner label (which is removed). Planned: other bars and popups that follow the same idea.
-- Colors and background come from the active Omarchy theme.
+- **No color is hardcoded in Canfa.** Every color comes from the system: the active Omarchy theme
+  (`~/.local/state/omarchy/current/theme/colors.toml`, re-read live when the theme changes), and system
+  colors when that file is missing. Stage 1 (done): `gCanfaTheme` maps the palette onto the window, empty
+  page, pill and panel variables. Stage 2 (planned): delete Firefox's built-in themes (dark, light,
+  alpenglow, colorways) and sweep the remaining hardcoded colors out of the chrome CSS, verified by a full
+  build and screenshots.
 - Context menu: contextual items only (Back, Reload, Copy, Paste, open link in new window, save image),
   Passwords, and Extensions > list of extensions (popup opens near the cursor).
 - Downloads go straight to the folder set in the config, without a dialog.

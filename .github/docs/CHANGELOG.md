@@ -110,3 +110,6 @@ Every change is recorded here.
 - Find in page now runs in the pill (`gCanfaFind`): Ctrl+F, Ctrl+G, Ctrl+Shift+G; live search, match count,
   up/down chevrons replace the star while finding. Link hover (`OverLink` event) is shown inside the pill
   (`gCanfaHover`) and the corner `#statuspanel` is hidden. Tested in a real window with a scripted trigger.
+- Colors from the system: new `gCanfaTheme` reads the Omarchy `colors.toml` (re-checked every 3 seconds) and
+  sets the window, empty-page, pill and panel colors. Rule recorded: no hardcoded colors. Stage 2 (removing
+  Firefox's own themes and CSS colors) is planned.

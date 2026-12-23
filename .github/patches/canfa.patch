@@ -2387,7 +2387,7 @@ index 89aef99481..129ff3d7ee 100644
      const rightCommand = this._getCommand(aEvent, ["swipe", "right"]);
  
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e..d4ae0442e9 100644
+index 0463fafb8e..c73a46aa8b 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
 @@ -171,7 +171,7 @@ var gBrowserInit = {
@@ -2457,17 +2457,18 @@ index 0463fafb8e..d4ae0442e9 100644
        // adjust browser UI for popups
        gURLBar.readOnly = true;
      }
-@@ -507,6 +479,9 @@ var gBrowserInit = {
+@@ -507,6 +479,10 @@ var gBrowserInit = {
  
      this._cancelDelayedStartup();
  
 +    gCanfaAction.init();
 +    gCanfaHover.init();
++    gCanfaTheme.init();
 +
      gBrowser.addEventListener(
        "PermissionStateChange",
        function () {
-@@ -553,7 +528,6 @@ var gBrowserInit = {
+@@ -553,7 +529,6 @@ var gBrowserInit = {
      Services.obs.addObserver(gXPInstallObserver, "addon-install-confirmation");
      Services.obs.addObserver(gKeywordURIFixup, "keyword-uri-fixup");
      Services.obs.addObserver(gLocaleChangeObserver, "intl:app-locales-changed");
@@ -2475,7 +2476,7 @@ index 0463fafb8e..d4ae0442e9 100644
      Services.obs.addObserver(
        this._translationsEnabledStateObserver,
        "translations:enabled-state-changed"
-@@ -591,7 +565,6 @@ var gBrowserInit = {
+@@ -591,7 +566,6 @@ var gBrowserInit = {
      // Setup click-and-hold gestures access to the session history
      // menus if global click-and-hold isn't turned on
      if (!Services.prefs.getBoolPref("ui.click_hold_context_menus", false)) {
@@ -2483,7 +2484,7 @@ index 0463fafb8e..d4ae0442e9 100644
      }
  
      function initBackForwardButtonTooltip(
-@@ -1142,11 +1115,6 @@ var gBrowserInit = {
+@@ -1142,11 +1116,6 @@ var gBrowserInit = {
        gBrowser.removeTabsProgressListener(window.TabsProgressListener);
      } catch (ex) {}
  
@@ -2614,7 +2615,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..c133407167 100644
+index e9b2b7de7a..e6f36301cc 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -2657,7 +2658,7 @@ index e9b2b7de7a..c133407167 100644
      );
    },
  
-@@ -2461,3 +2446,209 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,285 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -2865,6 +2866,82 @@ index e9b2b7de7a..c133407167 100644
 +        root.removeAttribute("canfa-hover");
 +      }
 +    });
++  },
++};
++
++/**
++ * Canfa: colors come from the active Omarchy theme
++ * (~/.local/state/omarchy/current/theme/colors.toml), re-read when it changes.
++ */
++var gCanfaTheme = {
++  _mtime: 0,
++
++  get file() {
++    return PathUtils.join(
++      Services.dirsvc.get("Home", Ci.nsIFile).path,
++      ".local",
++      "state",
++      "omarchy",
++      "current",
++      "theme",
++      "colors.toml"
++    );
++  },
++
++  init() {
++    this.apply();
++    setInterval(() => this.apply(), 3000);
++  },
++
++  async apply() {
++    let text;
++    try {
++      let { lastModified } = await IOUtils.stat(this.file);
++      if (lastModified == this._mtime) {
++        return;
++      }
++      this._mtime = lastModified;
++      text = await IOUtils.readUTF8(this.file);
++    } catch (e) {
++      return;
++    }
++    let c = {};
++    for (let m of text.matchAll(/^\s*([a-z_]+)\s*=\s*"([^"]*)"/gm)) {
++      c[m[1]] = m[2];
++    }
++    if (!c.background || !c.foreground) {
++      return;
++    }
++    let light = c.mode == "light";
++    let field = c.lighter_background || c.background;
++    let panel = c.dark_background || c.background;
++    let vars = {
++      "--toolbar-field-background-color": field,
++      "--toolbar-field-focus-background-color": field,
++      "--toolbar-field-color": c.foreground,
++      "--toolbar-field-focus-color": c.foreground,
++      "--toolbar-color": c.foreground,
++      "--toolbar-bgcolor": c.background,
++      "--panel-background": panel,
++      "--panel-color": c.foreground,
++      "--arrowpanel-background": panel,
++      "--arrowpanel-color": c.foreground,
++      "--arrowpanel-border-color": c.selection || field,
++      "--toolbarbutton-icon-fill": c.foreground,
++      "--canfa-background": c.background,
++      "--canfa-accent": c.accent || c.foreground,
++    };
++    let root = document.documentElement;
++    for (let [k, v] of Object.entries(vars)) {
++      root.style.setProperty(k, v);
++    }
++    let pref = light
++      ? "browser.display.background_color"
++      : "browser.display.background_color.dark";
++    Services.prefs.setStringPref(pref, c.background);
++    for (let b of gBrowser.browsers) {
++      b.style.backgroundColor = c.background;
++    }
 +  },
 +};
 diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
@@ -4063,7 +4140,7 @@ index a4bc1cc573..d710520739 100644
 -  },
 -};
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..9d4028cf11 100644
+index 32d6987b65..d4c7157a63 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -1,6 +1,5 @@
@@ -4099,7 +4176,7 @@ index 32d6987b65..9d4028cf11 100644
    "UpdateUtils",
    "URILoadingHelper",
    "UrlbarPrefs",
-@@ -167,14 +162,16 @@
+@@ -167,14 +162,17 @@
    "BrowserAddonUI",
    "gExtensionsNotifications",
    "gUnifiedExtensions",
@@ -4107,6 +4184,7 @@ index 32d6987b65..9d4028cf11 100644
 +  "gCanfaAction",
 +  "gCanfaFind",
 +  "gCanfaHover",
++  "gCanfaTheme",
    "gXPInstallObserver",
    "CustomizationHandler",
    "PointerLock",
@@ -30532,10 +30610,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..2e5696a834 100644
+index 89c5baa957..47fae9ec8f 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,108 @@
+@@ -331,3 +331,117 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -30643,6 +30721,15 @@ index 89c5baa957..2e5696a834 100644
 +  -moz-context-properties: fill, stroke;
 +  fill: currentColor;
 +  stroke: currentColor;
++}
++
++/* Canfa: window and empty-page background follow the Omarchy theme. */
++:root,
++#browser,
++#appcontent,
++#tabbrowser-tabpanels,
++#tabbrowser-tabbox {
++  background-color: var(--canfa-background, transparent) !important;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
