@@ -79,3 +79,6 @@ Every change is recorded here.
   bar alone. **Temporary:** the tab strip is hidden with one CSS rule in `browser/themes/linux/browser.css`
   until tabs are removed in code. Still to do: pill shape and shrink-on-scroll, extensions into the
   context menu, remove the tab strip and the first-run page.
+- Seventh CI run compiled for about 70 minutes before failing: the generated Glean-to-legacy telemetry map
+  referenced event IDs that the language and messaging removals had deleted from `Events.yaml`. Restored
+  `Events.yaml` from upstream. Local full builds now use a real `nasm`, so they can run to the end.
