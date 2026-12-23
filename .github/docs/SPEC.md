@@ -35,9 +35,10 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
   media playing (mute), picture-in-picture, blocked popup or permission request, password save prompt.
 - The pill shrinks (660 px to 260 px) while the page is scrolled and expands when focused (done, via the
   `CanfaScroll` window actor setting a `canfa-scrolled` attribute on the window).
-- **Everything that needs input goes through the pill.** Ctrl+F (find in page) and similar keybinds do not
-  open their own bars; they morph the pill into that mode (find with match count, and so on), then return
-  it to normal. Planned, not built yet.
+- **Everything that needs input or status goes through the pill.** Done: Ctrl+F (and Ctrl+G, Ctrl+Shift+G)
+  puts the pill in find mode with the match count and up/down chevrons in the star slot (Enter and
+  Shift+Enter also step, Escape ends); the link under the pointer is shown inside the pill instead of the
+  corner label (which is removed). Planned: other bars and popups that follow the same idea.
 - Colors and background come from the active Omarchy theme.
 - Context menu: contextual items only (Back, Reload, Copy, Paste, open link in new window, save image),
   Passwords, and Extensions > list of extensions (popup opens near the cursor).

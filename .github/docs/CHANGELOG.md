@@ -107,3 +107,6 @@ Every change is recorded here.
   `browsingContext.topChromeWindow`.
 - Decision: find in page (Ctrl+F) and similar keybinds are handled inside the pill, not in separate bars. Recorded in SPEC, not built yet.
 - Pill behavior changed from shrinking to hiding: it slides away while scrolling down and returns on scroll up, focus (Ctrl+L) or at the top of the page.
+- Find in page now runs in the pill (`gCanfaFind`): Ctrl+F, Ctrl+G, Ctrl+Shift+G; live search, match count,
+  up/down chevrons replace the star while finding. Link hover (`OverLink` event) is shown inside the pill
+  (`gCanfaHover`) and the corner `#statuspanel` is hidden. Tested in a real window with a scripted trigger.

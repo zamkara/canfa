@@ -2387,7 +2387,7 @@ index 89aef99481..129ff3d7ee 100644
      const rightCommand = this._getCommand(aEvent, ["swipe", "right"]);
  
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e..943ad15818 100644
+index 0463fafb8e..d4ae0442e9 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
 @@ -171,7 +171,7 @@ var gBrowserInit = {
@@ -2457,16 +2457,17 @@ index 0463fafb8e..943ad15818 100644
        // adjust browser UI for popups
        gURLBar.readOnly = true;
      }
-@@ -507,6 +479,8 @@ var gBrowserInit = {
+@@ -507,6 +479,9 @@ var gBrowserInit = {
  
      this._cancelDelayedStartup();
  
 +    gCanfaAction.init();
++    gCanfaHover.init();
 +
      gBrowser.addEventListener(
        "PermissionStateChange",
        function () {
-@@ -553,7 +527,6 @@ var gBrowserInit = {
+@@ -553,7 +528,6 @@ var gBrowserInit = {
      Services.obs.addObserver(gXPInstallObserver, "addon-install-confirmation");
      Services.obs.addObserver(gKeywordURIFixup, "keyword-uri-fixup");
      Services.obs.addObserver(gLocaleChangeObserver, "intl:app-locales-changed");
@@ -2474,7 +2475,7 @@ index 0463fafb8e..943ad15818 100644
      Services.obs.addObserver(
        this._translationsEnabledStateObserver,
        "translations:enabled-state-changed"
-@@ -591,7 +564,6 @@ var gBrowserInit = {
+@@ -591,7 +565,6 @@ var gBrowserInit = {
      // Setup click-and-hold gestures access to the session history
      // menus if global click-and-hold isn't turned on
      if (!Services.prefs.getBoolPref("ui.click_hold_context_menus", false)) {
@@ -2482,7 +2483,7 @@ index 0463fafb8e..943ad15818 100644
      }
  
      function initBackForwardButtonTooltip(
-@@ -1142,11 +1114,6 @@ var gBrowserInit = {
+@@ -1142,11 +1115,6 @@ var gBrowserInit = {
        gBrowser.removeTabsProgressListener(window.TabsProgressListener);
      } catch (ex) {}
  
@@ -2613,7 +2614,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..7a383ee25f 100644
+index e9b2b7de7a..c133407167 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -2656,7 +2657,7 @@ index e9b2b7de7a..7a383ee25f 100644
      );
    },
  
-@@ -2461,3 +2446,65 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,209 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -2720,6 +2721,150 @@ index e9b2b7de7a..7a383ee25f 100644
 +    let download = this._download;
 +    this.reset();
 +    download?.launch().catch(() => {});
++  },
++};
++
++/**
++ * Canfa: find in page runs inside the address bar pill instead of a separate
++ * find bar. Ctrl+F puts the pill in find mode; typing searches the page, Enter
++ * and Shift+Enter step through matches, Escape or leaving the pill ends it.
++ */
++var gCanfaFind = {
++  active: false,
++  _count: "",
++
++  get finder() {
++    return gBrowser.selectedBrowser.finder;
++  },
++
++  start() {
++    if (!this.active) {
++      this.active = true;
++      this._count = "";
++      document.getElementById("urlbar").addEventListener("keydown", this, true);
++      document.getElementById("urlbar").addEventListener("input", this, true);
++      document.getElementById("urlbar").addEventListener("blur", this, true);
++      this._listener = {
++        onMatchesCountResult: r => this.setCount(r),
++        onFindResult() {},
++        onHighlightFinished() {},
++        onCurrentSelection() {},
++        onModalHighlightChange() {},
++        onHighlightFinished2() {},
++      };
++      this.finder.addResultListener(this._listener);
++    }
++    this.addNav();
++    document.documentElement.setAttribute("canfa-find", "true");
++    gURLBar.focus();
++    gURLBar.value = "";
++    gURLBar.inputField.setAttribute("placeholder", "Find in page");
++    gURLBar.view.close();
++  },
++
++  // Up and down buttons that take the place of the star while finding.
++  addNav() {
++    if (document.getElementById("canfa-find-nav")) {
++      return;
++    }
++    let nav = document.createXULElement("hbox");
++    nav.id = "canfa-find-nav";
++    nav.setAttribute("align", "center");
++    for (let [id, back] of [["canfa-find-prev", true], ["canfa-find-next", false]]) {
++      let b = document.createXULElement("toolbarbutton");
++      b.id = id;
++      b.className = "urlbar-page-action";
++      b.addEventListener("mousedown", e => e.preventDefault());
++      b.addEventListener("command", () => this.again(back));
++      nav.appendChild(b);
++    }
++    document.getElementById("page-action-buttons").appendChild(nav);
++  },
++
++  setCount(r) {
++    this._count = r.total ? `${r.current}/${r.total}` : "";
++    document.getElementById("urlbar").toggleAttribute("canfa-find-none", !r.total && !!gURLBar.value);
++    document.getElementById("urlbar").setAttribute("canfa-find-count", this._count);
++    document.getElementById("canfa-find-nav")?.setAttribute("count", this._count);
++  },
++
++  end() {
++    if (!this.active) {
++      return;
++    }
++    this.active = false;
++    document.getElementById("urlbar").removeEventListener("keydown", this, true);
++    document.getElementById("urlbar").removeEventListener("input", this, true);
++    document.getElementById("urlbar").removeEventListener("blur", this, true);
++    try {
++      this.finder.removeResultListener(this._listener);
++      this.finder.highlight(false);
++      this.finder.removeSelection();
++    } catch (e) {}
++    document.getElementById("canfa-find-nav")?.remove();
++    document.documentElement.removeAttribute("canfa-find");
++    document.getElementById("urlbar").removeAttribute("canfa-find-count");
++    document.getElementById("urlbar").removeAttribute("canfa-find-none");
++    gURLBar.inputField.removeAttribute("placeholder");
++    gURLBar.handleRevert();
++    gURLBar.view.close();
++  },
++
++  again(backwards) {
++    if (!this.active || !gURLBar.value) {
++      return;
++    }
++    this.finder.findAgain(gURLBar.value, backwards, false, false);
++    this.finder.requestMatchesCount(gURLBar.value, { linksOnly: false });
++  },
++
++  handleEvent(e) {
++    if (e.type == "blur") {
++      this.end();
++    } else if (e.type == "input") {
++      e.stopImmediatePropagation();
++      let text = gURLBar.value;
++      if (text) {
++        this.finder.fastFind(text, false, false);
++        this.finder.requestMatchesCount(text, { linksOnly: false });
++      } else {
++        this.finder.removeSelection();
++        this.setCount({ total: 0 });
++      }
++    } else if (e.type == "keydown") {
++      if (e.key == "Escape") {
++        e.preventDefault();
++        e.stopImmediatePropagation();
++        this.end();
++        gBrowser.selectedBrowser.focus();
++      } else if (e.key == "Enter") {
++        e.preventDefault();
++        e.stopImmediatePropagation();
++        this.again(e.shiftKey);
++      } else if (e.key == "ArrowDown" || e.key == "ArrowUp") {
++        e.stopImmediatePropagation();
++      }
++    }
++  },
++};
++
++/**
++ * Canfa: the link under the pointer is shown inside the pill instead of the
++ * floating status label in the bottom corner.
++ */
++var gCanfaHover = {
++  init() {
++    window.addEventListener("OverLink", e => {
++      let url = e.detail.url || "";
++      let root = document.documentElement;
++      if (url && !gCanfaFind.active) {
++        document.getElementById("urlbar").setAttribute("canfa-hover", url);
++        root.setAttribute("canfa-hover", "true");
++      } else {
++        document.getElementById("urlbar").removeAttribute("canfa-hover");
++        root.removeAttribute("canfa-hover");
++      }
++    });
 +  },
 +};
 diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
@@ -2810,7 +2955,7 @@ index 0b1d9fb110..68ff4644c4 100644
      <key id="key_sanitize" command="Tools:Sanitize" keycode="VK_DELETE" modifiers="accel,shift"/>
  #ifdef XP_MACOSX
 diff --git a/browser/base/content/browser-sets.js b/browser/base/content/browser-sets.js
-index c58dbc7298..d3a18182a0 100644
+index c58dbc7298..7e54704b83 100644
 --- a/browser/base/content/browser-sets.js
 +++ b/browser/base/content/browser-sets.js
 @@ -7,9 +7,6 @@ document.addEventListener(
@@ -2840,10 +2985,24 @@ index c58dbc7298..d3a18182a0 100644
              break;
            case "cmd_handleBackspace":
              BrowserCommands.handleBackspace();
-@@ -153,15 +142,6 @@ document.addEventListener(
-           case "cmd_findSelection":
-             gLazyFindCommand("onFindSelectionCommand");
+@@ -142,25 +131,16 @@ document.addEventListener(
+             PictureInPicture.onCommand(event);
              break;
+           case "cmd_find":
+-            gLazyFindCommand("onFindCommand");
++            gCanfaFind.start();
+             break;
+           case "cmd_findAgain":
+-            gLazyFindCommand("onFindAgainCommand", false);
++            gCanfaFind.again(false);
+             break;
+           case "cmd_findPrevious":
+-            gLazyFindCommand("onFindAgainCommand", true);
++            gCanfaFind.again(true);
+             break;
+           case "cmd_findSelection":
+-            gLazyFindCommand("onFindSelectionCommand");
+-            break;
 -          case "cmd_translate":
 -            FullPageTranslationsPanel.open(event);
 -            break;
@@ -2852,10 +3011,10 @@ index c58dbc7298..d3a18182a0 100644
 -              browserWindow: window,
 -              targetLanguage: "derive",
 -            }).catch(console.error);
--            break;
++            gCanfaFind.start();
+             break;
            case "cmd_editPDF":
              switchToTabHavingURI("about:pdf", true);
-             break;
 @@ -319,15 +299,6 @@ document.addEventListener(
            case "cmd_openUnifiedExtensionsPanel":
              gUnifiedExtensions.openPanel(event);
@@ -3904,7 +4063,7 @@ index a4bc1cc573..d710520739 100644
 -  },
 -};
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..e2d5995e88 100644
+index 32d6987b65..9d4028cf11 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -1,6 +1,5 @@
@@ -3940,12 +4099,14 @@ index 32d6987b65..e2d5995e88 100644
    "UpdateUtils",
    "URILoadingHelper",
    "UrlbarPrefs",
-@@ -167,14 +162,14 @@
+@@ -167,14 +162,16 @@
    "BrowserAddonUI",
    "gExtensionsNotifications",
    "gUnifiedExtensions",
 +  "gCanfaExtensions",
 +  "gCanfaAction",
++  "gCanfaFind",
++  "gCanfaHover",
    "gXPInstallObserver",
    "CustomizationHandler",
    "PointerLock",
@@ -30371,10 +30532,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..0e94c1a979 100644
+index 89c5baa957..2e5696a834 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,52 @@
+@@ -331,3 +331,108 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -30422,10 +30583,66 @@ index 89c5baa957..0e94c1a979 100644
 +  transition: transform 200ms ease, opacity 200ms ease;
 +}
 +
-+:root[canfa-scrolled] #urlbar-container:not(:focus-within) {
++:root[canfa-scrolled]:not([canfa-hover]) #urlbar-container:not(:focus-within) {
 +  transform: translateY(-70px);
 +  opacity: 0;
 +  pointer-events: none;
++}
++
++/* Canfa: find mode inside the pill: chevrons replace the star, the match count sits beside them. */
++:root[canfa-find] #star-button-box {
++  display: none;
++}
++
++#canfa-find-prev {
++  list-style-image: url("chrome://global/skin/icons/arrow-up.svg");
++}
++
++#canfa-find-next {
++  list-style-image: url("chrome://global/skin/icons/arrow-down.svg");
++}
++
++#canfa-find-nav::before {
++  margin-inline-end: 6px;
++  opacity: 0.7;
++  font-size: 0.9em;
++  content: attr(count);
++}
++
++#urlbar[canfa-find-none] {
++  outline: 1px solid var(--color-accent-primary, #e5484d);
++}
++
++/* Canfa: the hovered link is shown inside the pill; the corner status label is gone. */
++#statuspanel {
++  display: none !important;
++}
++
++#urlbar[canfa-hover]::before {
++  content: attr(canfa-hover);
++  position: absolute;
++  inset: 0;
++  z-index: 5;
++  display: flex;
++  align-items: center;
++  padding-inline: 16px;
++  border-radius: inherit;
++  color: inherit;
++  overflow: hidden;
++  white-space: nowrap;
++  text-overflow: ellipsis;
++  pointer-events: none;
++}
++
++#urlbar[canfa-hover] .urlbar-input-container {
++  visibility: hidden;
++}
++
++#canfa-find-prev,
++#canfa-find-next {
++  -moz-context-properties: fill, stroke;
++  fill: currentColor;
++  stroke: currentColor;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
