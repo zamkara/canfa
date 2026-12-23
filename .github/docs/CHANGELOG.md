@@ -105,3 +105,4 @@ Every change is recorded here.
   parent sets `canfa-scrolled` on the window), CSS transition on `#urlbar-container`. Pitfalls found: window
   actors for web content need `safeForUntrustedWebProcess: true`, and the parent finds its window through
   `browsingContext.topChromeWindow`.
+- Decision: find in page (Ctrl+F) and similar keybinds are handled inside the pill, not in separate bars. Recorded in SPEC, not built yet.

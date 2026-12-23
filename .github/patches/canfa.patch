@@ -377,10 +377,10 @@ index 4a7bac56a2..21d756f941 100644
  
 diff --git a/browser/actors/CanfaScrollChild.sys.mjs b/browser/actors/CanfaScrollChild.sys.mjs
 new file mode 100644
-index 0000000000..3b360d26fc
+index 0000000000..bd83b49803
 --- /dev/null
 +++ b/browser/actors/CanfaScrollChild.sys.mjs
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,26 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -390,16 +390,20 @@ index 0000000000..3b360d26fc
 + * its top, so the address bar pill can shrink while reading.
 + */
 +export class CanfaScrollChild extends JSWindowActorChild {
-+  #scrolled = false;
++  #hidden = false;
++  #lastY = 0;
 +
 +  handleEvent(event) {
 +    if (event.type != "scroll" || event.target != this.document) {
 +      return;
 +    }
-+    let scrolled = this.contentWindow.scrollY > 40;
-+    if (scrolled != this.#scrolled) {
-+      this.#scrolled = scrolled;
-+      this.sendAsyncMessage("CanfaScroll:State", { scrolled });
++    let y = this.contentWindow.scrollY;
++    // Hide while reading downwards, show again on any upward scroll or at the top.
++    let hidden = y > 40 && (y > this.#lastY || (this.#hidden && y == this.#lastY));
++    this.#lastY = y;
++    if (hidden != this.#hidden) {
++      this.#hidden = hidden;
++      this.sendAsyncMessage("CanfaScroll:State", { scrolled: hidden });
 +    }
 +  }
 +}
@@ -30367,10 +30371,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..89de5f810d 100644
+index 89c5baa957..0e94c1a979 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,50 @@
+@@ -331,3 +331,52 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -30413,13 +30417,15 @@ index 89c5baa957..89de5f810d 100644
 +  margin-inline: auto !important;
 +}
 +
-+/* Canfa: the pill shrinks while the page is scrolled and expands again on focus. */
++/* Canfa: the pill slides away while reading downwards and returns on scroll up, focus or at the top. */
 +#urlbar-container {
-+  transition: width 180ms ease;
++  transition: transform 200ms ease, opacity 200ms ease;
 +}
 +
 +:root[canfa-scrolled] #urlbar-container:not(:focus-within) {
-+  width: 260px;
++  transform: translateY(-70px);
++  opacity: 0;
++  pointer-events: none;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
