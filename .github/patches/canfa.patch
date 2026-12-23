@@ -28828,6 +28828,24 @@ index a409eb9569..546352e47b 100644
  
  with Files("**"):
      BUG_COMPONENT = ("Web Compatibility", "Tooling & Investigations")
+diff --git a/browser/installer/Makefile.in b/browser/installer/Makefile.in
+index 27e285684c..effd10a0ac 100644
+--- a/browser/installer/Makefile.in
++++ b/browser/installer/Makefile.in
+@@ -24,13 +24,6 @@ endif
+ endif
+ DEFINES += -DLPROJ_ROOT=$(LPROJ_ROOT)
+ 
+-# Builds using the hybrid FasterMake/RecursiveMake backend will
+-# fail to produce a langpack. See bug 1255096.
+-libs::
+-ifeq (,$(filter FasterMake+RecursiveMake,$(BUILD_BACKENDS)))
+-	$(MAKE) -C $(DEPTH)/browser/locales langpack
+-endif
+-
+ ifeq (WINNT,$(OS_ARCH))
+ PKGCOMP_FIND_OPTS =
+ else
 diff --git a/browser/installer/linux/script/install-firefox-test-locale.py b/browser/installer/linux/script/install-firefox-test-locale.py
 index c689495f24..8c3b02b507 100644
 --- a/browser/installer/linux/script/install-firefox-test-locale.py
@@ -28840,6 +28858,22 @@ index c689495f24..8c3b02b507 100644
      "datareporting.policy.dataSubmissionEnabled": False,
      "toolkit.telemetry.reportingpolicy.firstRun": False,
      "app.update.disabledForTesting": True,
+diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
+index 096e88979f..433b4ffc0b 100644
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -237,11 +237,6 @@
+ @RESPATH@/browser/chrome/devtools-startup@JAREXT@
+ @RESPATH@/browser/chrome/devtools-startup.manifest
+ 
+-; DevTools
+-@RESPATH@/browser/chrome/devtools@JAREXT@
+-@RESPATH@/browser/chrome/devtools.manifest
+-@RESPATH@/browser/@PREF_DIR@/debugger.js
+-
+ ; PdfJs
+ @RESPATH@/chrome/pdfjs.manifest
+ @RESPATH@/chrome/pdfjs/*
 diff --git a/browser/installer/windows/nsis/moz.build b/browser/installer/windows/nsis/moz.build
 index 0c72dd8b3c..5501cd4b33 100644
 --- a/browser/installer/windows/nsis/moz.build

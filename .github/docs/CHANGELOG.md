@@ -95,3 +95,9 @@ Every change is recorded here.
 - Dynamic action slot (`gCanfaAction`): the bookmark star at the right end of the pill turns into a
   Download button when a download finishes (tested in a real window with an HTTP download saved straight
   to the configured folder), and goes back after 15 seconds or on click. More states planned (see SPEC).
+- Eighth CI run: the **full C++ build succeeded** (64 minutes, x86_64) for the first time. It failed only
+  at the packaging step because the language removal had deleted `gen_multilocale.py`, still used for
+  `multilocale.txt`. Fixed three packaging breakages, found by running `mach package` locally: restored
+  that script, removed the DevTools lines from `package-manifest.in`, removed the `langpack` call from
+  `browser/installer/Makefile.in`. A local full build now takes about 26 minutes on the dev machine and
+  packages to a 97 MB tarball (x86_64).

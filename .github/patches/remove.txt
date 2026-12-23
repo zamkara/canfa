@@ -653,7 +653,6 @@ toolkit/components/widgets/tests/xpcshell/test_GeneratedWidgetsProvider.js
 toolkit/content/tests/browser/browser_bug1693577.js
 toolkit/locales/all-locales
 toolkit/locales/en-US/toolkit/about/aboutTranslations.ftl
-toolkit/locales/gen_multilocale.py
 toolkit/locales/l10n.ini
 toolkit/locales/l10n.mk
 toolkit/locales/l10n.toml
