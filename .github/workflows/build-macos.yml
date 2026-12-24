@@ -46,7 +46,11 @@ jobs:
       # Toolchain definitions live in upstream CI task files that Canfa removes, so bootstrap first.
       - name: Bootstrap toolchain
         working-directory: firefox
-        run: ./mach --no-interactive bootstrap --application-choice browser --no-system-changes
+        run: |
+          # The last bootstrap phase installs developer-only cargo/npm tools and can fail; the toolchains come first.
+          ./mach --no-interactive bootstrap --application-choice browser --no-system-changes || true
+          ls "$HOME/.mozbuild"
+          test -x "$HOME/.mozbuild/clang/bin/clang"
 
       - name: Apply Canfa changes
         working-directory: firefox
