@@ -1,7 +1,10 @@
-# Baseline: unmodified Firefox, no Canfa changes yet.
+# Canfa build options.
 ac_add_options --enable-application=browser
 ac_add_options --enable-optimize
 ac_add_options --disable-debug
 ac_add_options --disable-debug-symbols
 ac_add_options --disable-tests
+ac_add_options --enable-strip
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-canfa
