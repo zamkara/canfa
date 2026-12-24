@@ -161,3 +161,4 @@ Every change is recorded here.
   metrics yaml, `httpd.sys.mjs` which `remote/` needs). Cargo workspace members and `stylo_tests` removed and
   `Cargo.lock` regenerated offline (only unused packages dropped, no version changes).
 - Bookmarks toolbar no longer appears on the new tab page (`browser.toolbars.bookmarks.visibility = never`).
+- Pill hover fix: the whole 58 px strip counts as the pill's area (peek on enter, release on leave); the 12 px top zone only catches the pointer while the pill is hidden, so it no longer sits over the strip and causes flicker. Hover itself not testable here (no pointer synthesis); needs a real try.

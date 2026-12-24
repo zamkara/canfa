@@ -3302,7 +3302,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..379d70e46a 100644
+index e9b2b7de7a..bcae160012 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -3345,7 +3345,7 @@ index e9b2b7de7a..379d70e46a 100644
      );
    },
  
-@@ -2461,3 +2446,489 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,505 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -3786,7 +3786,12 @@ index e9b2b7de7a..379d70e46a 100644
 +    let zone = document.createElement("div");
 +    zone.id = "canfa-hover-zone";
 +    document.getElementById("browser").appendChild(zone);
-+    zone.addEventListener("mouseenter", () => this.reveal());
++    zone.addEventListener("mouseenter", () => this.peek());
++    // The whole strip counts as the pill's area: staying inside it keeps the
++    // pill, leaving it lets the pill go. No dead band in between.
++    let box = document.getElementById("navigator-toolbox");
++    box.addEventListener("mouseenter", () => this.peek());
++    box.addEventListener("mouseleave", () => this.unpeek());
 +
 +    let bar = document.getElementById("urlbar");
 +    for (let type of ["mouseenter", "mousemove", "focusin", "focusout", "keydown"]) {
@@ -3813,6 +3818,16 @@ index e9b2b7de7a..379d70e46a 100644
 +    this.restart();
 +  },
 +
++  peek() {
++    this._root.setAttribute("canfa-peek", "true");
++    this.restart();
++  },
++
++  unpeek() {
++    this._root.removeAttribute("canfa-peek");
++    this.restart();
++  },
++
 +  restart() {
 +    clearTimeout(this._timer);
 +    this._timer = setTimeout(() => this.check(), this.DELAY);
@@ -3827,6 +3842,7 @@ index e9b2b7de7a..379d70e46a 100644
 +      gURLBar.focused ||
 +      gCanfaFind.active ||
 +      bar.matches(":hover") ||
++      this._root.hasAttribute("canfa-peek") ||
 +      bar.hasAttribute("open")
 +    ) {
 +      this.restart();
@@ -20815,10 +20831,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..55551a5cb2 100644
+index 89c5baa957..2a6bb63f01 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,140 @@
+@@ -331,3 +331,146 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -20841,7 +20857,7 @@ index 89c5baa957..55551a5cb2 100644
 +  transition: background-color 200ms ease, margin-top 200ms ease;
 +}
 +
-+:root:is([canfa-scrolled], [canfa-idle]):not([canfa-hover]) #navigator-toolbox:not(:focus-within) {
++:root:is([canfa-scrolled], [canfa-idle]):not([canfa-hover], [canfa-peek]) #navigator-toolbox:not(:focus-within) {
 +  margin-top: -58px;
 +}
 +
@@ -20870,7 +20886,7 @@ index 89c5baa957..55551a5cb2 100644
 +  transition: transform 200ms ease, opacity 200ms ease;
 +}
 +
-+:root:is([canfa-scrolled], [canfa-idle]):not([canfa-hover]) #urlbar-container:not(:focus-within) {
++:root:is([canfa-scrolled], [canfa-idle]):not([canfa-hover], [canfa-peek]) #urlbar-container:not(:focus-within) {
 +  transform: translateY(-70px);
 +  opacity: 0;
 +  pointer-events: none;
@@ -20956,8 +20972,14 @@ index 89c5baa957..55551a5cb2 100644
 +#canfa-hover-zone {
 +  position: fixed;
 +  inset: 0 0 auto 0;
-+  height: 8px;
++  height: 12px;
 +  z-index: 1000;
++  pointer-events: none;
++}
++
++/* Only catch the pointer while the pill is hidden; otherwise it would sit on top of the strip. */
++:root:is([canfa-scrolled], [canfa-idle]):not([canfa-peek]) #canfa-hover-zone {
++  pointer-events: auto;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
