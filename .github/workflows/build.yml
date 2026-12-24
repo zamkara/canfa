@@ -8,6 +8,10 @@ on:
         description: Publish the packages as a pre-release
         type: boolean
         default: false
+      release_run:
+        description: Skip building; publish the packages of this earlier run id instead
+        type: string
+        default: ""
       macos:
         description: Also build the macOS (Apple Silicon) package, experimental and slow
         type: boolean
@@ -31,6 +35,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     name: build (${{ matrix.arch }})
+    if: ${{ inputs.release_run == '' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     env:
@@ -137,6 +142,7 @@ jobs:
   package:
     name: Arch packages
     needs: build
+    if: ${{ inputs.release_run == '' }}
     runs-on: ubuntu-24.04
     container: archlinux:base-devel
     steps:
@@ -171,7 +177,7 @@ jobs:
 
   macos:
     name: build (macOS arm64)
-    if: inputs.macos
+    if: ${{ inputs.macos && inputs.release_run == '' }}
     runs-on: macos-latest
     timeout-minutes: 360
     env:
@@ -266,22 +272,31 @@ jobs:
 
   release:
     needs: [package, macos]
-    if: ${{ !cancelled() && inputs.publish && needs.package.result == 'success' && needs.macos.result != 'failure' }}
+    if: ${{ !cancelled() && inputs.publish && (inputs.release_run != '' || (needs.package.result == 'success' && needs.macos.result != 'failure')) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_DEBUG: api
     steps:
+      - name: Get the packages
+        run: |
+          if [ -n "${{ inputs.release_run }}" ]; then
+            gh run download "${{ inputs.release_run }}" --repo "$GITHUB_REPOSITORY" --name arch-packages --dir packages
+          fi
       - uses: actions/download-artifact@v4
+        if: ${{ inputs.release_run == '' }}
         with:
           pattern: "{arch-packages,canfa-macos-arm64}"
           path: packages
           merge-multiple: true
       - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_DEBUG: api
         run: |
           sha256sum packages/* > SHA256SUMS
-          gh release create "nightly-${{ github.run_number }}" packages/* SHA256SUMS \
+          tag="nightly-${{ github.run_number }}"
+          gh release create "$tag" packages/* SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Canfa ${{ github.run_number }}"
+            --title "Canfa ${{ github.run_number }}" 2>&1 | grep -v "^\* \|^< \|^> " || true
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null
