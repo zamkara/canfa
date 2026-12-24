@@ -3302,7 +3302,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..bcae160012 100644
+index e9b2b7de7a..6b2b83f708 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -3345,7 +3345,7 @@ index e9b2b7de7a..bcae160012 100644
      );
    },
  
-@@ -2461,3 +2446,505 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,528 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -3780,6 +3780,13 @@ index e9b2b7de7a..bcae160012 100644
 +var gCanfaIdle = {
 +  DELAY: 3000,
 +  _timer: 0,
++  _quietUntil: 0,
++
++  isEmptyPage() {
++    return ["about:blank", "about:newtab", "about:home"].includes(
++      gBrowser.currentURI.spec
++    );
++  },
 +
 +  init() {
 +    this._root = document.documentElement;
@@ -3799,16 +3806,34 @@ index e9b2b7de7a..bcae160012 100644
 +    }
 +    // Scrolling up (or reaching the top) shows the pill: restart the timer too.
 +    new MutationObserver(() => {
-+      if (!this._root.hasAttribute("canfa-scrolled")) {
-+        this.reveal();
++      if (this._root.hasAttribute("canfa-scrolled")) {
++        return;
 +      }
++      // A page that just loaded reports "at the top"; that must not bring the pill back.
++      if (Date.now() < this._quietUntil) {
++        this._root.setAttribute("canfa-idle", "true");
++        return;
++      }
++      this.reveal();
 +    }).observe(this._root, { attributes: true, attributeFilter: ["canfa-scrolled"] });
 +    gBrowser.addProgressListener({
 +      QueryInterface: ChromeUtils.generateQI([
 +        "nsIWebProgressListener",
 +        "nsISupportsWeakReference",
 +      ]),
-+      onLocationChange: () => this.reveal(),
++      onLocationChange: (aWebProgress, aRequest, aLocation, aFlags) => {
++        if (
++          !aWebProgress.isTopLevel ||
++          aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT ||
++          gURLBar.focused ||
++          this.isEmptyPage()
++        ) {
++          return;
++        }
++        // Moving between pages hides the pill instead of popping it up.
++        this._quietUntil = Date.now() + 2500;
++        this._root.setAttribute("canfa-idle", "true");
++      },
 +    });
 +    this.restart();
 +  },
@@ -3835,10 +3860,8 @@ index e9b2b7de7a..bcae160012 100644
 +
 +  check() {
 +    let bar = document.getElementById("urlbar");
-+    let spec = gBrowser.currentURI.spec;
-+    let empty = ["about:blank", "about:newtab", "about:home"].includes(spec);
 +    if (
-+      empty ||
++      this.isEmptyPage() ||
 +      gURLBar.focused ||
 +      gCanfaFind.active ||
 +      bar.matches(":hover") ||

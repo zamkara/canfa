@@ -166,3 +166,4 @@ Every change is recorded here.
   11 tools (navigate, snapshot, click, type, press_key, screenshot, evaluate, scroll, wait_for_text, history,
   windows), standard library only. Tested end to end against a real Canfa window: navigate, snapshot, type, click,
   link navigation, screenshot, new window. Ships with a skill file. The package now depends on `python`.
+- Pill no longer pops up when moving between pages: a top-level navigation hides it (unless the address bar has focus or the page is empty) and ignores the new page's "at the top" report for 2.5 s. Verified through Marionette in chrome context (needs MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1, which agents do not get by default).
