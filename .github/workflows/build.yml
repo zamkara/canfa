@@ -279,6 +279,7 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_DEBUG: api
         run: |
           sha256sum packages/* > SHA256SUMS
           gh release create "nightly-${{ github.run_number }}" packages/* SHA256SUMS \
