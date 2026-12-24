@@ -67,6 +67,18 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
 - pacman manages updates, so the built-in updater is disabled in the package. This replaces the earlier
   idea of pointing the native updater at the releases.
 
+## Agent support (MCP) - decided
+Canfa is meant to be driven by AI agents, so full MCP support is a core feature, not an extra. Plan: keep
+`remote/` (Marionette and WebDriver BiDi), ship an MCP server and skills with the package that control Canfa
+through it, and cover what the agent-browser tool does (navigate, click, type, read the page, screenshots,
+tabs-as-windows, downloads). Safety default stays: off until enabled in the config, local connections only.
+
+## macOS - decided
+A macOS package is wanted in addition to Linux. This reverses "Linux only" and stops further removal of macOS
+code (`widget/cocoa`, `toolkit/xre/cocoa`, installer and macbuild pieces). Needs: a macOS job on a free GitHub
+runner (arm64 first), the removed macOS support files restored, a signed-less `.dmg` or `.app` zip, and the
+pill styling without Omarchy (system colors). Not started.
+
 ## Config
 `~/.config/canfa/config.json`, opened with a keybinding (e.g. Ctrl+,) in the system default editor.
 Contains: download folder, search engine, search suggestions, keybindings.

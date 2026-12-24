@@ -150,3 +150,8 @@ Every change is recorded here.
   earlier "strip stays" choice after feedback. Page layout shifts by 58 px each time it appears or hides.
 - Restored a hidden `#unified-extensions-button` as the anchor for extension popups. Whether the popup opens
   is not yet verified (needs a focused window).
+- Scope decisions from the user: (1) full MCP support for agents is a core requirement; (2) a macOS package is
+  wanted, which reverses "Linux only" and stops removal of macOS code. Both recorded in SPEC, neither built.
+- Wave 4 (test directories) in progress: configure passes for the full build; the build itself is being verified.
+- Pill auto-hide: after 3 seconds idle, except in an empty window, while focused, finding or hovered; the top 8 px
+  of the window brings it back (`gCanfaIdle`). Not yet verified in a real window.
