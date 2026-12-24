@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     name: build (macOS arm64)
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 360
     env:
       SCCACHE_DIR: ${{ github.workspace }}/.sccache
