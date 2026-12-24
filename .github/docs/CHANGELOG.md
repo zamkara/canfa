@@ -145,3 +145,8 @@ Every change is recorded here.
   check from the remote-control cue, the install attribution lookup in Nimbus targeting, and the migration
   module lookups in profile code. Telemetry still tries to read attribution inside a try/catch, which only
   logs "Missing chrome or resource URL".
+- The strip behind the pill now collapses together with the pill while scrolling down (margin-top -58 px,
+  200 ms), so the page uses the full height; it returns on scroll up, focus or at the top. This replaces the
+  earlier "strip stays" choice after feedback. Page layout shifts by 58 px each time it appears or hides.
+- Restored a hidden `#unified-extensions-button` as the anchor for extension popups. Whether the popup opens
+  is not yet verified (needs a focused window).

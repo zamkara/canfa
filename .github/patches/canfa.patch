@@ -5373,7 +5373,7 @@ index 626e465c49..0ec2ad262c 100644
    { once: true }
  );
 diff --git a/browser/base/content/navigator-toolbox.inc.xhtml b/browser/base/content/navigator-toolbox.inc.xhtml
-index 79bd57c7af..b904fbcd80 100644
+index 79bd57c7af..2c5e151d48 100644
 --- a/browser/base/content/navigator-toolbox.inc.xhtml
 +++ b/browser/base/content/navigator-toolbox.inc.xhtml
 @@ -53,7 +53,6 @@
@@ -5433,10 +5433,13 @@ index 79bd57c7af..b904fbcd80 100644
              <toolbarbutton id="urlbar-zoom-button"
                      tooltip="dynamic-shortcut-tooltip"
                      hidden="true"/>
-@@ -443,98 +407,18 @@
- 
-       <toolbarspring cui-areatype="toolbar" class="chromeclass-toolbar-additional"/>
- 
+@@ -440,46 +404,6 @@
+         </html:moz-urlbar>
+         <toolbartabstop/>
+       </toolbaritem>
+-
+-      <toolbarspring cui-areatype="toolbar" class="chromeclass-toolbar-additional"/>
+-
 -      <toolbarbutton id="downloads-button"
 -                     class="toolbarbutton-1 chromeclass-toolbar-additional"
 -                     delegatesanchor="true"
@@ -5462,7 +5465,7 @@ index 79bd57c7af..b904fbcd80 100644
 -          <image class="toolbarbutton-animatable-image" id="downloads-indicator-finish-image"/>
 -        </box>
 -      </toolbarbutton>
- 
+-
 -      <toolbarbutton id="fxa-toolbar-menu-button" class="toolbarbutton-1 chromeclass-toolbar-additional subviewbutton-nav"
 -                     badged="true"
 -                     delegatesanchor="true"
@@ -5473,14 +5476,20 @@ index 79bd57c7af..b904fbcd80 100644
 -                     removable="true">
 -        <label id="fxa-avatar-label" hidden="true"/>
 -      </toolbarbutton>
- 
--      <toolbarbutton id="unified-extensions-button"
--                     class="toolbarbutton-1 chromeclass-toolbar-additional"
--                     delegatesanchor="true"
--                     data-l10n-id="unified-extensions-button"
--                     hidden="true"
--                     overflows="false"
--                     removable="false"/>
+-
+       <toolbarbutton id="unified-extensions-button"
+                      class="toolbarbutton-1 chromeclass-toolbar-additional"
+                      delegatesanchor="true"
+@@ -487,54 +411,22 @@
+                      hidden="true"
+                      overflows="false"
+                      removable="false"/>
++
++
++      <toolbarspring cui-areatype="toolbar" class="chromeclass-toolbar-additional"/>
++
++
++
      </hbox>
  
      <toolbarbutton id="taskbar-tabs-audio" class="toolbarbutton-1 chromeclass-toolbar-additional"
@@ -5532,7 +5541,7 @@ index 79bd57c7af..b904fbcd80 100644
      <hbox class="titlebar-spacer" type="post-tabs"/>
      <toolbarbutton id="document-pip-return-to-opener-button" class="toolbarbutton-1"
                      data-l10n-id="browser-window-return-to-opener"
-@@ -602,15 +486,6 @@
+@@ -602,15 +494,6 @@
      </toolbaritem>
    </toolbar>
  
@@ -5548,7 +5557,7 @@ index 79bd57c7af..b904fbcd80 100644
    <toolbar id="notifications-toolbar" class="browser-toolbar" nowindowdrag="" fullscreentoolbar="true">
      <!-- NOTE: This gets instantiated in-place -->
      <html:template id="tab-notification-deck-template">
-@@ -649,10 +524,6 @@
+@@ -649,10 +532,6 @@
                   openInTabs="children"
                   side="top"
                   tooltip="bhTooltip" popupsinherittooltip="true">
@@ -30964,10 +30973,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..0e65b99bdd 100644
+index 89c5baa957..7f03b28018 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,119 @@
+@@ -331,3 +331,132 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -30987,7 +30996,11 @@ index 89c5baa957..0e65b99bdd 100644
 +  border: none !important;
 +  box-shadow: none !important;
 +  appearance: none !important;
-+  transition: background-color 200ms ease;
++  transition: background-color 200ms ease, margin-top 200ms ease;
++}
++
++:root[canfa-scrolled]:not([canfa-hover]) #navigator-toolbox:not(:focus-within) {
++  margin-top: -58px;
 +}
 +
 +#nav-bar {
@@ -31086,6 +31099,15 @@ index 89c5baa957..0e65b99bdd 100644
 +
 +:root {
 +  --chrome-content-separator-color: transparent !important;
++}
++
++/* Canfa: the extensions button is only an anchor for extension popups, never seen. */
++#unified-extensions-button {
++  visibility: hidden;
++  width: 0;
++  min-width: 0;
++  padding: 0;
++  margin: 0;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
