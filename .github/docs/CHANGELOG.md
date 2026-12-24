@@ -156,3 +156,8 @@ Every change is recorded here.
 - Pill auto-hide: after 3 seconds idle, except in an empty window, while focused, finding or hovered; the top 8 px
   of the window brings it back (`gCanfaIdle`). Not yet verified in a real window.
 - macOS target decided: Apple Silicon (arm64) only, no Intel build.
+- Wave 4 done and verified with a full local build (links): about 75,000 test files in 449 directories removed.
+  Real code found inside test dirs was restored (fake speech synth, two xpcshell certificates, Glean test
+  metrics yaml, `httpd.sys.mjs` which `remote/` needs). Cargo workspace members and `stylo_tests` removed and
+  `Cargo.lock` regenerated offline (only unused packages dropped, no version changes).
+- Bookmarks toolbar no longer appears on the new tab page (`browser.toolbars.bookmarks.visibility = never`).
