@@ -1,30 +1,16 @@
-# Status (handoff)
+# Status (2026-12-24)
 
-Last updated 2026-12-22, morning.
+## Done
+- Debloat waves 1-4 verified by a full local build; nightly-14 released, next release run 51491657848.
+- Pill: dynamic slot, find in pill, hover link, scroll and 3 s idle auto-hide with top hover zone (idle
+  behavior written but not yet seen in a real window: the screen was locked during testing).
 
-## Where things are
-- Source removed so far: about 304,000 of 497,000 upstream files. Local artifact build passes and a
-  headless window starts. Nothing has been opened in a visible window yet.
-- CI `build` has failed five times on toolchain setup and is on its sixth run (see Actions). Fixed so far:
-  clang 20 and system dev packages are installed in the workflow, bootstrap runs before the removals,
-  WASM sandboxed libraries are disabled (security debt), the `gluesmith` crate was restored.
-  No full compile of the stripped tree has finished yet, so C++ side effects of the removals are unproven.
-- No release exists. Arch packages were built once, from an older tree, and never installed or run.
+## Next (in this order)
+1. Verify idle auto-hide, extension popup, Ctrl+, in a real window.
+2. Native MCP server and skills for agents on top of `remote/` (WebDriver BiDi). Required by the user.
+3. macOS Apple Silicon package: restore removed macOS pieces, add a macos-14 CI job, make colors work without Omarchy.
+4. Colors stage 2, Sync entry point, re-enable WASM sandbox, more debloat (tab strip code, devtools C++, ML, other platforms except macOS).
 
-## Open work, in order
-1. Get one green CI build; read the first C++ or link errors (removed registrations in prebuilt-only paths).
-2. Merge Antigravity's third wave (branch `debloat-agy` in `~/Projects/canfa-wt-agy`): Glean callers,
-   Nimbus `browserSettings`, ModelHub and StartupRecorder registrations, DevTools startup registration.
-3. Codex is out of quota until 12:31; its worktree is `~/Projects/canfa-wt-codex` (branch `debloat-codex`).
-4. Remove tabs, toolbar, preferences, telemetry upload, remaining prefs; then build the UI: floating
-   address bar pill, context menu (Passwords, Extensions), config file, Omarchy theming, downloads.
-5. Rename to Canfa, install/update/uninstall script, agent (MCP) support.
-
-## Working method
-- Edit in `~/Projects/canfa/upstream` (branch `debloat`, local only); build with `./mach build` (artifact).
-- Export: `remove.txt` (directories and files) and `canfa.patch` against `upstream-base`, verified in a
-  clean worktree, then commit and push.
-- Local smoke test: start the built binary headless on a fresh profile and read the log.
-- Agents work in separate worktrees and are merged by hand; they cannot build, so every merge needs a
-  local build. Lessons: agents over-delete (restore from git when a file loses its main definition);
-  empty `if` blocks and stale entries in `moz.build`, `jar.mn` and Glean index are the usual breakage.
+## Notes
+- Helper scripts live in `~/Projects/.tools` (not in the repo): fb.sh, export.sh, cfgloop.py, fixmb.py.
+- Tests must use their own profile and never the user's Firefox window.
