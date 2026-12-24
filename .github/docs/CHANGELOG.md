@@ -155,3 +155,4 @@ Every change is recorded here.
 - Wave 4 (test directories) in progress: configure passes for the full build; the build itself is being verified.
 - Pill auto-hide: after 3 seconds idle, except in an empty window, while focused, finding or hovered; the top 8 px
   of the window brings it back (`gCanfaIdle`). Not yet verified in a real window.
+- macOS target decided: Apple Silicon (arm64) only, no Intel build.

@@ -76,7 +76,7 @@ tabs-as-windows, downloads). Safety default stays: off until enabled in the conf
 ## macOS - decided
 A macOS package is wanted in addition to Linux. This reverses "Linux only" and stops further removal of macOS
 code (`widget/cocoa`, `toolkit/xre/cocoa`, installer and macbuild pieces). Needs: a macOS job on a free GitHub
-runner (arm64 first), the removed macOS support files restored, a signed-less `.dmg` or `.app` zip, and the
+runner (Apple Silicon arm64 only, decided; no Intel), the removed macOS support files restored, a signed-less `.dmg` or `.app` zip, and the
 pill styling without Omarchy (system colors). Not started.
 
 ## Config
