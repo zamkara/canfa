@@ -39,7 +39,7 @@ curl -fsSL https://raw.githubusercontent.com/zamkara/canfa/main/.github/install.
 ```
 
 Packages are on the [releases page](https://github.com/zamkara/canfa/releases) if you prefer to install
-by hand: `sudo pacman -U canfa-*.pkg.tar.zst`. Releases are marked pre-release.
+by hand: `sudo pacman -U canfa-*.pkg.tar.zst`.
 
 ## For agents (MCP)
 
