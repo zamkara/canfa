@@ -167,3 +167,4 @@ Every change is recorded here.
   windows), standard library only. Tested end to end against a real Canfa window: navigate, snapshot, type, click,
   link navigation, screenshot, new window. Ships with a skill file. The package now depends on `python`.
 - Pill no longer pops up when moving between pages: a top-level navigation hides it (unless the address bar has focus or the page is empty) and ignores the new page's "at the top" report for 2.5 s. Verified through Marionette in chrome context (needs MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1, which agents do not get by default).
+- Colors stage 2 (part 1): built-in themes alpenglow, dark and light deleted and `BuiltInThemeConfig` emptied, so the app ships no theme of its own. Still to do: sweep the remaining hardcoded colors in chrome CSS (157 literals under browser/themes) and in toolkit/themes.

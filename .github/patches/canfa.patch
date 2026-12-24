@@ -20809,13 +20809,59 @@ index 5bf9902f1e..9e7fc1d662 100644
  
  DIST_SUBDIR = "browser"
  export("DIST_SUBDIR")
+diff --git a/browser/themes/BuiltInThemeConfig.sys.mjs b/browser/themes/BuiltInThemeConfig.sys.mjs
+index 39d16addcf..3193fb838e 100644
+--- a/browser/themes/BuiltInThemeConfig.sys.mjs
++++ b/browser/themes/BuiltInThemeConfig.sys.mjs
+@@ -20,28 +20,5 @@
+  *   non-native appearance. See Document.forceNonNativeTheme and the
+  *   (-moz-native-theme) media query.
+  */
+-export const BuiltInThemeConfig = new Map([
+-  [
+-    "firefox-compact-light@mozilla.org",
+-    {
+-      version: "1.3.4",
+-      path: "resource://builtin-themes/light/",
+-      inApp: true,
+-    },
+-  ],
+-  [
+-    "firefox-compact-dark@mozilla.org",
+-    {
+-      version: "1.3.4",
+-      path: "resource://builtin-themes/dark/",
+-      inApp: true,
+-    },
+-  ],
+-  [
+-    "firefox-alpenglow@mozilla.org",
+-    {
+-      version: "1.5.3",
+-      path: "resource://builtin-themes/alpenglow/",
+-    },
+-  ],
+-]);
++// Canfa ships no built-in themes: all colors come from the system.
++export const BuiltInThemeConfig = new Map([]);
 diff --git a/browser/themes/addons/jar.mn b/browser/themes/addons/jar.mn
-index 7dba7f751f..77286d8ebd 100644
+index 7dba7f751f..8ead429808 100644
 --- a/browser/themes/addons/jar.mn
 +++ b/browser/themes/addons/jar.mn
-@@ -16,7 +16,5 @@ browser.jar:
-   content/builtin-themes/light/icon.svg            (light/icon.svg)
-   content/builtin-themes/light/manifest.json       (light/manifest.json)
+@@ -5,18 +5,8 @@
+ browser.jar:
+ %  resource builtin-themes %content/builtin-themes/
+ 
+-  content/builtin-themes/alpenglow                 (alpenglow/*.svg)
+-  content/builtin-themes/alpenglow/manifest.json   (alpenglow/manifest.json)
+ 
+-  content/builtin-themes/dark/preview.svg          (dark/preview.svg)
+-  content/builtin-themes/dark/icon.svg             (dark/icon.svg)
+-  content/builtin-themes/dark/manifest.json        (dark/manifest.json)
+ 
+-  content/builtin-themes/light/preview.svg         (light/preview.svg)
+-  content/builtin-themes/light/icon.svg            (light/icon.svg)
+-  content/builtin-themes/light/manifest.json       (light/manifest.json)
  
 -  content/builtin-themes/aiwindow/manifest.json        (aiwindow/manifest.json)
 -  content/builtin-themes/aiwindow/aiwindow-theme.css   (aiwindow/aiwindow-theme.css)

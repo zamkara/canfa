@@ -80,6 +80,9 @@ browser/installer/windows/nsis/test
 browser/locales/en-US/browser/newtab
 browser/modules/test
 browser/themes/addons/aiwindow
+browser/themes/addons/alpenglow
+browser/themes/addons/dark
+browser/themes/addons/light
 browser/themes/shared/syncedtabs
 browser/themes/shared/translations
 browser/themes/test
