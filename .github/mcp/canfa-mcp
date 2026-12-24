@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""MCP server for Canfa. Speaks MCP over stdio and drives Canfa through Marionette.
+
+Local only: Marionette listens on 127.0.0.1. If no browser answers on the port, a dedicated
+Canfa instance is started with its own profile in ~/.cache/canfa/agent-profile.
+Standard library only.
+"""
+import base64
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+
+PORT = int(os.environ.get("CANFA_MARIONETTE_PORT", "2828"))
+PROFILE = os.path.expanduser("~/.cache/canfa/agent-profile")
+BIN = os.environ.get("CANFA_BIN", "canfa")
+
+# Walks the page, tags every visible interactive element with data-canfa-ref and returns a compact outline.
+SNAPSHOT_JS = r"""
+const sel = 'a[href],button,input,select,textarea,summary,[role=button],[role=link],[role=checkbox],[role=tab],[role=menuitem],[contenteditable=""],[contenteditable=true],[onclick]';
+document.querySelectorAll('[data-canfa-ref]').forEach(e => e.removeAttribute('data-canfa-ref'));
+const items = [];
+let n = 0;
+for (const e of document.querySelectorAll(sel)) {
+  const r = e.getBoundingClientRect();
+  const cs = getComputedStyle(e);
+  if (r.width < 1 || r.height < 1 || cs.visibility === 'hidden' || cs.display === 'none') continue;
+  n++;
+  e.setAttribute('data-canfa-ref', String(n));
+  const label = (e.getAttribute('aria-label') || e.innerText || e.value || e.placeholder || e.title || e.alt || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  items.push({ref: n, tag: e.tagName.toLowerCase(), type: e.type || undefined, label, href: e.href || undefined,
+              value: ('value' in e && e.type !== 'password') ? String(e.value).slice(0, 60) : undefined});
+}
+const text = (document.body ? document.body.innerText : '').trim().slice(0, arguments[0]);
+return {url: location.href, title: document.title, text, elements: items};
+"""
+
+
+class Marionette:
+    def __init__(self):
+        self.sock = None
+        self.n = 0
+        self.proc = None
+
+    def connect(self):
+        if self.sock:
+            return
+        try:
+            self._open()
+        except OSError:
+            os.makedirs(PROFILE, exist_ok=True)
+            self.proc = subprocess.Popen(
+                [BIN, "-profile", PROFILE, "-no-remote", "--marionette", "about:blank"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            for _ in range(60):
+                time.sleep(0.5)
+                try:
+                    self._open()
+                    break
+                except OSError:
+                    continue
+            else:
+                raise RuntimeError("Canfa did not start Marionette on port %d" % PORT)
+        self._read()  # hello
+        self.cmd("WebDriver:NewSession", {"capabilities": {}})
+
+    def _open(self):
+        self.sock = socket.create_connection(("127.0.0.1", PORT), timeout=60)
+
+    def _read(self):
+        head = b""
+        while not head.endswith(b":"):
+            c = self.sock.recv(1)
+            if not c:
+                self.sock = None
+                raise RuntimeError("Canfa closed the connection")
+            head += c
+        size = int(head[:-1])
+        data = b""
+        while len(data) < size:
+            data += self.sock.recv(size - len(data))
+        return json.loads(data)
+
+    def cmd(self, name, params=None):
+        self.n += 1
+        body = json.dumps([0, self.n, name, params or {}]).encode()
+        self.sock.sendall(str(len(body)).encode() + b":" + body)
+        while True:
+            msg = self._read()
+            if msg[0] == 1 and msg[1] == self.n:
+                if msg[2]:
+                    raise RuntimeError("%s: %s" % (msg[2].get("error"), msg[2].get("message")))
+                return msg[3]
+
+    def js(self, script, args=None):
+        return self.cmd("WebDriver:ExecuteScript", {"script": script, "args": args or []})["value"]
+
+
+M = Marionette()
+
+
+def find_ref(ref):
+    el = M.cmd("WebDriver:FindElement", {"using": "css selector", "value": '[data-canfa-ref="%s"]' % ref})["value"]
+    return next(iter(el.values()))
+
+
+def t_navigate(a):
+    M.cmd("WebDriver:Navigate", {"url": a["url"]})
+    return "Opened %s" % a["url"]
+
+
+def t_snapshot(a):
+    d = M.js(SNAPSHOT_JS, [int(a.get("max_text", 6000))])
+    lines = ["URL: " + d["url"], "Title: " + d["title"], "", "Elements:"]
+    for e in d["elements"]:
+        extra = (" -> " + e["href"]) if e.get("href") else ""
+        val = (" = " + e["value"]) if e.get("value") else ""
+        lines.append("[%d] %s%s \"%s\"%s%s" % (e["ref"], e["tag"], ("(%s)" % e["type"]) if e.get("type") else "", e["label"], val, extra))
+    lines += ["", "Text:", d["text"]]
+    return "\n".join(lines)
+
+
+def t_click(a):
+    M.cmd("WebDriver:ElementClick", {"id": find_ref(a["ref"])})
+    return "Clicked [%s]" % a["ref"]
+
+
+def t_type(a):
+    el = find_ref(a["ref"])
+    if a.get("clear", True):
+        M.cmd("WebDriver:ElementClear", {"id": el})
+    M.cmd("WebDriver:ElementSendKeys", {"id": el, "text": a["text"]})
+    if a.get("submit"):
+        M.cmd("WebDriver:ElementSendKeys", {"id": el, "text": "\ue007"})
+    return "Typed into [%s]" % a["ref"]
+
+
+KEYS = {"Enter": "\ue007", "Tab": "\ue004", "Escape": "\ue00c", "Backspace": "\ue003", "ArrowDown": "\ue015",
+        "ArrowUp": "\ue013", "ArrowLeft": "\ue012", "ArrowRight": "\ue014", "PageDown": "\ue00f", "PageUp": "\ue00e",
+        "Home": "\ue011", "End": "\ue010", "Delete": "\ue017", "Space": " "}
+
+
+def t_press(a):
+    k = KEYS.get(a["key"], a["key"])
+    acts = [{"type": "key", "id": "k", "actions": [{"type": "keyDown", "value": k}, {"type": "keyUp", "value": k}]}]
+    M.cmd("WebDriver:PerformActions", {"actions": acts})
+    return "Pressed %s" % a["key"]
+
+
+def t_screenshot(a):
+    p = {"full": bool(a.get("full_page")), "hash": False, "scroll": False}
+    d = M.cmd("WebDriver:TakeScreenshot", p)["value"]
+    return {"image": d}
+
+
+def t_eval(a):
+    return json.dumps(M.js(a["script"]), ensure_ascii=False, default=str)
+
+
+def t_scroll(a):
+    M.js("window.scrollBy(0, arguments[0])", [int(a.get("pixels", 600))])
+    return "Scrolled %s px" % a.get("pixels", 600)
+
+
+def t_wait(a):
+    end = time.time() + float(a.get("seconds", 10))
+    text = a["text"]
+    while time.time() < end:
+        if M.js("return document.body && document.body.innerText.includes(arguments[0])", [text]):
+            return "Found: %s" % text
+        time.sleep(0.4)
+    raise RuntimeError("Timed out waiting for: %s" % text)
+
+
+def t_history(a):
+    M.cmd({"back": "WebDriver:Back", "forward": "WebDriver:Forward", "reload": "WebDriver:Refresh"}[a["action"]])
+    return a["action"] + " done"
+
+
+def t_windows(a):
+    act = a.get("action", "list")
+    if act == "list":
+        cur = M.cmd("WebDriver:GetWindowHandle")["value"]
+        out = []
+        for h in M.cmd("WebDriver:GetWindowHandles"):
+            M.cmd("WebDriver:SwitchToWindow", {"handle": h})
+            out.append("%s%s  %s  %s" % ("* " if h == cur else "  ", h, M.cmd("WebDriver:GetTitle")["value"], M.cmd("WebDriver:GetCurrentURL")["value"]))
+        M.cmd("WebDriver:SwitchToWindow", {"handle": cur})
+        return "\n".join(out)
+    if act == "new":
+        h = M.cmd("WebDriver:NewWindow", {"type": "window"})["handle"]
+        M.cmd("WebDriver:SwitchToWindow", {"handle": h})
+        if a.get("url"):
+            M.cmd("WebDriver:Navigate", {"url": a["url"]})
+        return "New window " + h
+    if act == "switch":
+        M.cmd("WebDriver:SwitchToWindow", {"handle": a["handle"]})
+        return "Switched to " + a["handle"]
+    if act == "close":
+        M.cmd("WebDriver:CloseWindow")
+        return "Closed window"
+    raise RuntimeError("unknown action")
+
+
+def S(props, req=()):
+    return {"type": "object", "properties": props, "required": list(req)}
+
+
+STR = {"type": "string"}
+TOOLS = {
+    "canfa_navigate": (t_navigate, "Open a URL in the current Canfa window.", S({"url": STR}, ["url"])),
+    "canfa_snapshot": (t_snapshot, "Read the page: URL, title, numbered interactive elements and visible text. Use the numbers with click and type.",
+                       S({"max_text": {"type": "integer"}})),
+    "canfa_click": (t_click, "Click an element by its number from the latest snapshot.", S({"ref": {"type": "integer"}}, ["ref"])),
+    "canfa_type": (t_type, "Type text into an element by its number from the latest snapshot.",
+                   S({"ref": {"type": "integer"}, "text": STR, "clear": {"type": "boolean"}, "submit": {"type": "boolean"}}, ["ref", "text"])),
+    "canfa_press_key": (t_press, "Press a key such as Enter, Tab, Escape, ArrowDown, or a single character.", S({"key": STR}, ["key"])),
+    "canfa_screenshot": (t_screenshot, "Screenshot of the page (PNG).", S({"full_page": {"type": "boolean"}})),
+    "canfa_evaluate": (t_eval, "Run JavaScript in the page and return its JSON result. The code is a function body; use return.", S({"script": STR}, ["script"])),
+    "canfa_scroll": (t_scroll, "Scroll the page vertically by pixels (negative goes up).", S({"pixels": {"type": "integer"}})),
+    "canfa_wait_for_text": (t_wait, "Wait until the page contains some text.", S({"text": STR, "seconds": {"type": "number"}}, ["text"])),
+    "canfa_history": (t_history, "Go back, forward or reload.", S({"action": {"type": "string", "enum": ["back", "forward", "reload"]}}, ["action"])),
+    "canfa_windows": (t_windows, "List, open, switch to or close windows. Canfa has one window per page and no tabs.",
+                      S({"action": {"type": "string", "enum": ["list", "new", "switch", "close"]}, "handle": STR, "url": STR})),
+}
+
+
+def reply(i, result=None, error=None):
+    m = {"jsonrpc": "2.0", "id": i}
+    if error:
+        m["error"] = error
+    else:
+        m["result"] = result
+    sys.stdout.write(json.dumps(m) + "\n")
+    sys.stdout.flush()
+
+
+def handle(msg):
+    method, i = msg.get("method"), msg.get("id")
+    if method == "initialize":
+        reply(i, {"protocolVersion": msg["params"].get("protocolVersion", "2025-03-26"),
+                  "capabilities": {"tools": {}}, "serverInfo": {"name": "canfa", "version": "0.1.0"}})
+    elif method == "tools/list":
+        reply(i, {"tools": [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()]})
+    elif method == "tools/call":
+        name, args = msg["params"]["name"], msg["params"].get("arguments") or {}
+        try:
+            if name not in TOOLS:
+                raise RuntimeError("unknown tool " + name)
+            M.connect()
+            out = TOOLS[name][0](args)
+            if isinstance(out, dict) and "image" in out:
+                content = [{"type": "image", "data": out["image"], "mimeType": "image/png"}]
+            else:
+                content = [{"type": "text", "text": out}]
+            reply(i, {"content": content})
+        except Exception as e:  # tool errors are results, not protocol errors
+            if "closed the connection" in str(e):
+                M.sock = None
+            reply(i, {"content": [{"type": "text", "text": "Error: %s" % e}], "isError": True})
+    elif method == "ping":
+        reply(i, {})
+    elif i is not None:
+        reply(i, error={"code": -32601, "message": "method not found"})
+
+
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if line:
+            try:
+                handle(json.loads(line))
+            except Exception as e:
+                sys.stderr.write("canfa-mcp: %s\n" % e)
+
+
+if __name__ == "__main__":
+    main()

@@ -6,11 +6,13 @@ pkgdesc="A Firefox-based browser as empty as a terminal"
 arch=(x86_64 aarch64)
 url="https://github.com/zamkara/canfa"
 license=(MPL-2.0)
-depends=(alsa-lib cairo dbus gdk-pixbuf2 glib2 gtk3 libx11 libxcb libxcomposite libxdamage
+depends=(python alsa-lib cairo dbus gdk-pixbuf2 glib2 gtk3 libx11 libxcb libxcomposite libxdamage
          libxext libxfixes libxrandr pango ttf-font)
 options=(!strip !debug)
+source=(canfa-mcp SKILL.md)
 source_x86_64=(canfa-x86_64.tar.xz)
 source_aarch64=(canfa-aarch64.tar.xz)
+sha256sums=(SKIP SKIP)
 sha256sums_x86_64=(SKIP)
 sha256sums_aarch64=(SKIP)
 
@@ -24,6 +26,9 @@ package() {
 
   printf '#!/bin/sh\nexec /usr/lib/canfa/firefox --name canfa "$@"\n' > "$pkgdir/usr/bin/canfa"
   chmod 755 "$pkgdir/usr/bin/canfa"
+
+  install -Dm755 "$srcdir/canfa-mcp" "$pkgdir/usr/bin/canfa-mcp"
+  install -Dm644 "$srcdir/SKILL.md" "$pkgdir/usr/share/canfa/skills/canfa/SKILL.md"
 
   local size
   for size in 16 32 48 64 128; do

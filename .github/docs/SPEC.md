@@ -67,7 +67,7 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
 - pacman manages updates, so the built-in updater is disabled in the package. This replaces the earlier
   idea of pointing the native updater at the releases.
 
-## Agent support (MCP) - decided
+## Agent support (MCP) - first version built (see README); next: WebDriver BiDi for events, downloads and config tools, permission prompts for agents
 Canfa is meant to be driven by AI agents, so full MCP support is a core feature, not an extra. Plan: keep
 `remote/` (Marionette and WebDriver BiDi), ship an MCP server and skills with the package that control Canfa
 through it, and cover what the agent-browser tool does (navigate, click, type, read the page, screenshots,

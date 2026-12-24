@@ -147,7 +147,7 @@ jobs:
           major=$(curl -fsSL "https://raw.githubusercontent.com/mozilla-firefox/firefox/$base/browser/config/version_display.txt")
           export CANFA_VERSION="$major.r${{ github.run_number }}"
           mkdir work out
-          cp .github/arch/PKGBUILD work/
+          cp .github/arch/PKGBUILD .github/mcp/canfa-mcp .github/mcp/SKILL.md work/
           cp tarballs/canfa-x86_64/*.tar.xz work/canfa-x86_64.tar.xz
           cp tarballs/canfa-arm64/*.tar.xz work/canfa-aarch64.tar.xz
           chown -R builder work out

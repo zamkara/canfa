@@ -41,6 +41,20 @@ curl -fsSL https://raw.githubusercontent.com/zamkara/canfa/main/.github/install.
 Packages are on the [releases page](https://github.com/zamkara/canfa/releases) if you prefer to install
 by hand: `sudo pacman -U canfa-*.pkg.tar.zst`. Releases are marked pre-release.
 
+## For agents (MCP)
+
+Canfa ships an MCP server, `canfa-mcp`, so an agent can drive it directly. It talks to Canfa over Marionette on
+127.0.0.1 only, and starts a separate Canfa instance (own profile in `~/.cache/canfa/agent-profile`) if none is running.
+
+```sh
+claude mcp add canfa -- canfa-mcp      # Claude Code; any MCP client can run the `canfa-mcp` command over stdio
+```
+
+Tools: `canfa_navigate`, `canfa_snapshot` (numbered interactive elements plus page text), `canfa_click`,
+`canfa_type`, `canfa_press_key`, `canfa_screenshot`, `canfa_evaluate`, `canfa_scroll`, `canfa_wait_for_text`,
+`canfa_history`, `canfa_windows`. A skill that explains the workflow is installed in
+`/usr/share/canfa/skills/canfa/SKILL.md`. Needs `python`, which the package depends on.
+
 ## Configuration
 
 `~/.config/canfa/config.json` is created on first run and re-read about every 3 seconds, so changes apply
