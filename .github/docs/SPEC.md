@@ -33,7 +33,7 @@ downloads panel, DNS over HTTPS, telemetry, non-English locales, and so on. Code
   changes with the situation. Done: it becomes a Download button after a download finishes (click opens
   the file; reverts after 15 seconds). Planned states, each only while relevant: reader mode available,
   media playing (mute), picture-in-picture, blocked popup or permission request, password save prompt.
-- The pill shrinks (660 px to 260 px) while the page is scrolled and expands when focused (done, via the
+- The pill and the strip behind it hide while the page is scrolled down and return on scroll up, focus or the top (done, via the
   `CanfaScroll` window actor setting a `canfa-scrolled` attribute on the window).
 - **Everything that needs input or status goes through the pill.** Done: Ctrl+F (and Ctrl+G, Ctrl+Shift+G)
   puts the pill in find mode with the match count and up/down chevrons in the star slot (Enter and
