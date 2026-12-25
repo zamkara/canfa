@@ -176,3 +176,4 @@ Every change is recorded here.
 - Address bar is now an overlay above the page (no layout shift when it hides).
 - Scroll state ignores subframes and small movements; the pill returns only after a 60 px scroll up or at the top.
 - Context menu: fixed initialization error that left every item visible.
+- Restored vendored crate docs files that cargo checksums require.
