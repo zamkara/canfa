@@ -171,3 +171,4 @@ Every change is recorded here.
 - One workflow only: `build.yml` builds and releases. `baseline.yml` and `build-macos.yml` deleted. Releases are normal releases (marked latest, title "Canfa N", tag nightly-N), not pre-releases. The macOS (Apple Silicon) build is a job in the same file, off by default (input `macos`) because it is experimental and slow; the release waits for it only when it is switched on.
 - Build options: `--enable-strip` (libxul.so 297 MB -> about 219 MB installed), `--disable-crashreporter`, `--disable-updater`. Verified to configure; full build being verified.
 - Export: themes removal, testing/ trim, geckodriver removal, strip/no crashreporter/no updater; full local build passes (exit 0).
+- Removed search-detection and crash reporter code (breakpad client, crash helper, client app, Rust crates); full build passes.
