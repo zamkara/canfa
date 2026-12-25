@@ -4519,7 +4519,7 @@ index a31ffe4eeb..a880f2b919 100644
          case "historyUndoPopup":
            document
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..fc054b7d9f 100644
+index e9b2b7de7a..97cf05e5bd 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -4562,7 +4562,7 @@ index e9b2b7de7a..fc054b7d9f 100644
      );
    },
  
-@@ -2461,3 +2446,529 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,508 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -5008,16 +5008,6 @@ index e9b2b7de7a..fc054b7d9f 100644
 +
 +  init() {
 +    this._root = document.documentElement;
-+    let zone = document.createElement("div");
-+    zone.id = "canfa-hover-zone";
-+    document.getElementById("browser").appendChild(zone);
-+    zone.addEventListener("mouseenter", () => this.peek());
-+    // The whole strip counts as the pill's area: staying inside it keeps the
-+    // pill, leaving it lets the pill go. No dead band in between.
-+    let box = document.getElementById("urlbar-container");
-+    box.addEventListener("mouseenter", () => this.peek());
-+    box.addEventListener("mouseleave", () => this.unpeek());
-+
 +    let bar = document.getElementById("urlbar");
 +    for (let type of ["mouseenter", "mousemove", "focusin", "focusout", "keydown"]) {
 +      bar.addEventListener(type, () => this.restart(), true);
@@ -5061,16 +5051,6 @@ index e9b2b7de7a..fc054b7d9f 100644
 +    this.restart();
 +  },
 +
-+  peek() {
-+    this._root.setAttribute("canfa-peek", "true");
-+    this.restart();
-+  },
-+
-+  unpeek() {
-+    this._root.removeAttribute("canfa-peek");
-+    this.restart();
-+  },
-+
 +  restart() {
 +    clearTimeout(this._timer);
 +    this._timer = setTimeout(() => this.check(), this.DELAY);
@@ -5083,7 +5063,6 @@ index e9b2b7de7a..fc054b7d9f 100644
 +      gURLBar.focused ||
 +      gCanfaFind.active ||
 +      bar.matches(":hover") ||
-+      this._root.hasAttribute("canfa-peek") ||
 +      bar.hasAttribute("open")
 +    ) {
 +      this.restart();
@@ -8625,19 +8604,6 @@ index 3248275a32..5501cd4b33 100644
  # file, You can obtain one at http://mozilla.org/MPL/2.0/.
  
 -SPHINX_TREES["docs"] = "docs"
-diff --git a/browser/branding/official/pref/firefox-branding.js b/browser/branding/official/pref/firefox-branding.js
-index 6fb89554be..cca55d38b6 100644
---- a/browser/branding/official/pref/firefox-branding.js
-+++ b/browser/branding/official/pref/firefox-branding.js
-@@ -5,7 +5,7 @@
- // This file contains branding-specific prefs.
- 
- pref("startup.homepage_override_url", "");
--pref("startup.homepage_welcome_url", "about:welcome");
-+pref("startup.homepage_welcome_url", "");
- pref("startup.homepage_welcome_url.additional", "");
- // Interval: Time between checks for a new version (in seconds)
- pref("app.update.interval", 21600); // 6 hours
 diff --git a/browser/components/AccountsGlue.sys.mjs b/browser/components/AccountsGlue.sys.mjs
 index fe44c8924c..9e791c7069 100644
 --- a/browser/components/AccountsGlue.sys.mjs
@@ -12892,6 +12858,48 @@ index 763fe7b734..cc110e889b 100644
        },
      },
    },
+diff --git a/browser/components/extensions/parent/ext-browserAction.js b/browser/components/extensions/parent/ext-browserAction.js
+index 9f3d60ce2f..f58c518438 100644
+--- a/browser/components/extensions/parent/ext-browserAction.js
++++ b/browser/components/extensions/parent/ext-browserAction.js
+@@ -32,15 +32,6 @@ const POPUP_PRELOAD_TIMEOUT_MS = 200;
+ // WeakMap[Extension -> BrowserAction]
+ const browserActionMap = new WeakMap();
+ 
+-ChromeUtils.defineLazyGetter(this, "browserAreas", () => {
+-  return {
+-    navbar: CustomizableUI.AREA_NAVBAR,
+-    menupanel: CustomizableUI.AREA_ADDONS,
+-    tabstrip: CustomizableUI.AREA_TABSTRIP,
+-    personaltoolbar: CustomizableUI.AREA_BOOKMARKS,
+-  };
+-});
+-
+ function actionWidgetId(widgetId) {
+   return `${widgetId}-browser-action`;
+ }
+@@ -200,7 +191,7 @@ this.browserAction = class extends ExtensionAPIPersistent {
+       removable: true,
+       label: this.action.getProperty(null, "title"),
+       tooltiptext: this.action.getProperty(null, "title"),
+-      defaultArea: browserAreas[this.action.getDefaultArea()],
++      defaultArea: CustomizableUI.AREA_ADDONS,
+       showInPrivateBrowsing: extension.privateBrowsingAllowed,
+       disallowSubView: true,
+ 
+@@ -479,6 +470,12 @@ this.browserAction = class extends ExtensionAPIPersistent {
+       });
+     }
+ 
++    if (
++      CustomizableUI.getPlacementOfWidget(widget.id)?.area !=
++      CustomizableUI.AREA_ADDONS
++    ) {
++      CustomizableUI.addWidgetToArea(widget.id, CustomizableUI.AREA_ADDONS);
++    }
+     this.widget = widget;
+   }
+ 
 diff --git a/browser/components/extensions/parent/ext-menus.js b/browser/components/extensions/parent/ext-menus.js
 index d0f690b5f5..471f98afbe 100644
 --- a/browser/components/extensions/parent/ext-menus.js
@@ -21109,30 +21117,6 @@ index 096e88979f..433b4ffc0b 100644
  ; PdfJs
  @RESPATH@/chrome/pdfjs.manifest
  @RESPATH@/chrome/pdfjs/*
-diff --git a/browser/installer/windows/moz.build b/browser/installer/windows/moz.build
-index 6155f8c888..20114521e8 100644
---- a/browser/installer/windows/moz.build
-+++ b/browser/installer/windows/moz.build
-@@ -2,7 +2,6 @@
- # License, v. 2.0. If a copy of the MPL was not distributed with this
- # file, You can obtain one at http://mozilla.org/MPL/2.0/.
- 
--SPHINX_TREES["installer"] = "docs"
- 
- DIRS += [
-     "nsis",
-diff --git a/browser/installer/windows/nsis/moz.build b/browser/installer/windows/nsis/moz.build
-index 0c72dd8b3c..5501cd4b33 100644
---- a/browser/installer/windows/nsis/moz.build
-+++ b/browser/installer/windows/nsis/moz.build
-@@ -2,7 +2,3 @@
- # License, v. 2.0. If a copy of the MPL was not distributed with this
- # file, You can obtain one at http://mozilla.org/MPL/2.0/.
- 
--if CONFIG["NSIS_TEST_STUB_INSTALLER"]:
--    XPCSHELL_TESTS_MANIFESTS += [
--        "test/xpcshell/xpcshell.toml",
--    ]
 diff --git a/browser/locales/en-US/browser/aboutPrivateBrowsing.ftl b/browser/locales/en-US/browser/aboutPrivateBrowsing.ftl
 index bb8ebc3ed9..ecbeb554e9 100644
 --- a/browser/locales/en-US/browser/aboutPrivateBrowsing.ftl
@@ -22151,10 +22135,10 @@ index f14e613597..52da90643c 100644
 -    ],
 -)
 diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
-index 89c5baa957..f381955de1 100644
+index 89c5baa957..6381fb315e 100644
 --- a/browser/themes/linux/browser.css
 +++ b/browser/themes/linux/browser.css
-@@ -331,3 +331,142 @@
+@@ -331,3 +331,132 @@
  .titlebar-return-to-opener {
    --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
  }
@@ -22165,6 +22149,10 @@ index 89c5baa957..f381955de1 100644
 +}
 +
 +/* Canfa: the address bar is a floating pill laid over the page; it takes no space of its own. */
++#unified-extensions-button {
++  display: none !important;
++}
++
 +#navigator-toolbox {
 +  position: absolute;
 +  inset: 0 0 auto 0;
@@ -22202,7 +22190,7 @@ index 89c5baa957..f381955de1 100644
 +  transition: transform 200ms ease, opacity 200ms ease;
 +}
 +
-+:root:is([canfa-scrolled], [canfa-idle]):not([canfa-hover], [canfa-peek]) #urlbar-container:not(:focus-within) {
++:root:is([canfa-scrolled], [canfa-idle]):not([canfa-hover]) #urlbar-container:not(:focus-within) {
 +  transform: translateY(-70px);
 +  opacity: 0;
 +  pointer-events: none;
@@ -22282,20 +22270,6 @@ index 89c5baa957..f381955de1 100644
 +  min-width: 0;
 +  padding: 0;
 +  margin: 0;
-+}
-+
-+/* Canfa: a thin strip at the very top that brings the hidden pill back on hover. */
-+#canfa-hover-zone {
-+  position: fixed;
-+  inset: 0 0 auto 0;
-+  height: 12px;
-+  z-index: 1000;
-+  pointer-events: none;
-+}
-+
-+/* Only catch the pointer while the pill is hidden; otherwise it would sit on top of the strip. */
-+:root:is([canfa-scrolled], [canfa-idle]):not([canfa-peek]) #canfa-hover-zone {
-+  pointer-events: auto;
 +}
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
 index ae250ab77b..ec776628e5 100644
@@ -901513,7 +901487,7 @@ index afb85b60b4..434c3f3fc0 100644
  
 -SPHINX_TREES["toolkit_modules/subprocess"] = ["docs"]
 diff --git a/toolkit/moz.build b/toolkit/moz.build
-index d01ae115f9..e06da2d807 100644
+index d01ae115f9..de2f63cb22 100644
 --- a/toolkit/moz.build
 +++ b/toolkit/moz.build
 @@ -2,7 +2,6 @@
@@ -901524,7 +901498,17 @@ index d01ae115f9..e06da2d807 100644
  
  EXTRA_COMPONENTS += [
      "l10n-registry.manifest",
-@@ -83,12 +82,7 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "android":
+@@ -43,9 +42,6 @@ if CONFIG["OS_ARCH"] == "WINNT":
+         if CONFIG["MOZ_DEFAULT_BROWSER_AGENT"]:
+             DIRS += ["mozapps/defaultagent"]
+ 
+-if CONFIG["MOZ_UPDATER"] and CONFIG["MOZ_WIDGET_TOOLKIT"] != "android":
+-    DIRS += ["mozapps/update"]
+-
+ if CONFIG["MOZ_MAINTENANCE_SERVICE"] or CONFIG["MOZ_UPDATER"]:
+     DIRS += [
+         "mozapps/update/common",
+@@ -83,12 +79,7 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "android":
          "system/commonproxy",
      ]
  
@@ -901746,318 +901730,6 @@ index 4630dd9916..f9fd997713 100644
 -SPHINX_TREES["/toolkit/mozapps/pushnotificationhelper"] = "docs"
  
 -XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
-diff --git a/toolkit/mozapps/update/BackgroundTask_backgroundupdate.sys.mjs b/toolkit/mozapps/update/BackgroundTask_backgroundupdate.sys.mjs
-index 7dff217cfc..bfe436ea48 100644
---- a/toolkit/mozapps/update/BackgroundTask_backgroundupdate.sys.mjs
-+++ b/toolkit/mozapps/update/BackgroundTask_backgroundupdate.sys.mjs
-@@ -243,7 +243,7 @@ export var Actions = {
-     lazy.log.info(`${SLUG}: submitted "background-update" ping`);
-   },
- 
--  async enableNimbusAndFirefoxMessagingSystem(
-+  async enableNimbus(
-     commandLine,
-     defaultProfileTargetingSnapshot
-   ) {
-@@ -251,10 +251,6 @@ export var Actions = {
-       commandLine,
-       defaultProfileTargetingSnapshot.environment
-     );
--
--    await lazy.BackgroundTasksUtils.enableFirefoxMessagingSystem(
--      defaultProfileTargetingSnapshot.environment
--    );
-   },
- };
- 
-@@ -266,7 +262,7 @@ export var Actions = {
-  * @param   commandLine {nsICommandLine}
-  *          The command line that the browser was launched with.
-  * @param   defaultProfileTargetingSnapshot {object}
-- *          The snapshotted Firefox Messaging System targeting out of a profile.
-+ *          The snapshotted Nimbus targeting out of a profile.
-  * @param   actionSet {Set<string>}
-  *          The actions to perform. The available actions are defined in
-  *          `BackgroundUpdate.ACTION`.
-@@ -349,7 +345,7 @@ export async function runActions(
-           `${SLUG}: enabling Nimbus and the Firefox Messaging System`
-         );
- 
--        await Actions.enableNimbusAndFirefoxMessagingSystem(
-+        await Actions.enableNimbus(
-           commandLine,
-           defaultProfileTargetingSnapshot
-         );
-@@ -497,7 +493,7 @@ export async function runBackgroundTask(commandLine) {
-           name === "app.shield.optoutstudies.enabled" || // For Nimbus.
-           name === "services.settings.server" || // For Remote Settings via Nimbus.
-           name === "services.settings.preview_enabled" || // For Remote Settings via Nimbus.
--          name === "messaging-system.rsexperimentloader.collection_id" // For Firefox Messaging System.
-+          name === "nimbus.experiments.collection" // For Nimbus.
-         );
-       };
- 
-@@ -582,8 +578,7 @@ export async function runBackgroundTask(commandLine) {
-     "error"
-   );
-   const logLevelPrefs = [
--    "browser.newtabpage.activity-stream.asrouter.debugLogLevel",
--    "messaging-system.log",
-+    "nimbus.log",
-     "services.settings.loglevel",
-     "toolkit.backgroundtasks.loglevel",
-   ];
-diff --git a/toolkit/mozapps/update/BackgroundUpdate.sys.mjs b/toolkit/mozapps/update/BackgroundUpdate.sys.mjs
-index ff6c58cbe0..b4905d86e1 100644
---- a/toolkit/mozapps/update/BackgroundUpdate.sys.mjs
-+++ b/toolkit/mozapps/update/BackgroundUpdate.sys.mjs
-@@ -10,12 +10,10 @@ const lazy = {};
- 
- ChromeUtils.defineESModuleGetters(lazy, {
-   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
--  ASRouterTargeting:
--    // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
--    "resource:///modules/asrouter/ASRouterTargeting.sys.mjs",
-   BackgroundTasksUtils: "resource://gre/modules/BackgroundTasksUtils.sys.mjs",
-   ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
-   JSONFile: "resource://gre/modules/JSONFile.sys.mjs",
-+  TargetingContext: "moz-src:///toolkit/components/utils/Targeting.sys.mjs",
-   TaskScheduler: "resource://gre/modules/TaskScheduler.sys.mjs",
-   UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
-   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
-@@ -68,6 +66,113 @@ function taskNameVersion(taskVersion) {
-   return 2;
- }
- 
-+class QuitDuringSnapshotError extends Error {}
-+
-+export const updateTargetingContext = {
-+  get firefoxVersion() {
-+    return parseInt(Services.appinfo.version, 10);
-+  },
-+  get currentDate() {
-+    return new Date();
-+  },
-+  get profileAgeCreated() {
-+    const { ProfileAge } = ChromeUtils.importESModule(
-+      "resource://gre/modules/ProfileAge.sys.mjs"
-+    );
-+    return ProfileAge().then(age => age.created);
-+  },
-+};
-+
-+export async function getEnvironmentSnapshot(targets) {
-+  // Each per-property promise races its resolution against this shared
-+  // `quit-application` observer. Without the race, a property whose
-+  // resolver waits on something that does not unblock until after
-+  // shutdown (notably `UpdateService.waitForOtherInstances`, which
-+  // can hang for hours when a second Firefox instance holds the update
-+  // lock) keeps the `targeting.snapshot` JSON store's
-+  // `IOUtils.profileBeforeChange` blocker pending until AsyncShutdown
-+  // crashes the process. See bug 1830551.
-+  let quitObserver;
-+  const quitApplication = new Promise((_unused, reject) => {
-+    quitObserver = {
-+      QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
-+      observe() {
-+        reject(
-+          new QuitDuringSnapshotError(
-+            "shutting down, so not querying targeting environment"
-+          )
-+        );
-+      },
-+    };
-+    Services.obs.addObserver(quitObserver, "quit-application");
-+  });
-+  // Absorb the rejection if no per-property race ever subscribes (eg.
-+  // short-lived snapshots that finish before `quit-application` fires).
-+  quitApplication.catch(() => {});
-+
-+  async function resolve(object) {
-+    if (typeof object === "object" && object !== null) {
-+      if (Array.isArray(object)) {
-+        return Promise.all(object.map(async item => resolve(await item)));
-+      }
-+
-+      if (object instanceof Date) {
-+        return object;
-+      }
-+
-+      // One promise for each named property. Label promises with property name.
-+      const promises = Object.keys(object).map(async key => {
-+        // Fast path: if shutdown has already started by the time this
-+        // property is evaluated, bail before invoking the getter. The
-+        // race below handles the case where shutdown starts mid-await.
-+        if (Services.startup.shuttingDown) {
-+          throw new QuitDuringSnapshotError(
-+            "shutting down, so not querying targeting environment"
-+          );
-+        }
-+
-+        const property = await Promise.race([object[key], quitApplication]);
-+        const value = await resolve(property);
-+
-+        return [key, value];
-+      });
-+
-+      const resolved = {};
-+      for (const result of await Promise.allSettled(promises)) {
-+        // Drop rejected properties. The sentinel `QuitDuringSnapshotError`
-+        // distinguishes a quit-induced drop from a property's own
-+        // resolver rejecting; both are silently ignored today, but the
-+        // distinction is preserved so future diagnostics can branch on it.
-+        if (result.status === "fulfilled") {
-+          const [key, value] = result.value;
-+          resolved[key] = value;
-+        }
-+      }
-+
-+      return resolved;
-+    }
-+
-+    return object;
-+  }
-+
-+  try {
-+    // We would like to use `TargetingContext.combineContexts`, but `Proxy`
-+    // instances complicate iterating with `Object.keys`.  Instead, merge by
-+    // hand after resolving.
-+    const environment = {};
-+    for (let target of targets.toReversed()) {
-+      Object.assign(environment, await resolve(target));
-+    }
-+
-+    // Should we need to migrate in the future.
-+    const snapshot = { environment, version: 1 };
-+
-+    return snapshot;
-+  } finally {
-+    Services.obs.removeObserver(quitObserver, "quit-application");
-+  }
-+}
-+
- export var BackgroundUpdate = {
-   QueryInterface: ChromeUtils.generateQI([
-     "nsINamed",
-@@ -770,14 +875,14 @@ export var BackgroundUpdate = {
-           // the regular log apparatus is not available, so use `dump`.
-           if (lazy.log.shouldLog("debug")) {
-             dump(
--              `${SLUG}: shutting down, so not updating Firefox Messaging System targeting information from beforeSave\n`
-+              `${SLUG}: shutting down, so not updating Nimbus targeting information from beforeSave\n`
-             );
-           }
-           return;
-         }
- 
-         lazy.log.debug(
--          `${SLUG}: preparing to write Firefox Messaging System targeting information to ${path}`
-+          `${SLUG}: preparing to write Nimbus targeting information to ${path}`
-         );
- 
-         // Merge latest data into existing data.  This data may be partial, due
-@@ -789,12 +894,11 @@ export var BackgroundUpdate = {
-         // to restrict the targeting data collected, but it's hard to
-         // distinguish expensive collection operations and the system loses
-         // flexibility when restrictions of this type are added.
--        let latestData = await lazy.ASRouterTargeting.getEnvironmentSnapshot({
--          targets: [
--            lazy.ExperimentAPI.manager.createTargetingContext(),
--            lazy.ASRouterTargeting.Environment,
--          ],
--        });
-+        let latestData = await getEnvironmentSnapshot([
-+          lazy.ExperimentAPI.manager.createTargetingContext(),
-+          updateTargetingContext,
-+          lazy.TargetingContext.nimbusEnvironment,
-+        ]);
-         // We expect to always have data, but: belt-and-braces.
-         if (snapshot?.data?.environment) {
-           Object.assign(snapshot.data.environment, latestData.environment);
-@@ -807,10 +911,11 @@ export var BackgroundUpdate = {
- 
-     // We don't `load`, since we don't care about reading existing (now stale)
-     // data.
--    snapshot.data = await lazy.ASRouterTargeting.getEnvironmentSnapshot(
--      lazy.ASRouterTargeting.Environment,
--      lazy.ExperimentAPI.manager.createTargetingContext()
--    );
-+    snapshot.data = await getEnvironmentSnapshot([
-+      lazy.ExperimentAPI.manager.createTargetingContext(),
-+      updateTargetingContext,
-+      lazy.TargetingContext.nimbusEnvironment,
-+    ]);
- 
-     // Persist.
-     snapshot.saveSoon();
-@@ -823,7 +928,7 @@ export var BackgroundUpdate = {
-     this._targetingSnapshottingTimer = Cc[
-       "@mozilla.org/timer;1"
-     ].createInstance(Ci.nsITimer);
--    // By default, snapshot Firefox Messaging System targeting for use by the
-+    // By default, snapshot Nimbus targeting for use by the
-     // background update task every 60 minutes.
-     this._targetingSnapshottingTimerIntervalSec = Services.prefs.getIntPref(
-       "app.update.background.messaging.targeting.snapshot.intervalSec",
-@@ -842,7 +947,7 @@ export var BackgroundUpdate = {
-       // shutdown, the regular log apparatus is not available, so use `dump`.
-       if (lazy.log.shouldLog("debug")) {
-         dump(
--          `${SLUG}: shutting down, so not updating Firefox Messaging System targeting information from timer\n`
-+          `${SLUG}: shutting down, so not updating Nimbus targeting information from timer\n`
-         );
-       }
-       return;
-@@ -874,7 +979,7 @@ export var BackgroundUpdate = {
-   },
- 
-   /**
--   * Reads the snapshotted Firefox Messaging System targeting out of a profile.
-+   * Reads the snapshotted Nimbus targeting out of a profile.
-    * Collects background update specific telemetry.  Never throws.
-    *
-    * If no `lock` is given, the default profile is locked and the preferences
-@@ -1026,7 +1131,7 @@ export var BackgroundUpdate = {
-    * @param  {object}
-    *         A config object with these keys:
-    *           defaultProfileTargetingSnapshot
--   *             The snapshotted Firefox Messaging System targeting from the
-+   *             The snapshotted Nimbus targeting from the
-    *             profile.
-    *           nowSeconds
-    *             Optional. The current epoch time in seconds. If specified, this
-diff --git a/toolkit/mozapps/update/moz.build b/toolkit/mozapps/update/moz.build
-index a264cbb26b..79805a8d08 100644
---- a/toolkit/mozapps/update/moz.build
-+++ b/toolkit/mozapps/update/moz.build
-@@ -2,7 +2,6 @@
- # License, v. 2.0. If a copy of the MPL was not distributed with this
- # file, You can obtain one at http://mozilla.org/MPL/2.0/.
- 
--SPHINX_TREES["docs"] = "docs"
- 
- XPIDL_MODULE = "update"
- 
-@@ -14,7 +13,6 @@ XPIDL_SOURCES += [
-     "nsIUpdateService.idl",
- ]
- 
--TEST_DIRS += ["tests"]
- 
- EXTRA_COMPONENTS += [
-     "nsUpdateService.manifest",
-diff --git a/toolkit/mozapps/update/updater/moz.build b/toolkit/mozapps/update/updater/moz.build
-index 32bb6ba6da..c9e616000b 100644
---- a/toolkit/mozapps/update/updater/moz.build
-+++ b/toolkit/mozapps/update/updater/moz.build
-@@ -10,7 +10,6 @@ else:
- updater_rel_path = ""
- include("updater-common.build")
- DIRS += ["updater-dep"]
--TEST_DIRS += ["updater-xpcshell"]
- 
- if CONFIG["MOZ_WIDGET_TOOLKIT"] == "cocoa":
-     GeneratedFile(
 diff --git a/toolkit/profile/ProfilesDatastoreService.sys.mjs b/toolkit/profile/ProfilesDatastoreService.sys.mjs
 index 8f7ef3be78..69d7b6459b 100644
 --- a/toolkit/profile/ProfilesDatastoreService.sys.mjs

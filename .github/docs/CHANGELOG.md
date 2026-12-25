@@ -177,3 +177,6 @@ Every change is recorded here.
 - Scroll state ignores subframes and small movements; the pill returns only after a 60 px scroll up or at the top.
 - Context menu: fixed initialization error that left every item visible.
 - Restored vendored crate docs files that cargo checksums require.
+- Removed updater sources, update service, Windows installer, aurora/official branding.
+- Pill reveals on scroll (up, top of page), Ctrl+L or focus only; the hover zone is gone.
+- Extension buttons are never placed in the toolbar: they sit in the (hidden) extensions area and are reached through the context menu's Extensions cascade. The unified-extensions button is hidden.
