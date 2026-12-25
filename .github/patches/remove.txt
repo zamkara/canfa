@@ -53,6 +53,7 @@ browser/components/preferences/tests
 browser/components/preferences/widgets/browser-language-restart-message
 browser/components/privatebrowsing/test
 browser/components/profiles/tests
+browser/components/protections/content
 browser/components/protections/test
 browser/components/protocolhandler/test
 browser/components/qrcode
@@ -930,7 +931,11 @@ xpcom/string/crashtests
 xpcom/tests
 xpfe/appshell/test
 .taskcluster.yml
+browser/actors/AboutProtectionsChild.sys.mjs
+browser/actors/AboutProtectionsParent.sys.mjs
 browser/actors/ScreenshotsComponentChild.sys.mjs
+browser/actors/ThemePickerChild.sys.mjs
+browser/actors/ThemePickerParent.sys.mjs
 browser/base/content/spotlight.html
 browser/base/content/spotlight.js
 browser/base/content/webext-panels.css
@@ -955,6 +960,7 @@ browser/components/preferences/dialogs/vpnSiteRule.js
 browser/components/preferences/dialogs/vpnSiteRule.xhtml
 browser/components/preferences/settings/aiFeatures.mjs
 browser/components/preferences/translations.js
+browser/components/protections/jar.mn
 browser/components/tabbrowser/SmartTabGrouping.sys.mjs
 browser/components/tabbrowser/TabGroupsToolbarButton.sys.mjs
 browser/components/tabbrowser/TabUnloader.sys.mjs

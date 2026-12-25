@@ -2423,10 +2423,20 @@ index e70c192d14..61ed66431d 100644
 -  return notification;
 -}
 diff --git a/browser/actors/moz.build b/browser/actors/moz.build
-index 04f4e98640..8b27478e09 100644
+index 04f4e98640..e50b8fc9e3 100644
 --- a/browser/actors/moz.build
 +++ b/browser/actors/moz.build
-@@ -71,9 +71,6 @@ with Files("PromptParent.sys.mjs"):
+@@ -8,9 +8,6 @@ with Files("AboutNewTab*.sys.mjs"):
+ with Files("AboutPrivateBrowsing*.sys.mjs"):
+     BUG_COMPONENT = ("Firefox", "Private Browsing")
+ 
+-with Files("AboutProtections*.sys.mjs"):
+-    BUG_COMPONENT = ("Firefox", "Protections UI")
+-
+ with Files("AboutReader*.sys.mjs"):
+     BUG_COMPONENT = ("Toolkit", "Reader Mode")
+ 
+@@ -71,9 +68,6 @@ with Files("PromptParent.sys.mjs"):
  with Files("RefreshBlocker*.sys.mjs"):
      BUG_COMPONENT = ("Firefox", "Security")
  
@@ -2436,7 +2446,16 @@ index 04f4e98640..8b27478e09 100644
  with Files("SearchSERPTelemetry*.sys.mjs"):
      BUG_COMPONENT = ("Firefox", "Search")
  
-@@ -104,6 +101,8 @@ FINAL_TARGET_FILES.actors += [
+@@ -94,8 +88,6 @@ FINAL_TARGET_FILES.actors += [
+     "AboutNewTabParent.sys.mjs",
+     "AboutPrivateBrowsingChild.sys.mjs",
+     "AboutPrivateBrowsingParent.sys.mjs",
+-    "AboutProtectionsChild.sys.mjs",
+-    "AboutProtectionsParent.sys.mjs",
+     "AboutReaderChild.sys.mjs",
+     "AboutReaderParent.sys.mjs",
+     "AboutTabCrashedChild.sys.mjs",
+@@ -104,6 +96,8 @@ FINAL_TARGET_FILES.actors += [
      "BlockedSiteParent.sys.mjs",
      "BrowserProcessChild.sys.mjs",
      "BrowserTabChild.sys.mjs",
@@ -2445,7 +2464,7 @@ index 04f4e98640..8b27478e09 100644
      "ClickHandlerChild.sys.mjs",
      "ClickHandlerParent.sys.mjs",
      "ContentSearchChild.sys.mjs",
-@@ -132,7 +131,6 @@ FINAL_TARGET_FILES.actors += [
+@@ -132,18 +126,12 @@ FINAL_TARGET_FILES.actors += [
      "PromptParent.sys.mjs",
      "RefreshBlockerChild.sys.mjs",
      "RefreshBlockerParent.sys.mjs",
@@ -2453,7 +2472,11 @@ index 04f4e98640..8b27478e09 100644
      "SearchSERPTelemetryChild.sys.mjs",
      "SearchSERPTelemetryParent.sys.mjs",
      "SpeechDispatcherChild.sys.mjs",
-@@ -144,6 +142,3 @@ FINAL_TARGET_FILES.actors += [
+     "SpeechDispatcherParent.sys.mjs",
+     "SwitchDocumentDirectionChild.sys.mjs",
+-    "ThemePickerChild.sys.mjs",
+-    "ThemePickerParent.sys.mjs",
+     "WebRTCChild.sys.mjs",
      "WebRTCParent.sys.mjs",
  ]
  
@@ -9257,7 +9280,7 @@ index afa6a6f9f3..9449958b46 100644
    /**
     * Open preferences even if there are no open windows.
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
-index afb228c91a..3aef3485dd 100644
+index afb228c91a..07d6f5d8ad 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
 @@ -34,15 +34,6 @@ let JSPROCESSACTORS = {
@@ -9329,7 +9352,30 @@ index afb228c91a..3aef3485dd 100644
    AboutPrivateBrowsing: {
      parent: {
        esModuleURI: "resource:///actors/AboutPrivateBrowsingParent.sys.mjs",
-@@ -211,186 +186,10 @@ let JSWINDOWACTORS = {
+@@ -162,22 +137,6 @@ let JSWINDOWACTORS = {
+     remoteTypes: ["privilegedabout"],
+   },
+ 
+-  AboutProtections: {
+-    parent: {
+-      esModuleURI: "resource:///actors/AboutProtectionsParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource:///actors/AboutProtectionsChild.sys.mjs",
+-
+-      events: {
+-        DOMDocElementInserted: { capture: true },
+-      },
+-    },
+-
+-    matches: ["about:protections", "about:protections?*"],
+-    remoteTypes: ["privilegedabout"],
+-  },
+-
+   AboutReader: {
+     parent: {
+       esModuleURI: "resource:///actors/AboutReaderParent.sys.mjs",
+@@ -211,186 +170,10 @@ let JSWINDOWACTORS = {
      remoteTypes: ["parent"],
    },
  
@@ -9516,7 +9562,7 @@ index afb228c91a..3aef3485dd 100644
  
    BlockedSite: {
      parent: {
-@@ -417,35 +216,6 @@ let JSWINDOWACTORS = {
+@@ -417,35 +200,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9552,7 +9598,7 @@ index afb228c91a..3aef3485dd 100644
    ClickHandler: {
      parent: {
        esModuleURI: "resource:///actors/ClickHandlerParent.sys.mjs",
-@@ -495,7 +265,6 @@ let JSWINDOWACTORS = {
+@@ -495,7 +249,6 @@ let JSWINDOWACTORS = {
      },
      matches: [
        "about:home",
@@ -9560,7 +9606,7 @@ index afb228c91a..3aef3485dd 100644
        "about:newtab",
        "about:privatebrowsing",
        "about:test-about-content-search-ui",
-@@ -519,21 +288,6 @@ let JSWINDOWACTORS = {
+@@ -519,21 +272,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9582,7 +9628,7 @@ index afb228c91a..3aef3485dd 100644
  
    CustomKeys: {
      parent: {
-@@ -623,63 +377,6 @@ let JSWINDOWACTORS = {
+@@ -623,63 +361,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9646,7 +9692,7 @@ index afb228c91a..3aef3485dd 100644
    LightweightTheme: {
      child: {
        esModuleURI: "resource:///actors/LightweightThemeChild.sys.mjs",
-@@ -691,25 +388,12 @@ let JSWINDOWACTORS = {
+@@ -691,25 +372,12 @@ let JSWINDOWACTORS = {
      includeChrome: true,
      allFrames: true,
      matches: [
@@ -9672,7 +9718,7 @@ index afb228c91a..3aef3485dd 100644
      ],
      remoteTypes: ["parent", "privilegedabout"],
    },
-@@ -735,34 +419,6 @@ let JSWINDOWACTORS = {
+@@ -735,34 +403,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9707,15 +9753,38 @@ index afb228c91a..3aef3485dd 100644
    PageInfo: {
      child: {
        esModuleURI: "resource:///actors/PageInfoChild.sys.mjs",
-@@ -872,7 +528,6 @@ let JSWINDOWACTORS = {
-       "about:newprofile",
-       "about:newtab",
-       "about:home",
--      "about:welcome",
-     ],
+@@ -853,30 +493,6 @@ let JSWINDOWACTORS = {
      remoteTypes: ["privilegedabout"],
    },
-@@ -899,43 +554,6 @@ let JSWINDOWACTORS = {
+ 
+-  ThemePicker: {
+-    parent: {
+-      esModuleURI: "resource:///actors/ThemePickerParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource:///actors/ThemePickerChild.sys.mjs",
+-      events: {
+-        ThemePickerGetInitialState: { wantUntrusted: true },
+-        ThemePickerUpdateTheme: { wantUntrusted: true },
+-        ThemePickerUpdateAppearance: { wantUntrusted: true },
+-        ThemePickerUpdateNativeTheme: { wantUntrusted: true },
+-        ThemePickerShown: { wantUntrusted: true },
+-      },
+-    },
+-    matches: [
+-      "about:editprofile",
+-      "about:newprofile",
+-      "about:newtab",
+-      "about:home",
+-      "about:welcome",
+-    ],
+-    remoteTypes: ["privilegedabout"],
+-  },
+-
+   Prompt: {
+     parent: {
+       esModuleURI: "resource:///actors/PromptParent.sys.mjs",
+@@ -899,43 +515,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9759,7 +9828,7 @@ index afb228c91a..3aef3485dd 100644
    AboutStudies: {
      parent: {
        esModuleURI:
-@@ -954,74 +572,7 @@ let JSWINDOWACTORS = {
+@@ -954,74 +533,7 @@ let JSWINDOWACTORS = {
      remoteTypes: ["privilegedabout"],
    },
  
@@ -9834,7 +9903,7 @@ index afb228c91a..3aef3485dd 100644
  
    SpeechDispatcher: {
      parent: {
-@@ -1038,28 +589,6 @@ let JSWINDOWACTORS = {
+@@ -1038,28 +550,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9863,7 +9932,7 @@ index afb228c91a..3aef3485dd 100644
    SwitchDocumentDirection: {
      child: {
        esModuleURI: "resource:///actors/SwitchDocumentDirectionChild.sys.mjs",
-@@ -1069,22 +598,6 @@ let JSWINDOWACTORS = {
+@@ -1069,22 +559,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -10057,7 +10126,7 @@ index f6745f936c..7d35e35405 100644
      Services.prefs.setIntPref("browser.migration.version", newVersion);
    },
 diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
-index d3f1d384a0..8aba572d38 100644
+index d3f1d384a0..60c096398e 100644
 --- a/browser/components/about/AboutRedirector.cpp
 +++ b/browser/components/about/AboutRedirector.cpp
 @@ -13,15 +13,10 @@
@@ -10115,7 +10184,19 @@ index d3f1d384a0..8aba572d38 100644
      {"opentabs", "chrome://browser/content/tabbrowser/opentabs.html",
       nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
           nsIAboutModule::HIDE_FROM_ABOUTABOUT},
-@@ -136,22 +113,6 @@ static const RedirEntry kRedirMap[] = {
+@@ -109,11 +86,6 @@ static const RedirEntry kRedirMap[] = {
+     {"profiling",
+      "chrome://devtools/content/performance-new/aboutprofiling/index.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+-    {"protections", "chrome://browser/content/protections.html",
+-     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+-         nsIAboutModule::URI_MUST_LOAD_IN_CHILD | nsIAboutModule::ALLOW_SCRIPT |
+-         nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+-         nsIAboutModule::IS_SECURE_CHROME_UI},
+     {"reader", "chrome://global/content/reader/aboutReader.html",
+      nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+          nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::URI_MUST_LOAD_IN_CHILD |
+@@ -136,22 +108,6 @@ static const RedirEntry kRedirMap[] = {
      {"settings", "chrome://browser/content/preferences/preferences.xhtml",
       nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
           nsIAboutModule::HIDE_FROM_ABOUTABOUT},
@@ -10138,7 +10219,7 @@ index d3f1d384a0..8aba572d38 100644
      {"studies", "chrome://nimbus/content/about-studies/about-studies.html",
       nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
           nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
-@@ -160,13 +121,6 @@ static const RedirEntry kRedirMap[] = {
+@@ -160,13 +116,6 @@ static const RedirEntry kRedirMap[] = {
      {"tabcrashed", "chrome://browser/content/aboutTabCrashed.xhtml",
       nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
           nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::HIDE_FROM_ABOUTABOUT},
@@ -10152,7 +10233,7 @@ index d3f1d384a0..8aba572d38 100644
      {"welcomeback", "chrome://browser/content/aboutWelcomeBack.xhtml",
       nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::HIDE_FROM_ABOUTABOUT |
           nsIAboutModule::IS_SECURE_CHROME_UI},
-@@ -219,11 +173,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+@@ -219,11 +168,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
  
    nsAutoCString path = GetAboutModuleName(aURI);
  
@@ -10164,7 +10245,7 @@ index d3f1d384a0..8aba572d38 100644
    if (path.EqualsASCII("referrals") &&
        !mozilla::Preferences::GetBool(REFERRALS_ENABLED_PREF, false)) {
      return NS_ERROR_NOT_AVAILABLE;
-@@ -249,15 +198,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+@@ -249,15 +193,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
      if (!strcmp(path.get(), redir.id)) {
        nsAutoCString url;
  
@@ -10181,7 +10262,7 @@ index d3f1d384a0..8aba572d38 100644
          nsAutoCString query;
          if (nsresult rv = aURI->GetQuery(query); NS_SUCCEEDED(rv)) {
 diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
-index a022a3038c..b8bb902ce6 100644
+index a022a3038c..dd58037363 100644
 --- a/browser/components/about/components.conf
 +++ b/browser/components/about/components.conf
 @@ -3,8 +3,6 @@
@@ -10193,7 +10274,7 @@ index a022a3038c..b8bb902ce6 100644
      'blocked',
      'certerror',
      'downloads',
-@@ -12,8 +10,6 @@ pages = [
+@@ -12,13 +10,10 @@ pages = [
      'keyboard',
      'logins',
      'loginsimportreport',
@@ -10202,7 +10283,12 @@ index a022a3038c..b8bb902ce6 100644
      'opentabs',
      'policies',
      'preferences',
-@@ -27,13 +23,9 @@ pages = [
+     'privatebrowsing',
+-    'protections',
+     'profiling',
+     'reader',
+     'referrals',
+@@ -27,13 +22,9 @@ pages = [
      'robots',
      'sessionrestore',
      'settings',
@@ -17445,19 +17531,21 @@ index ed3faaf56e..298d109a3e 100644
  JAR_MANIFESTS += ["jar.mn"]
  
 diff --git a/browser/components/protections/moz.build b/browser/components/protections/moz.build
-index 0989e17e3e..4a0a1a6819 100644
+index 0989e17e3e..3a4945e03a 100644
 --- a/browser/components/protections/moz.build
 +++ b/browser/components/protections/moz.build
-@@ -2,9 +2,7 @@
+@@ -2,11 +2,7 @@
  # License, v. 2.0. If a copy of the MPL was not distributed with this
  # file, You can obtain one at http://mozilla.org/MPL/2.0/.
  
 -BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]
  
 -XPCSHELL_TESTS_MANIFESTS += ["test/xpcshell/xpcshell.toml"]
+-
+-JAR_MANIFESTS += ["jar.mn"]
  
- JAR_MANIFESTS += ["jar.mn"]
- 
+ MOZ_SRC_FILES += [
+     "ContentBlockingPrefs.sys.mjs",
 diff --git a/browser/components/protocolhandler/moz.build b/browser/components/protocolhandler/moz.build
 index 7f063f1bec..7181a8cbce 100644
 --- a/browser/components/protocolhandler/moz.build
