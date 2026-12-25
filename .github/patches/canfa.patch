@@ -4092,7 +4092,7 @@ index bd7ff0c500..6a7d0529d9 100644
        <menuitem id="spell-check-enabled"
                  data-l10n-id="text-action-spell-check-toggle"
 diff --git a/browser/base/content/browser-context.js b/browser/base/content/browser-context.js
-index 0f33b500f8..1a216b25e0 100644
+index 0f33b500f8..acfe479dc1 100644
 --- a/browser/base/content/browser-context.js
 +++ b/browser/base/content/browser-context.js
 @@ -49,15 +49,9 @@ document.addEventListener(
@@ -4153,7 +4153,7 @@ index 0f33b500f8..1a216b25e0 100644
          case "context-showonlythisframe":
            gContextMenu.showOnlyThisFrame();
            break;
-@@ -357,14 +330,34 @@ document.addEventListener(
+@@ -357,14 +330,38 @@ document.addEventListener(
        // Reset Send Tab exposure tracking when context menu closes
        gSync._resetSendTabExposureTracking();
      });
@@ -4172,15 +4172,17 @@ index 0f33b500f8..1a216b25e0 100644
 +// Canfa: the Extensions cascade of the context menu, built when it opens.
 +var gCanfaExtensions = {
 +  fill(popup) {
-+    popup.textContent = "";
++    popup.querySelectorAll(".canfa-extension").forEach(e => e.remove());
 +    let policies = gUnifiedExtensions.getActivePolicies();
 +    if (!policies.length) {
 +      let none = document.createXULElement("menuitem");
 +      none.setAttribute("label", "No extensions");
 +      none.setAttribute("disabled", "true");
-+      popup.appendChild(none);
++      none.className = "canfa-extension";
++      popup.prepend(none);
 +      return;
 +    }
++    let items = [];
 +    for (let policy of policies) {
 +      let item = document.createXULElement("menuitem");
 +      item.setAttribute("label", policy.name);
@@ -4192,8 +4194,10 @@ index 0f33b500f8..1a216b25e0 100644
 +          gUnifiedExtensions.manageExtension({ triggerNode: item, extensionId: policy.id });
 +        }
 +      });
-+      popup.appendChild(item);
++      item.className = "canfa-extension";
++      items.push(item);
 +    }
++    popup.prepend(...items);
 +  },
 +};
 diff --git a/browser/base/content/browser-fullScreenAndPointerLock.js b/browser/base/content/browser-fullScreenAndPointerLock.js
@@ -4520,7 +4524,7 @@ index 1465e97f99..dd11fc6d1a 100644
                  data-l10n-id="menu-help-share-ideas"
                  appmenu-data-l10n-id="appmenu-help-share-ideas"/>
 diff --git a/browser/base/content/browser-menubar.js b/browser/base/content/browser-menubar.js
-index a31ffe4eeb..a880f2b919 100644
+index a31ffe4eeb..b4a0e9027d 100644
 --- a/browser/base/content/browser-menubar.js
 +++ b/browser/base/content/browser-menubar.js
 @@ -66,9 +66,6 @@ document.addEventListener(
@@ -4541,8 +4545,18 @@ index a31ffe4eeb..a880f2b919 100644
            break;
          case "historyUndoPopup":
            document
+@@ -255,9 +251,6 @@ document.addEventListener(
+         case "menu_HelpPopup":
+           buildHelpMenu();
+           break;
+-        case "menu_ProfilesPopup":
+-          gProfiles.onPopupShowing(event);
+-          break;
+       }
+     });
+ 
 diff --git a/browser/base/content/browser-places.js b/browser/base/content/browser-places.js
-index e9b2b7de7a..97cf05e5bd 100644
+index e9b2b7de7a..cb28099005 100644
 --- a/browser/base/content/browser-places.js
 +++ b/browser/base/content/browser-places.js
 @@ -893,13 +893,6 @@ var BookmarksEventHandler = {
@@ -4585,7 +4599,7 @@ index e9b2b7de7a..97cf05e5bd 100644
      );
    },
  
-@@ -2461,3 +2446,508 @@ var BookmarkingUI = {
+@@ -2461,3 +2446,513 @@ var BookmarkingUI = {
      return otherBookmarksButton;
    },
  };
@@ -4797,7 +4811,12 @@ index e9b2b7de7a..97cf05e5bd 100644
 +        let visible = bar().hasAttribute("canfa-hover");
 +        this._show = setTimeout(
 +          () => {
-+            if (gURLBar.focused) {
++            // A hidden pill stays hidden: hovering links must not bring it back.
++            if (
++              gURLBar.focused ||
++              root.hasAttribute("canfa-scrolled") ||
++              root.hasAttribute("canfa-idle")
++            ) {
 +              return;
 +            }
 +            bar().setAttribute("canfa-hover", "true");
@@ -5182,7 +5201,7 @@ index 0b1d9fb110..68ff4644c4 100644
      <key id="key_sanitize" command="Tools:Sanitize" keycode="VK_DELETE" modifiers="accel,shift"/>
  #ifdef XP_MACOSX
 diff --git a/browser/base/content/browser-sets.js b/browser/base/content/browser-sets.js
-index c58dbc7298..7e54704b83 100644
+index c58dbc7298..356016ce1c 100644
 --- a/browser/base/content/browser-sets.js
 +++ b/browser/base/content/browser-sets.js
 @@ -7,9 +7,6 @@ document.addEventListener(
@@ -5242,7 +5261,20 @@ index c58dbc7298..7e54704b83 100644
              break;
            case "cmd_editPDF":
              switchToTabHavingURI("about:pdf", true);
-@@ -319,15 +299,6 @@ document.addEventListener(
+@@ -301,12 +281,6 @@ document.addEventListener(
+             });
+             break;
+           // deliberate fallthrough
+-          case "Profiles:CreateProfile":
+-          case "Profiles:ManageProfiles":
+-          case "Profiles:LaunchProfile":
+-          case "Profiles:MoveTabsToProfile":
+-            gProfiles.handleCommand(event);
+-            break;
+           case "Tools:Search":
+             SearchUIUtils.webSearch(window);
+             break;
+@@ -319,15 +293,6 @@ document.addEventListener(
            case "cmd_openUnifiedExtensionsPanel":
              gUnifiedExtensions.openPanel(event);
              break;
@@ -5258,7 +5290,7 @@ index c58dbc7298..7e54704b83 100644
            case "Tools:Sanitize": {
              let { DIALOG_ENTRY_POINTS } = Sanitizer;
              let source = event.sourceEvent?.target;
-@@ -351,9 +322,6 @@ document.addEventListener(
+@@ -351,9 +316,6 @@ document.addEventListener(
            case "cmd_lockWindows":
              lazy.WindowLock.lockFromShortcut();
              break;
@@ -5268,7 +5300,7 @@ index c58dbc7298..7e54704b83 100644
            case "History:UndoCloseTab":
              SessionWindowUI.undoCloseTab(window);
              break;
-@@ -382,11 +350,6 @@ document.addEventListener(
+@@ -382,11 +344,6 @@ document.addEventListener(
        });
  
      document.getElementById("mainKeyset").addEventListener("command", event => {
@@ -5280,7 +5312,7 @@ index c58dbc7298..7e54704b83 100644
        switch (event.target.id) {
          case "goHome":
            BrowserCommands.home();
-@@ -394,48 +357,9 @@ document.addEventListener(
+@@ -394,48 +351,9 @@ document.addEventListener(
          case "bookmarkAllTabsKb":
            PlacesCommandHook.bookmarkTabs();
            break;
@@ -5374,7 +5406,7 @@ index 8cfbd89f20..44ffa3bf34 100644
      // Only send telemetry for non private browsing windows
      if (!PrivateBrowsingUtils.isWindowPrivate(window)) {
 diff --git a/browser/base/content/browser-sync.js b/browser/base/content/browser-sync.js
-index 5fa60a8b25..426deca406 100644
+index 5fa60a8b25..2287dd2181 100644
 --- a/browser/base/content/browser-sync.js
 +++ b/browser/base/content/browser-sync.js
 @@ -16,15 +16,11 @@ const { UIState } = ChromeUtils.importESModule(
@@ -5534,6 +5566,15 @@ index 5fa60a8b25..426deca406 100644
      // We read the state that's been set on the root node, since that makes
      // it easier to test the various front-end states without having to actually
      // have UIState know about it.
+@@ -2557,7 +2491,7 @@ var gSync = {
+       // If there is no cached profile count, the user has no profile
+       // group yet.
+       extraOptions.profile_count =
+-        SelectableProfileService?.getCachedProfileCount() ?? 0;
++        0;
+     }
+ 
+     // Types listed in NONPREFIXED_EVENT_TYPES map straight to their camelCased
 @@ -3629,13 +3563,9 @@ var gSync = {
        deleteLocalData: false,
      };
@@ -5599,7 +5640,7 @@ index fcde5c31b1..fb804d94aa 100644
        .getElementById("trustpanel-popup-multiView")
        .showSubView("trustpanel-siteIssueView", event.target);
 diff --git a/browser/base/content/browser.js b/browser/base/content/browser.js
-index a4bc1cc573..1d89160753 100644
+index a4bc1cc573..bbe26aa6e2 100644
 --- a/browser/base/content/browser.js
 +++ b/browser/base/content/browser.js
 @@ -12,8 +12,6 @@ var { AppConstants } = ChromeUtils.importESModule(
@@ -5620,16 +5661,19 @@ index a4bc1cc573..1d89160753 100644
    DownloadUtils: "resource://gre/modules/DownloadUtils.sys.mjs",
    DownloadsCommon:
      "moz-src:///browser/components/downloads/DownloadsCommon.sys.mjs",
-@@ -80,8 +76,6 @@ ChromeUtils.defineESModuleGetters(this, {
+@@ -80,11 +76,7 @@ ChromeUtils.defineESModuleGetters(this, {
    SafeBrowsing:
      "moz-src:///toolkit/components/url-classifier/SafeBrowsing.sys.mjs",
    Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
 -  ScreenshotsUtils:
 -    "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
    SearchUIUtils: "moz-src:///browser/components/search/SearchUIUtils.sys.mjs",
-   SelectableProfileService:
-     "resource:///modules/profiles/SelectableProfileService.sys.mjs",
-@@ -109,9 +103,7 @@ ChromeUtils.defineESModuleGetters(this, {
+-  SelectableProfileService:
+-    "resource:///modules/profiles/SelectableProfileService.sys.mjs",
+   SessionStartup:
+     "moz-src:///browser/components/sessionstore/SessionStartup.sys.mjs",
+   SessionStore:
+@@ -109,9 +101,7 @@ ChromeUtils.defineESModuleGetters(this, {
    ToolbarDropHandler:
      "moz-src:///browser/components/customizableui/ToolbarDropHandler.sys.mjs",
    ToolbarIconColor: "moz-src:///browser/themes/ToolbarIconColor.sys.mjs",
@@ -5639,7 +5683,7 @@ index a4bc1cc573..1d89160753 100644
    UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
    URILoadingHelper: "resource:///modules/URILoadingHelper.sys.mjs",
    UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
-@@ -208,16 +200,6 @@ ChromeUtils.defineLazyGetter(this, "gPermissionPanel", () => {
+@@ -208,16 +198,6 @@ ChromeUtils.defineLazyGetter(this, "gPermissionPanel", () => {
    );
    return new SitePermissionPanel(window);
  });
@@ -5656,7 +5700,20 @@ index a4bc1cc573..1d89160753 100644
  XPCOMUtils.defineLazyScriptGetter(
    this,
    "gProtectionsHandler",
-@@ -432,7 +414,7 @@ ChromeUtils.defineLazyGetter(this, "PopupNotifications", () => {
+@@ -287,12 +267,6 @@ XPCOMUtils.defineLazyScriptGetter(
+   "gPageStyleMenu",
+   "chrome://browser/content/browser-pagestyle.js"
+ );
+-ChromeUtils.defineLazyGetter(this, "gProfiles", () => {
+-  let { BrowserProfiles } = ChromeUtils.importESModule(
+-    "moz-src:///browser/components/profiles/BrowserProfiles.sys.mjs"
+-  );
+-  return BrowserProfiles.forWindow(window);
+-});
+ 
+ // lazy service getters
+ 
+@@ -432,7 +406,7 @@ ChromeUtils.defineLazyGetter(this, "PopupNotifications", () => {
      // including the virtual focus in the results popup, and the URL is being
      // edited or the page proxy state is invalid while async tab switching.
      let shouldSuppress = () => {
@@ -5665,7 +5722,7 @@ index a4bc1cc573..1d89160753 100644
        // popups like CFRs should not automatically be suppressed when the address
        // bar has focus on these pages as it disrupts user navigation using FN+F6.
        // See `UrlbarInput.setURI()` where pageproxystate is set to "invalid" for
-@@ -612,20 +594,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
+@@ -612,20 +586,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
    }
  );
  
@@ -5686,7 +5743,7 @@ index a4bc1cc573..1d89160753 100644
  customElements.setElementCreationCallback("webrtc-preview", () => {
    ChromeUtils.importESModule(
      "chrome://browser/content/webrtc/webrtc-preview.mjs",
-@@ -650,29 +618,6 @@ customElements.setElementCreationCallback(
+@@ -650,29 +610,6 @@ customElements.setElementCreationCallback(
    }
  );
  
@@ -5716,7 +5773,7 @@ index a4bc1cc573..1d89160753 100644
  var gBrowser;
  var gContextMenu = null; // nsContextMenu instance
  var gMultiProcessBrowser = window.docShell.QueryInterface(
-@@ -769,19 +714,16 @@ var gPageIcons = {
+@@ -769,19 +706,16 @@ var gPageIcons = {
    "about:home": "chrome://branding/content/icon32.png",
    "about:newtab": "chrome://branding/content/icon32.png",
    "about:opentabs": "chrome://branding/content/icon32.png",
@@ -5736,7 +5793,7 @@ index a4bc1cc573..1d89160753 100644
    "about:welcomeback",
    "chrome://browser/content/blanktab.html",
  ];
-@@ -907,41 +849,6 @@ function updatePrintCommands(enabled) {
+@@ -907,41 +841,6 @@ function updatePrintCommands(enabled) {
    }
  }
  
@@ -5778,7 +5835,7 @@ index a4bc1cc573..1d89160753 100644
  const gClickAndHoldListenersOnElement = {
    _timers: new Map(),
  
-@@ -1313,7 +1220,7 @@ function HandleAppCommandEvent(evt) {
+@@ -1313,7 +1212,7 @@ function HandleAppCommandEvent(evt) {
        SearchUIUtils.webSearch(window);
        break;
      case "Bookmarks":
@@ -5787,7 +5844,7 @@ index a4bc1cc573..1d89160753 100644
        break;
      case "Home":
        BrowserCommands.home();
-@@ -1923,16 +1830,6 @@ let gFileMenu = {
+@@ -1923,16 +1822,6 @@ let gFileMenu = {
        );
      }
      PrintUtils.updatePrintSetupMenuHiddenState();
@@ -5804,7 +5861,7 @@ index a4bc1cc573..1d89160753 100644
    },
  };
  
-@@ -2006,18 +1903,6 @@ var XULBrowserWindow = {
+@@ -2006,18 +1895,6 @@ var XULBrowserWindow = {
        "repair-text-encoding"
      ));
    },
@@ -5823,7 +5880,7 @@ index a4bc1cc573..1d89160753 100644
    setDefaultStatus(status) {
      this.defaultStatus = status;
      StatusPanel.update();
-@@ -2336,7 +2221,6 @@ var XULBrowserWindow = {
+@@ -2336,7 +2213,6 @@ var XULBrowserWindow = {
      // If we've actually changed document, update the toolbar visibility.
      if (!isSameDocument) {
        updateBookmarkToolbarVisibility();
@@ -5831,7 +5888,7 @@ index a4bc1cc573..1d89160753 100644
      }
  
      let closeOpenPanels = selector => {
-@@ -2455,22 +2339,6 @@ var XULBrowserWindow = {
+@@ -2455,22 +2331,6 @@ var XULBrowserWindow = {
        }
      }
  
@@ -5854,7 +5911,7 @@ index a4bc1cc573..1d89160753 100644
    },
  
    /**
-@@ -3223,13 +3091,6 @@ var gUIDensity = {
+@@ -3223,13 +3083,6 @@ var gUIDensity = {
    // tabstrip height (see tabs.css).
    AUTO_COMPACT_REFERENCE_TABSTRIP_HEIGHT: 36,
  
@@ -5868,7 +5925,7 @@ index a4bc1cc573..1d89160753 100644
    init() {
      this.update();
      UIDensityTelemetry.init(window);
-@@ -3242,22 +3103,6 @@ var gUIDensity = {
+@@ -3242,22 +3095,6 @@ var gUIDensity = {
      }
      window.addEventListener("resize", this);
  
@@ -5891,7 +5948,7 @@ index a4bc1cc573..1d89160753 100644
    },
  
    uninit() {
-@@ -3269,14 +3114,6 @@ var gUIDensity = {
+@@ -3269,14 +3106,6 @@ var gUIDensity = {
        Services.prefs.removeObserver(pref, this);
      }
      window.removeEventListener("resize", this);
@@ -5906,7 +5963,7 @@ index a4bc1cc573..1d89160753 100644
    },
  
    handleEvent(event) {
-@@ -3338,20 +3175,13 @@ var gUIDensity = {
+@@ -3338,20 +3167,13 @@ var gUIDensity = {
      if (!(threshold > 0)) {
        return false;
      }
@@ -5928,7 +5985,7 @@ index a4bc1cc573..1d89160753 100644
      return false;
    },
  
-@@ -3371,30 +3201,6 @@ var gUIDensity = {
+@@ -3371,30 +3193,6 @@ var gUIDensity = {
      return { width: window.innerWidth, height: window.innerHeight };
    },
  
@@ -5959,7 +6016,7 @@ index a4bc1cc573..1d89160753 100644
    // Whether the device is currently in a tablet mode that should influence the
    // UI density. Only Windows (Win10 or Win11) exposes such a signal.
    _inTabletMode() {
-@@ -3440,17 +3246,6 @@ var gUIDensity = {
+@@ -3440,17 +3238,6 @@ var gUIDensity = {
      }
  
      let docs = [document.documentElement];
@@ -5977,7 +6034,7 @@ index a4bc1cc573..1d89160753 100644
      for (let doc of docs) {
        switch (mode) {
          case this.MODE_COMPACT:
-@@ -3464,14 +3259,6 @@ var gUIDensity = {
+@@ -3464,14 +3251,6 @@ var gUIDensity = {
            break;
        }
      }
@@ -5992,7 +6049,7 @@ index a4bc1cc573..1d89160753 100644
      if (mode == this._appliedMode) {
        return;
      }
-@@ -3480,16 +3267,6 @@ var gUIDensity = {
+@@ -3480,16 +3259,6 @@ var gUIDensity = {
      let isInitialUpdate = this._appliedMode === undefined;
      this._appliedMode = mode;
  
@@ -6009,7 +6066,7 @@ index a4bc1cc573..1d89160753 100644
      window.dispatchEvent(new CustomEvent("uidensitychanged"));
  
      if (!isInitialUpdate) {
-@@ -3897,11 +3674,6 @@ function CanCloseWindow() {
+@@ -3897,11 +3666,6 @@ function CanCloseWindow() {
    return true;
  }
  
@@ -6021,7 +6078,7 @@ index a4bc1cc573..1d89160753 100644
  function WindowIsClosing(event) {
    let source;
    if (event) {
-@@ -3919,12 +3691,6 @@ function WindowIsClosing(event) {
+@@ -3919,12 +3683,6 @@ function WindowIsClosing(event) {
      return false;
    }
  
@@ -6034,7 +6091,7 @@ index a4bc1cc573..1d89160753 100644
    // In theory we should exit here and the Window's internal Close
    // method should trigger canClose on BrowserDOMWindow. However, by
    // that point it's too late to be able to show a prompt for
-@@ -3938,92 +3704,6 @@ function WindowIsClosing(event) {
+@@ -3938,92 +3696,6 @@ function WindowIsClosing(event) {
    // prompt even when it's not actually shown.
    window.skipNextCanClose = true;
  
@@ -6127,7 +6184,7 @@ index a4bc1cc573..1d89160753 100644
    // The quit request has yet to fire. If that request ultimately gets vetoed,
    // we don't want to leave skipNextCanClose set to true since the window would
    // survive with beforeunload permanently suppressed.
-@@ -4206,16 +3886,6 @@ const gRemoteControl = {
+@@ -4206,16 +3878,6 @@ const gRemoteControl = {
    },
  
    getRemoteControlComponent() {
@@ -6144,7 +6201,7 @@ index a4bc1cc573..1d89160753 100644
      if (Marionette.running) {
        return "Marionette";
      }
-@@ -5101,21 +4771,6 @@ var ConfirmationHint = {
+@@ -5101,21 +4763,6 @@ var ConfirmationHint = {
      MozXULElement.insertFTLIfNeeded("toolkit/branding/brandings.ftl");
      MozXULElement.insertFTLIfNeeded("browser/confirmationHints.ftl");
  
@@ -6166,7 +6223,7 @@ index a4bc1cc573..1d89160753 100644
      document.l10n.setAttributes(this._message, messageId, l10nArgs);
      if (descriptionId) {
        document.l10n.setAttributes(this._description, descriptionId);
-@@ -5250,148 +4905,3 @@ var ConfirmationHint = {
+@@ -5250,148 +4897,3 @@ var ConfirmationHint = {
      }
    },
  };
@@ -6316,7 +6373,7 @@ index a4bc1cc573..1d89160753 100644
 -  },
 -};
 diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
-index 32d6987b65..703bfc58b2 100644
+index 32d6987b65..cce12c3773 100644
 --- a/browser/base/content/browser.js.globals
 +++ b/browser/base/content/browser.js.globals
 @@ -1,6 +1,5 @@
@@ -6382,6 +6439,22 @@ index 32d6987b65..703bfc58b2 100644
    "gProtectionsHandler",
    "gGestureSupport",
    "gHistorySwipeAnimation",
+@@ -196,7 +195,6 @@
+   "A11yUtils",
+   "gSharedTabWarning",
+   "gPageStyleMenu",
+-  "gProfiles",
+   "ContentPrefService2",
+   "classifierService",
+   "Favicons",
+@@ -229,7 +227,6 @@
+   "gFindBar",
+   "gFindBarInitialized",
+   "gFindBarPromise",
+-  "SelectableProfileService",
+   "ActionsProviderContextualSearch",
+   "ToolbarDropHandler",
+   "ProfilesDatastoreService",
 diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
 index 556b2d44ea..db8590cd12 100644
 --- a/browser/base/content/browser.xhtml
@@ -7058,7 +7131,7 @@ index 8056357851..c155a86033 100644
    <panel id="private-browsing-info-panel"
           class="private-browsing-info-panel"
 diff --git a/browser/base/content/main-popupset.js b/browser/base/content/main-popupset.js
-index 626e465c49..0ec2ad262c 100644
+index 626e465c49..df24af0148 100644
 --- a/browser/base/content/main-popupset.js
 +++ b/browser/base/content/main-popupset.js
 @@ -7,14 +7,9 @@ document.addEventListener(
@@ -7237,7 +7310,17 @@ index 626e465c49..0ec2ad262c 100644
      document
        .getElementById("context_reopenInContainerPopupMenu")
        .addEventListener("command", event => {
-@@ -763,9 +643,6 @@ document.addEventListener(
+@@ -713,9 +593,6 @@ document.addEventListener(
+         case "bhTooltip":
+           BookmarksEventHandler.fillInBHTooltip(event.target, event);
+           break;
+-        case "moveTabOptionsMenu":
+-          gProfiles.populateMoveTabMenu(event.target);
+-          break;
+       }
+     });
+ 
+@@ -763,9 +640,6 @@ document.addEventListener(
          case "sharing-tabs-warning-panel":
            gSharedTabWarning.sharedTabWarningShown();
            break;
@@ -7247,7 +7330,7 @@ index 626e465c49..0ec2ad262c 100644
        }
      });
  
-@@ -782,13 +659,6 @@ document.addEventListener(
+@@ -782,13 +656,6 @@ document.addEventListener(
        }
      });
  
@@ -8649,7 +8732,7 @@ index fe44c8924c..9e791c7069 100644
  
      // Reset the count only if there are no pending notifications
 diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
-index a1ee5ee8c0..794e802e03 100644
+index a1ee5ee8c0..5e4b682937 100644
 --- a/browser/components/BrowserComponents.manifest
 +++ b/browser/components/BrowserComponents.manifest
 @@ -9,10 +9,7 @@
@@ -8702,7 +8785,15 @@ index a1ee5ee8c0..794e802e03 100644
  category browser-window-sessionstore-initialized chrome://browser/content/browser.js#PanicButtonNotifier PanicButtonNotifier.init
  
  # browser-window-idle-tasks is invoked from the window's
-@@ -134,16 +124,13 @@ category browser-window-location-change chrome://browser/content/browser-pageAct
+@@ -124,7 +114,6 @@ category browser-window-idle-tasks chrome://browser/content/browser-gestureSuppo
+ category browser-window-idle-tasks chrome://browser/content/browser-gestureSupport.js#gHistorySwipeAnimation gHistorySwipeAnimation.init
+ category browser-window-idle-tasks moz-src:///browser/components/tabbrowser/NewTabPagePreloading.sys.mjs NewTabPagePreloading.maybeCreatePreloadedBrowser
+ category browser-window-idle-tasks moz-src:///browser/modules/GfxUtils.sys.mjs GfxUtils.init
+-category browser-window-idle-tasks moz-src:///browser/components/profiles/BrowserProfiles.sys.mjs BrowserProfiles.init
+ category browser-window-idle-tasks moz-src:///browser/components/downloads/DownloadsCommon.sys.mjs DownloadsCommon.initializeForWindow
+ 
+ category browser-window-location-change chrome://browser/content/browser-places.js BookmarkingUI.onLocationChange
+@@ -134,16 +123,13 @@ category browser-window-location-change chrome://browser/content/browser-pageAct
  category browser-window-location-change moz-src:///browser/components/urlbar/UrlbarProviderSearchTips.sys.mjs UrlbarProviderSearchTips.onLocationChange
  category browser-window-location-change moz-src:///browser/components/urlbar/ActionsProviderContextualSearch.sys.mjs ActionsProviderContextualSearch.onLocationChange
  category browser-window-location-change resource:///actors/AboutReaderParent.sys.mjs AboutReaderParent.onLocationChange
@@ -8719,7 +8810,7 @@ index a1ee5ee8c0..794e802e03 100644
  category browser-window-unload chrome://browser/content/browser-captivePortal.js CaptivePortalWatcher.uninit
  category browser-window-unload moz-src:///browser/components/customkeys/CustomKeys.sys.mjs CustomKeys.uninitWindow
  category browser-window-unload chrome://browser/content/browser-toolbarKeyNav.js ToolbarKeyboardNavigator.uninit
-@@ -152,7 +139,6 @@ category browser-window-unload chrome://browser/content/browser-toolbarKeyNav.js
+@@ -152,7 +138,6 @@ category browser-window-unload chrome://browser/content/browser-toolbarKeyNav.js
  category browser-window-unload chrome://browser/content/browser.js#Win10TabletModeUpdater Win10TabletModeUpdater.uninit
  category browser-window-unload chrome://browser/content/browser.js#CombinedStopReload CombinedStopReload.uninit
  category browser-window-unload chrome://browser/content/browser-addons.js#gUnifiedExtensions gUnifiedExtensions.uninit
@@ -8727,7 +8818,7 @@ index a1ee5ee8c0..794e802e03 100644
  category browser-window-unload moz-src:///browser/components/tabbrowser/NewTabPagePreloading.sys.mjs NewTabPagePreloading.removePreloadedBrowser
  category browser-window-unload chrome://browser/content/browser-fullScreenAndPointerLock.js FullScreen.uninit
  category browser-window-unload chrome://browser/content/browser-addons.js#gExtensionsNotifications gExtensionsNotifications.uninit
-@@ -181,7 +167,6 @@ category browser-window-final-unload resource:///modules/BrowserDOMWindow.sys.mj
+@@ -181,7 +166,6 @@ category browser-window-final-unload resource:///modules/BrowserDOMWindow.sys.mj
  
  # App startup consumers
  
@@ -8735,15 +8826,18 @@ index a1ee5ee8c0..794e802e03 100644
  category browser-first-window-ready resource:///modules/ContentCrashHandlers.sys.mjs TabCrashHandler.init
  category browser-first-window-ready resource:///modules/ProcessHangMonitor.sys.mjs ProcessHangMonitor.init
  category browser-first-window-ready resource://gre/modules/PageThumbs.sys.mjs PageThumbs.init
-@@ -192,7 +177,6 @@ category browser-first-window-ready moz-src:///toolkit/profile/ProfilesDatastore
- category browser-first-window-ready resource:///modules/profiles/SelectableProfileService.sys.mjs SelectableProfileService.init
+@@ -189,10 +173,8 @@ category browser-first-window-ready resource://gre/modules/NewTabUtils.sys.mjs N
+ category browser-first-window-ready resource:///modules/PageActions.sys.mjs PageActions.init
+ category browser-first-window-ready moz-src:///toolkit/components/doh/DoHController.sys.mjs DoHController.init
+ category browser-first-window-ready moz-src:///toolkit/profile/ProfilesDatastoreService.sys.mjs ProfilesDatastoreService.init
+-category browser-first-window-ready resource:///modules/profiles/SelectableProfileService.sys.mjs SelectableProfileService.init
  category browser-first-window-ready moz-src:///browser/components/protections/ContentBlockingPrefs.sys.mjs ContentBlockingPrefs.init
  category browser-first-window-ready moz-src:///toolkit/components/captchadetection/CaptchaDetectionPingUtils.sys.mjs CaptchaDetectionPingUtils.init
 -category browser-first-window-ready moz-src:///browser/components/ipprotection/IPProtectionHelpers.sys.mjs IPProtectionActivator.init
  category browser-first-window-ready moz-src:///browser/components/customizableui/SearchWidgetTracker.sys.mjs SearchWidgetTracker.init
  category browser-first-window-ready moz-src:///toolkit/components/widgets/WidgetManager.sys.mjs WidgetManager.init
  #ifdef MOZ_SANDBOX
-@@ -208,11 +192,6 @@ category browser-idle-startup resource:///modules/BuiltInThemes.sys.mjs BuiltInT
+@@ -208,11 +190,6 @@ category browser-idle-startup resource:///modules/BuiltInThemes.sys.mjs BuiltInT
  category browser-idle-startup resource://gre/modules/RFPHelper.sys.mjs RFPHelper.init
  category browser-idle-startup resource://gre/modules/Blocklist.sys.mjs Blocklist.loadBlocklistAsync
  category browser-idle-startup moz-src:///security/manager/ssl/RemoteSecuritySettings.sys.mjs RemoteSecuritySettings.init
@@ -8755,7 +8849,7 @@ index a1ee5ee8c0..794e802e03 100644
  category browser-idle-startup moz-src:///browser/components/urlbar/UrlbarSearchTermsPersistence.sys.mjs UrlbarSearchTermsPersistence.init
  category browser-idle-startup moz-src:///browser/components/search/SERPCategorization.sys.mjs SERPCategorization.init
  category browser-idle-startup moz-src:///toolkit/components/contentrelevancy/ContentRelevancyManager.sys.mjs ContentRelevancyManager.init
-@@ -221,7 +200,6 @@ category browser-idle-startup moz-src:///toolkit/components/contextualidentity/C
+@@ -221,7 +198,6 @@ category browser-idle-startup moz-src:///toolkit/components/contextualidentity/C
  #ifdef XP_WIN
  category browser-idle-startup resource:///modules/BrowserUsageTelemetry.sys.mjs BrowserUsageTelemetry.initNewProfileInstallationTelemetry
  #endif
@@ -8763,7 +8857,7 @@ index a1ee5ee8c0..794e802e03 100644
  category browser-idle-startup resource://autofill/FormAutofillParent.sys.mjs FormAutofillStatus.loadStorageOnIdle
  #ifdef MOZ_UPDATER
  category browser-idle-startup resource://gre/modules/UpdateListener.sys.mjs UpdateListener.maybeShowUnsupportedNotification
-@@ -236,7 +214,6 @@ category browser-idle-startup moz-src:///browser/components/preferences/Notifica
+@@ -236,7 +212,6 @@ category browser-idle-startup moz-src:///browser/components/preferences/Notifica
  category browser-idle-startup resource://gre/modules/DefaultAgentScheduler.sys.mjs DefaultAgentScheduler.maybeScheduleDefaultAgentTask
  #endif
  #if defined(XP_WIN) || defined(XP_MACOSX)
@@ -8771,7 +8865,7 @@ index a1ee5ee8c0..794e802e03 100644
  category browser-idle-startup moz-src:///browser/components/shell/StartupOSIntegration.sys.mjs StartupOSIntegration.onStartupIdle
  #endif
  
-@@ -244,8 +221,6 @@ category browser-best-effort-idle-startup resource://passwordmgr/passwordstorage
+@@ -244,8 +219,6 @@ category browser-best-effort-idle-startup resource://passwordmgr/passwordstorage
  
  # Note that these telemetry entries schedule their own idle tasks,
  # so they are guaranteed to run after everything else.
@@ -8780,7 +8874,7 @@ index a1ee5ee8c0..794e802e03 100644
  
  # App shutdown consumers
  category browser-quit-application-granted resource:///modules/BrowserUsageTelemetry.sys.mjs BrowserUsageTelemetry.uninit
-@@ -254,7 +229,6 @@ category browser-quit-application-granted moz-src:///browser/components/pagedata
+@@ -254,7 +227,6 @@ category browser-quit-application-granted moz-src:///browser/components/pagedata
  category browser-quit-application-granted resource://gre/modules/PageThumbs.sys.mjs PageThumbs.uninit
  category browser-quit-application-granted resource://gre/modules/NewTabUtils.sys.mjs NewTabUtils.uninit
  category browser-quit-application-granted resource://gre/modules/RFPHelper.sys.mjs RFPHelper.uninit
@@ -8788,7 +8882,7 @@ index a1ee5ee8c0..794e802e03 100644
  category browser-quit-application-granted moz-src:///browser/components/search/SERPCategorization.sys.mjs SERPCategorization.uninit
  category browser-quit-application-granted moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs SearchSERPTelemetry.uninit
  #ifdef MOZ_UPDATER
-@@ -262,10 +236,7 @@ category browser-quit-application-granted resource://gre/modules/UpdateListener.
+@@ -262,10 +234,7 @@ category browser-quit-application-granted resource://gre/modules/UpdateListener.
  #endif
  category browser-quit-application-granted moz-src:///browser/components/urlbar/UrlbarSearchTermsPersistence.sys.mjs UrlbarSearchTermsPersistence.uninit
  category browser-quit-application-granted moz-src:///toolkit/components/widgets/WidgetManager.sys.mjs WidgetManager.uninit
@@ -9280,7 +9374,7 @@ index afa6a6f9f3..9449958b46 100644
    /**
     * Open preferences even if there are no open windows.
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
-index afb228c91a..07d6f5d8ad 100644
+index afb228c91a..8f0a5d41ba 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
 @@ -34,15 +34,6 @@ let JSPROCESSACTORS = {
@@ -9753,10 +9847,24 @@ index afb228c91a..07d6f5d8ad 100644
    PageInfo: {
      child: {
        esModuleURI: "resource:///actors/PageInfoChild.sys.mjs",
-@@ -853,30 +493,6 @@ let JSWINDOWACTORS = {
-     remoteTypes: ["privilegedabout"],
+@@ -839,44 +479,6 @@ let JSWINDOWACTORS = {
+     safeForUntrustedWebProcess: true,
    },
  
+-  Profiles: {
+-    parent: {
+-      esModuleURI: "resource:///actors/ProfilesParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource:///actors/ProfilesChild.sys.mjs",
+-      events: {
+-        DOMDocElementInserted: { wantUntrusted: true },
+-      },
+-    },
+-    matches: ["about:editprofile", "about:deleteprofile", "about:newprofile"],
+-    remoteTypes: ["privilegedabout"],
+-  },
+-
 -  ThemePicker: {
 -    parent: {
 -      esModuleURI: "resource:///actors/ThemePickerParent.sys.mjs",
@@ -9784,7 +9892,7 @@ index afb228c91a..07d6f5d8ad 100644
    Prompt: {
      parent: {
        esModuleURI: "resource:///actors/PromptParent.sys.mjs",
-@@ -899,43 +515,6 @@ let JSWINDOWACTORS = {
+@@ -899,43 +501,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9828,7 +9936,7 @@ index afb228c91a..07d6f5d8ad 100644
    AboutStudies: {
      parent: {
        esModuleURI:
-@@ -954,74 +533,7 @@ let JSWINDOWACTORS = {
+@@ -954,74 +519,7 @@ let JSWINDOWACTORS = {
      remoteTypes: ["privilegedabout"],
    },
  
@@ -9903,7 +10011,7 @@ index afb228c91a..07d6f5d8ad 100644
  
    SpeechDispatcher: {
      parent: {
-@@ -1038,28 +550,6 @@ let JSWINDOWACTORS = {
+@@ -1038,28 +536,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -9932,7 +10040,7 @@ index afb228c91a..07d6f5d8ad 100644
    SwitchDocumentDirection: {
      child: {
        esModuleURI: "resource:///actors/SwitchDocumentDirectionChild.sys.mjs",
-@@ -1069,22 +559,6 @@ let JSWINDOWACTORS = {
+@@ -1069,22 +545,6 @@ let JSWINDOWACTORS = {
      safeForUntrustedWebProcess: true,
    },
  
@@ -10126,7 +10234,7 @@ index f6745f936c..7d35e35405 100644
      Services.prefs.setIntPref("browser.migration.version", newVersion);
    },
 diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
-index d3f1d384a0..60c096398e 100644
+index d3f1d384a0..3a1cf25415 100644
 --- a/browser/components/about/AboutRedirector.cpp
 +++ b/browser/components/about/AboutRedirector.cpp
 @@ -13,15 +13,10 @@
@@ -10233,7 +10341,17 @@ index d3f1d384a0..60c096398e 100644
      {"welcomeback", "chrome://browser/content/aboutWelcomeBack.xhtml",
       nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::HIDE_FROM_ABOUTABOUT |
           nsIAboutModule::IS_SECURE_CHROME_UI},
-@@ -219,11 +168,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+@@ -189,9 +138,6 @@ static const RedirEntry kRedirMap[] = {
+          nsIAboutModule::URI_MUST_LOAD_IN_CHILD |
+          nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+-    {"profilemanager", "chrome://browser/content/profiles/profiles.html",
+-     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+-         nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+ #endif
+ };
+ 
+@@ -219,11 +165,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
  
    nsAutoCString path = GetAboutModuleName(aURI);
  
@@ -10245,7 +10363,7 @@ index d3f1d384a0..60c096398e 100644
    if (path.EqualsASCII("referrals") &&
        !mozilla::Preferences::GetBool(REFERRALS_ENABLED_PREF, false)) {
      return NS_ERROR_NOT_AVAILABLE;
-@@ -249,15 +193,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+@@ -249,15 +190,6 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
      if (!strcmp(path.get(), redir.id)) {
        nsAutoCString url;
  
@@ -10262,7 +10380,7 @@ index d3f1d384a0..60c096398e 100644
          nsAutoCString query;
          if (nsresult rv = aURI->GetQuery(query); NS_SUCCEEDED(rv)) {
 diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
-index a022a3038c..dd58037363 100644
+index a022a3038c..f87b1724c3 100644
 --- a/browser/components/about/components.conf
 +++ b/browser/components/about/components.conf
 @@ -3,8 +3,6 @@
@@ -10301,6 +10419,14 @@ index a022a3038c..dd58037363 100644
 -    'welcome',
      'welcomeback',
  ]
+ 
+@@ -41,7 +32,6 @@ if buildconfig.substs.get('MOZ_SELECTABLE_PROFILES'):
+     pages += [
+         'deleteprofile',
+         'editprofile',
+-        'profilemanager',
+         'newprofile',
+     ]
  
 diff --git a/browser/components/about/moz.build b/browser/components/about/moz.build
 index e8122da2ea..5a42124b1c 100644
@@ -12978,7 +13104,7 @@ index 763fe7b734..cc110e889b 100644
      },
    },
 diff --git a/browser/components/extensions/parent/ext-browserAction.js b/browser/components/extensions/parent/ext-browserAction.js
-index 9f3d60ce2f..f58c518438 100644
+index 9f3d60ce2f..c8e3edc717 100644
 --- a/browser/components/extensions/parent/ext-browserAction.js
 +++ b/browser/components/extensions/parent/ext-browserAction.js
 @@ -32,15 +32,6 @@ const POPUP_PRELOAD_TIMEOUT_MS = 200;
@@ -12997,7 +13123,15 @@ index 9f3d60ce2f..f58c518438 100644
  function actionWidgetId(widgetId) {
    return `${widgetId}-browser-action`;
  }
-@@ -200,7 +191,7 @@ this.browserAction = class extends ExtensionAPIPersistent {
+@@ -185,6 +176,7 @@ this.browserAction = class extends ExtensionAPIPersistent {
+     browserActionMap.delete(this.extension);
+     this.action.onShutdown();
+ 
++    CustomizableUI.removeListener(this.areaListener);
+     CustomizableUI.destroyWidget(this.id);
+ 
+     this.clearPopup();
+@@ -200,7 +192,7 @@ this.browserAction = class extends ExtensionAPIPersistent {
        removable: true,
        label: this.action.getProperty(null, "title"),
        tooltiptext: this.action.getProperty(null, "title"),
@@ -13006,7 +13140,7 @@ index 9f3d60ce2f..f58c518438 100644
        showInPrivateBrowsing: extension.privateBrowsingAllowed,
        disallowSubView: true,
  
-@@ -479,6 +470,12 @@ this.browserAction = class extends ExtensionAPIPersistent {
+@@ -479,6 +471,32 @@ this.browserAction = class extends ExtensionAPIPersistent {
        });
      }
  
@@ -13016,14 +13150,67 @@ index 9f3d60ce2f..f58c518438 100644
 +    ) {
 +      CustomizableUI.addWidgetToArea(widget.id, CustomizableUI.AREA_ADDONS);
 +    }
++    // Canfa: a saved placement in a toolbar is restored after the widget is
++    // built, so keep moving it back into the extensions area.
++    this.areaListener = {
++      onWidgetAfterDOMChange: (node, nextNode, container, wasRemoval) => {
++        if (
++          !wasRemoval &&
++          node.id == widget.id &&
++          container.id != "unified-extensions-area" &&
++          container.id != "overflowed-extensions-list"
++        ) {
++          Promise.resolve().then(() =>
++            CustomizableUI.addWidgetToArea(
++              widget.id,
++              CustomizableUI.AREA_ADDONS
++            )
++          );
++        }
++      },
++    };
++    CustomizableUI.addListener(this.areaListener);
      this.widget = widget;
    }
  
 diff --git a/browser/components/extensions/parent/ext-menus.js b/browser/components/extensions/parent/ext-menus.js
-index d0f690b5f5..471f98afbe 100644
+index d0f690b5f5..3cf7184e86 100644
 --- a/browser/components/extensions/parent/ext-menus.js
 +++ b/browser/components/extensions/parent/ext-menus.js
-@@ -439,7 +439,6 @@ var gMenuBuilder = {
+@@ -190,25 +190,21 @@ var gMenuBuilder = {
+       }
+       // Fall through to show default extension menu items.
+     }
++    // Canfa: extension items live inside the "Extensions" cascade.
++    let cascade = this.xulMenu.ownerDocument.getElementById(
++      "context-extensions-popup"
++    );
+     if (!rootElements) {
+       rootElements = this.buildTopLevelElements(root, contextData, 1, true);
+-      if (
+-        rootElements.length &&
+-        !this.itemsToCleanUp.has(this.xulMenu.lastElementChild)
+-      ) {
+-        // All extension menu items are appended at the end.
+-        // Prepend separator if this is the first extension menu item.
+-        rootElements.unshift(
+-          this.xulMenu.ownerDocument.createXULElement("menuseparator")
+-        );
+-      }
+     }
+ 
+     if (!rootElements.length) {
+       return;
+     }
+ 
+-    if (nextSibling) {
++    if (cascade && !nextSibling) {
++      cascade.append(...rootElements);
++    } else if (nextSibling) {
+       nextSibling.before(...rootElements);
+     } else {
+       this.xulMenu.append(...rootElements);
+@@ -439,7 +435,6 @@ var gMenuBuilder = {
          let actionFor = {
            [_execute_action]: global.browserActionFor,
            _execute_page_action: global.pageActionFor,
@@ -13031,7 +13218,7 @@ index d0f690b5f5..471f98afbe 100644
          }[item.command];
          if (actionFor) {
            let win = event.target.documentGlobal;
-@@ -1033,7 +1032,6 @@ const menuTracker = {
+@@ -1033,7 +1028,6 @@ const menuTracker = {
      "placesContext",
      "menu_ToolsPopup",
      "tabContextMenu",
@@ -13039,7 +13226,7 @@ index d0f690b5f5..471f98afbe 100644
    ],
  
    register() {
-@@ -1065,19 +1063,6 @@ const menuTracker = {
+@@ -1065,19 +1059,6 @@ const menuTracker = {
        menu.addEventListener("popupshowing", menuTracker);
      }
  
@@ -13059,7 +13246,7 @@ index d0f690b5f5..471f98afbe 100644
    },
  
    cleanupWindow(window) {
-@@ -1086,54 +1071,6 @@ const menuTracker = {
+@@ -1086,54 +1067,6 @@ const menuTracker = {
        menu.removeEventListener("popupshowing", this);
      }
  
@@ -13114,7 +13301,7 @@ index d0f690b5f5..471f98afbe 100644
    },
  
    onLibraryOpen(window) {
-@@ -1164,18 +1101,6 @@ const menuTracker = {
+@@ -1164,18 +1097,6 @@ const menuTracker = {
          onBookmark: true,
        });
      }
@@ -13180,7 +13367,7 @@ index 004e54e6d5..b77ef25e9e 100644
    abouthome_cache_result:
      type: quantity
 diff --git a/browser/components/moz.build b/browser/components/moz.build
-index 8c024af924..137853c19c 100644
+index 8c024af924..fe5c8d67c4 100644
 --- a/browser/components/moz.build
 +++ b/browser/components/moz.build
 @@ -24,61 +24,35 @@ with Files("controlcenter/**"):
@@ -13245,10 +13432,13 @@ index 8c024af924..137853c19c 100644
      "urlbar",
      "webrtc",
      "widgets",
-@@ -89,14 +63,6 @@ DIRS += ["build"]
- if CONFIG["MOZ_SELECTABLE_PROFILES"]:
-     DIRS += ["profiles"]
+@@ -86,17 +60,6 @@ DIRS += [
  
+ DIRS += ["build"]
+ 
+-if CONFIG["MOZ_SELECTABLE_PROFILES"]:
+-    DIRS += ["profiles"]
+-
 -if CONFIG["MOZ_WIDGET_TOOLKIT"] == "cocoa":
 -    DIRS += ["defaultlaunchonlogin", "touchbar"]
 -elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "windows":
@@ -13260,7 +13450,7 @@ index 8c024af924..137853c19c 100644
  XPIDL_SOURCES += [
      "nsIBrowserHandler.idl",
  ]
-@@ -122,28 +88,14 @@ MOZ_SRC_FILES += [
+@@ -122,28 +85,14 @@ MOZ_SRC_FILES += [
  ]
  
  MOZ_SRC_FILES += [
@@ -15152,10 +15342,10 @@ index cbb74950b9..114f37e998 100644
    [
      "general-link-preview",
 diff --git a/browser/components/preferences/config/account-sync.mjs b/browser/components/preferences/config/account-sync.mjs
-index f5068dc8b3..3600d32d14 100644
+index f5068dc8b3..06603495aa 100644
 --- a/browser/components/preferences/config/account-sync.mjs
 +++ b/browser/components/preferences/config/account-sync.mjs
-@@ -32,7 +32,6 @@ const { Referrals } = ChromeUtils.importESModule(
+@@ -32,13 +32,10 @@ const { Referrals } = ChromeUtils.importESModule(
    "moz-src:///browser/components/referrals/Referrals.sys.mjs"
  );
  const lazy = XPCOMUtils.declareLazy({
@@ -15163,8 +15353,26 @@ index f5068dc8b3..3600d32d14 100644
    MigrationUtils:
      "moz-src:///browser/components/migration/MigrationUtils.sys.mjs",
    Weave: "resource://services-sync/main.sys.mjs",
-@@ -829,112 +828,6 @@ Preferences.addSetting({
-     window.browsingContext.topChromeWindow.gProfiles.manageProfiles();
+ 
+-  SelectableProfileService:
+-    "resource:///modules/profiles/SelectableProfileService.sys.mjs",
+ });
+ 
+ Preferences.addAll([
+@@ -815,7 +812,7 @@ Preferences.addSetting({
+ Preferences.addSetting({
+   id: "profilesSettings",
+   visible() {
+-    return lazy.SelectableProfileService.isEnabled;
++    return false;
+   },
+   onUserClick: e => {
+     e.preventDefault();
+@@ -826,115 +823,8 @@ Preferences.addSetting({
+   id: "manageProfiles",
+   onUserClick: e => {
+     e.preventDefault();
+-    window.browsingContext.topChromeWindow.gProfiles.manageProfiles();
    },
  });
 -Preferences.addSetting({
@@ -15276,7 +15484,7 @@ index f5068dc8b3..3600d32d14 100644
  // Referrals section
  Preferences.addSetting({
    id: "referrals-link",
-@@ -1206,36 +1099,6 @@ SettingGroupManager.registerGroups({
+@@ -1206,36 +1096,6 @@ SettingGroupManager.registerGroups({
          control: "moz-box-button",
          l10nId: "preferences-manage-profiles-button",
        },
@@ -15313,7 +15521,7 @@ index f5068dc8b3..3600d32d14 100644
      ],
    },
    profiles: {
-@@ -1252,19 +1115,6 @@ SettingGroupManager.registerGroups({
+@@ -1252,19 +1112,6 @@ SettingGroupManager.registerGroups({
        },
      ],
    },
@@ -15334,10 +15542,19 @@ index f5068dc8b3..3600d32d14 100644
      l10nId: "referrals-section-header2",
      headingLevel: 2,
 diff --git a/browser/components/preferences/config/permissions-data.mjs b/browser/components/preferences/config/permissions-data.mjs
-index f00810961e..9d7e7955a1 100644
+index f00810961e..48b34bc6f4 100644
 --- a/browser/components/preferences/config/permissions-data.mjs
 +++ b/browser/components/preferences/config/permissions-data.mjs
-@@ -42,8 +42,6 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -23,8 +23,6 @@ const lazy = XPCOMUtils.declareLazy({
+     default: false,
+   },
+   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
+-  SelectableProfileService:
+-    "resource:///modules/profiles/SelectableProfileService.sys.mjs",
+   SitePermissions: "resource:///modules/SitePermissions.sys.mjs",
+   AlertsServiceDND: () => {
+     try {
+@@ -42,8 +40,6 @@ const lazy = XPCOMUtils.declareLazy({
  
  export const PRIVACY_SEGMENTATION_PREF =
    "browser.privacySegmentation.preferences.show";
@@ -15346,7 +15563,7 @@ index f00810961e..9d7e7955a1 100644
  const PREF_UPLOAD_ENABLED = "datareporting.healthreport.uploadEnabled";
  const PREF_ADDON_RECOMMENDATIONS_ENABLED = "browser.discovery.enabled";
  const PREF_OPT_OUT_STUDIES_ENABLED = "app.shield.optoutstudies.enabled";
-@@ -62,7 +60,6 @@ Preferences.addAll([
+@@ -62,7 +58,6 @@ Preferences.addAll([
  
    // Add-ons, malware, phishing
    { id: PRIVACY_SEGMENTATION_PREF, type: "bool" },
@@ -15354,7 +15571,22 @@ index f00810961e..9d7e7955a1 100644
  
    // Data Choices tab
    { id: "browser.crashReports.unsubmittedCheck.autoSubmit2", type: "bool" },
-@@ -357,10 +354,6 @@ Preferences.addSetting({
+@@ -340,12 +335,11 @@ Preferences.addSetting({
+ });
+ Preferences.addSetting({
+   id: "preferencesPrivacyProfiles",
+-  visible: () => lazy.SelectableProfileService.isEnabled,
++  visible: () => false,
+ });
+ Preferences.addSetting({
+   id: "privacyProfilesLink",
+-  onUserClick: () =>
+-    window.browsingContext.topChromeWindow.gProfiles.manageProfiles(),
++  onUserClick: () => {},
+ });
+ Preferences.addSetting({
+   id: "telemetryContainer",
+@@ -357,10 +351,6 @@ Preferences.addSetting({
      return !deps.submitHealthReportBox.value;
    },
  });
@@ -15365,7 +15597,7 @@ index f00810961e..9d7e7955a1 100644
  Preferences.addSetting({
    id: "submitHealthReportBox",
    pref: PREF_UPLOAD_ENABLED,
-@@ -442,64 +435,6 @@ Preferences.addSetting({
+@@ -442,64 +432,6 @@ Preferences.addSetting({
    visible: () =>
      lazy.AppConstants.MOZ_DATA_REPORTING && lazy.AppConstants.MOZ_CRASHREPORTER,
  });
@@ -15430,7 +15662,7 @@ index f00810961e..9d7e7955a1 100644
  
  Preferences.addSetting(
    class extends Preferences.AsyncSetting {
-@@ -782,14 +717,6 @@ SettingGroupManager.registerGroups({
+@@ -782,14 +714,6 @@ SettingGroupManager.registerGroups({
                role: "status",
              },
            },
@@ -17352,217 +17584,28 @@ index fb2a4a5107..b34c449e57 100644
  
  JAR_MANIFESTS += ["jar.mn"]
  
-diff --git a/browser/components/profiles/BrowserProfiles.sys.mjs b/browser/components/profiles/BrowserProfiles.sys.mjs
-index 48dc7c4094..4b0ff2ad33 100644
---- a/browser/components/profiles/BrowserProfiles.sys.mjs
-+++ b/browser/components/profiles/BrowserProfiles.sys.mjs
-@@ -54,7 +54,6 @@ export class BrowserProfiles {
+diff --git a/browser/components/prompts/PromptCollection.sys.mjs b/browser/components/prompts/PromptCollection.sys.mjs
+index 8df60e3aa8..40339ac3a5 100644
+--- a/browser/components/prompts/PromptCollection.sys.mjs
++++ b/browser/components/prompts/PromptCollection.sys.mjs
+@@ -4,8 +4,6 @@
  
-   async init() {
-     let { document, PanelUI } = this.#window;
--    this.copyProfile = this.copyProfile.bind(this);
-     this.createNewProfile = this.createNewProfile.bind(this);
-     this.handleCommand = this.handleCommand.bind(this);
-     this.launchProfile = this.launchProfile.bind(this);
-@@ -417,14 +416,6 @@ export class BrowserProfiles {
-     });
-   }
- 
--  copyProfile() {
--    const profile =
--      this.#subViewProfile ?? lazy.SelectableProfileService.currentProfile;
--    lazy.SelectableProfileService.maybeSetupDataStore().then(() => {
--      profile.copyProfile();
--    });
--  }
--
-   createNewProfile(source) {
-     lazy.SelectableProfileService.createNewProfile(true, null, source);
-   }
-@@ -527,11 +518,6 @@ export class BrowserProfiles {
-         );
-         break;
-       }
--      case "PanelUI-fxa-menu-create-profile-copy-button": {
--        gSync.emitFxaToolbarTelemetry("copy_primary_profile", aEvent.target);
--        this.copyProfile();
--        break;
--      }
-       case "PanelUI-fxa-menu-create-profile-manage-button": {
-         gSync.emitFxaToolbarTelemetry("manage_profiles", aEvent.target);
-         this.manageProfiles();
-@@ -567,11 +553,6 @@ export class BrowserProfiles {
-         this.manageProfiles();
-         break;
-       }
--      case "profiles-copy-profile-button": {
--        gSync.emitFxaToolbarTelemetry("copy_primary_profile", aEvent.target);
--        this.copyProfile();
--        break;
--      }
-       case "profiles-create-profile-button": {
-         gSync.emitFxaToolbarTelemetry(
-           "create_new_profile_cta_label",
-@@ -711,18 +692,6 @@ export class BrowserProfiles {
-       );
-     }
- 
--    let copyProfileButton = lazy.PanelMultiView.getViewNode(
--      document,
--      "profiles-copy-profile-button"
--    );
--
--    if (!copyProfileButton) {
--      copyProfileButton = document.createXULElement("toolbarbutton");
--      copyProfileButton.id = "profiles-copy-profile-button";
--      copyProfileButton.classList.add("subviewbutton");
--      copyProfileButton.setAttribute("data-l10n-id", "appmenu-copy-profile");
--    }
--
-     let manageProfilesButton = lazy.PanelMultiView.getViewNode(
-       document,
-       "profiles-manage-profiles-button"
-@@ -773,7 +742,6 @@ export class BrowserProfiles {
-       headerSeparator.hidden = true;
-       editThisProfileButton.hidden = false;
-       subview.appendChild(editThisProfileButton);
--      subview.appendChild(copyProfileButton);
- 
-       for (let item of subview.querySelectorAll(".profiles-subview-item")) {
-         item.remove();
-@@ -851,7 +819,6 @@ export class BrowserProfiles {
-       editThisProfileButton.hidden = true;
-       subview.insertBefore(editThisProfileButton, subviewBody);
-       subview.insertBefore(createProfileButton, subviewBody);
--      subview.insertBefore(copyProfileButton, subviewBody);
-       subview.insertBefore(manageProfilesButton, subviewBody);
-     }
-   }
-diff --git a/browser/components/profiles/ProfilesParent.sys.mjs b/browser/components/profiles/ProfilesParent.sys.mjs
-index 1cfab3fc1e..ca36e414ad 100644
---- a/browser/components/profiles/ProfilesParent.sys.mjs
-+++ b/browser/components/profiles/ProfilesParent.sys.mjs
-@@ -9,8 +9,6 @@ import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
  const lazy = {};
- 
  ChromeUtils.defineESModuleGetters(lazy, {
--  ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
--  BackupService: "moz-src:///browser/components/backup/BackupService.sys.mjs",
-   EveryWindow: "resource:///modules/EveryWindow.sys.mjs",
-   formAutofillStorage: "resource://autofill/FormAutofillStorage.sys.mjs",
-   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
-@@ -62,10 +60,6 @@ export class ProfilesParent extends JSWindowActorParent {
-           return null;
-         }
- 
--        // Since this profile will be deleted, let's make sure to update any prefs
--        // that depended on its existence
--        await lazy.BackupService.maybeRemoveFromEnabledListPref();
--
-         try {
-           await SelectableProfileService.deleteCurrentProfile();
- 
-@@ -98,7 +92,6 @@ export class ProfilesParent extends JSWindowActorParent {
-       }
-       case "Profiles:GetEditProfileContent": {
-         Glean.profilesExisting.displayed.record();
--        await lazy.BackupService.init().postRecoveryComplete;
-         return this.#getProfileContent();
-       }
-       case "Profiles:MoreThemes": {
-@@ -239,16 +232,6 @@ export class ProfilesParent extends JSWindowActorParent {
-           gBrowser.addTrustedTab("about:newtab");
-         }
-         gBrowser.removeTab(this.tab);
--        // Send a trigger to ASRouter on new profile creation
--        if (source === "about:newprofile") {
--          await lazy.ASRouter.waitForInitialized;
--          const browser = gBrowser.selectedBrowser;
--          await lazy.ASRouter.sendTriggerMessage({
--            browser,
--            id: "selectableProfileCreated",
--          });
--        }
--
-         break;
-       }
-     }
-diff --git a/browser/components/profiles/SelectableProfile.sys.mjs b/browser/components/profiles/SelectableProfile.sys.mjs
-index 9ecda4990e..b1f2577449 100644
---- a/browser/components/profiles/SelectableProfile.sys.mjs
-+++ b/browser/components/profiles/SelectableProfile.sys.mjs
-@@ -7,8 +7,6 @@ import { DownloadPaths } from "resource://gre/modules/DownloadPaths.sys.mjs";
- import { FileUtils } from "resource://gre/modules/FileUtils.sys.mjs";
- import { ProfilesDatastoreService } from "moz-src:///toolkit/profile/ProfilesDatastoreService.sys.mjs";
- import { SelectableProfileService } from "resource:///modules/profiles/SelectableProfileService.sys.mjs";
--import { BackupService } from "moz-src:///browser/components/backup/BackupService.sys.mjs";
--import { ArchiveEncryptionState } from "moz-src:///browser/components/backup/ArchiveEncryptionState.sys.mjs";
- 
- const lazy = {};
- 
-@@ -530,47 +528,6 @@ export class SelectableProfile {
-     return profileObj;
-   }
- 
--  async copyProfile() {
--    // This pref is used to control targeting for the backup welcome messaging.
--    // If this pref is set, the backup welcome messaging will not show.
--    // We set the pref here so the copied profile will inherit this pref and
--    // the copied profile will not show the backup welcome messaging.
--    Services.prefs.setBoolPref("browser.profiles.profile-copied", true);
--
--    const backupServiceInstance = new BackupService();
--
--    // We want to copy everything, which means telling the BackupService that
--    // encryption is enabled. We instantiate a new ArchiveEncryptionState with
--    // a randomized passphrase (passing nothing to initialize causes a random
--    // one to be generated). Since we don't actually encrypt or decrypt the
--    // backup (since we're just staging, and then recovering from staging),
--    // we can forget the generated passphrase.
--    let { instance: encState } = await ArchiveEncryptionState.initialize();
--    let result = await backupServiceInstance.createAndPopulateStagingFolder(
--      this.path,
--      encState
--    );
--
--    // Clear the pref now that the copied profile has inherited it.
--    Services.prefs.clearUserPref("browser.profiles.profile-copied");
--
--    if (result.error) {
--      throw result.error;
--    }
--
--    let copiedProfile =
--      await backupServiceInstance.recoverFromSnapshotFolderIntoSelectableProfile(
--        result.stagingPath,
--        true, // shouldLaunch
--        this // copiedProfile
--      );
--
--    copiedProfile.theme = this.theme;
--    await copiedProfile.setAvatar(this.avatar);
--
--    return copiedProfile;
--  }
--
-   // Desktop shortcut-related methods, currently Windows-only.
- 
-   /**
-diff --git a/browser/components/profiles/moz.build b/browser/components/profiles/moz.build
-index ed3faaf56e..298d109a3e 100644
---- a/browser/components/profiles/moz.build
-+++ b/browser/components/profiles/moz.build
-@@ -2,10 +2,6 @@
- # License, v. 2.0. If a copy of the MPL was not distributed with this
- # file, You can obtain one at http://mozilla.org/MPL/2.0/.
- 
--XPCSHELL_TESTS_MANIFESTS += ["tests/unit/xpcshell.toml"]
--BROWSER_CHROME_MANIFESTS += [
--    "tests/browser/browser.toml",
--]
- 
- JAR_MANIFESTS += ["jar.mn"]
- 
+-  SelectableProfileService:
+-    "resource:///modules/profiles/SelectableProfileService.sys.mjs",
+ });
+ ChromeUtils.defineLazyGetter(
+   lazy,
+@@ -95,7 +93,7 @@ export class PromptCollection {
+         title = this.stringBundles.dom.GetStringFromName(
+           "OnBeforeUnloadAboutNewProfileTitle"
+         );
+-        let defaultName = lazy.SelectableProfileService.currentProfile.name;
++        let defaultName = "";
+         message = this.stringBundles.dom.formatStringFromName(
+           "OnBeforeUnloadAboutNewProfileMessage",
+           [defaultName]
 diff --git a/browser/components/protections/moz.build b/browser/components/protections/moz.build
 index 0989e17e3e..3a4945e03a 100644
 --- a/browser/components/protections/moz.build
@@ -18329,6 +18372,27 @@ index 4142c42216..e0b3a2ad1f 100644
  
  with Files("**"):
      BUG_COMPONENT = ("Firefox", "Sharing")
+diff --git a/browser/components/shell/CustomIconManager.sys.mjs b/browser/components/shell/CustomIconManager.sys.mjs
+index 605bf063b2..d8a3f7a052 100644
+--- a/browser/components/shell/CustomIconManager.sys.mjs
++++ b/browser/components/shell/CustomIconManager.sys.mjs
+@@ -150,8 +150,6 @@ XPCOMUtils.defineLazyServiceGetters(lazy, {
+ });
+ 
+ ChromeUtils.defineESModuleGetters(lazy, {
+-  SelectableProfileService:
+-    "resource:///modules/profiles/SelectableProfileService.sys.mjs",
+ });
+ 
+ ChromeUtils.defineLazyGetter(lazy, "logConsole", function () {
+@@ -601,7 +599,6 @@ export const CustomIconManager = {
+       //
+       // SelectableProfileService.init() is idempotent, so this is a cheap journey
+       // through the microtask queue during the non-startup case.
+-      await lazy.SelectableProfileService.init();
+     }
+ 
+     if (!Services.prefs.getBoolPref(PREF_ENABLED, false)) {
 diff --git a/browser/components/shell/ShellService.sys.mjs b/browser/components/shell/ShellService.sys.mjs
 index 510550e8db..5f73da0cc4 100644
 --- a/browser/components/shell/ShellService.sys.mjs
@@ -18453,7 +18517,7 @@ index 2e8863a2cc..eb244b0eb9 100644
    TOOLBAR_GROUP_LIST: "toolbar_group_list",
    UNKNOWN: "unknown",
 diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-index 6deb3a24b4..4f538bd140 100644
+index 6deb3a24b4..4410c462db 100644
 --- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
 +++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
 @@ -10,13 +10,10 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
@@ -18479,7 +18543,16 @@ index 6deb3a24b4..4f538bd140 100644
    NewTabPagePreloading:
      "moz-src:///browser/components/tabbrowser/NewTabPagePreloading.sys.mjs",
    NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
-@@ -65,8 +60,6 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -47,8 +42,6 @@ const lazy = XPCOMUtils.declareLazy({
+     pref: "browser.tabs.remoteSVGIconDecoding",
+     default: false,
+   },
+-  SelectableProfileService:
+-    "resource:///modules/profiles/SelectableProfileService.sys.mjs",
+   SessionStore:
+     "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs",
+   ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
+@@ -65,8 +58,6 @@ const lazy = XPCOMUtils.declareLazy({
      default: true,
    },
    SitePermissions: "resource:///modules/SitePermissions.sys.mjs",
@@ -18488,7 +18561,7 @@ index 6deb3a24b4..4f538bd140 100644
    TabCrashHandler: "resource:///modules/ContentCrashHandlers.sys.mjs",
    TabGroupsToolbarButton:
      "moz-src:///browser/components/tabbrowser/TabGroupsToolbarButton.sys.mjs",
-@@ -94,10 +87,7 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -94,10 +85,7 @@ const lazy = XPCOMUtils.declareLazy({
  const FAVICON_DEFAULTS = {
    "about:newtab": "chrome://branding/content/icon32.png",
    "about:home": "chrome://branding/content/icon32.png",
@@ -18499,7 +18572,7 @@ index 6deb3a24b4..4f538bd140 100644
  };
  
  const {
-@@ -264,9 +254,6 @@ export class Tabbrowser {
+@@ -264,9 +252,6 @@ export class Tabbrowser {
      this.tabGroupMenu = /** @type {MozTabbrowserTabGroupMenu} */ (
        this.document.getElementById("tab-group-editor")
      );
@@ -18509,7 +18582,7 @@ index 6deb3a24b4..4f538bd140 100644
      this.tabbox = /** @type {MozTabbox} */ (
        this.document.getElementById("tabbrowser-tabbox")
      );
-@@ -356,8 +343,6 @@ export class Tabbrowser {
+@@ -356,8 +341,6 @@ export class Tabbrowser {
    /** @type {MozTabbrowserTabGroupMenu} */
    tabGroupMenu;
  
@@ -18518,7 +18591,7 @@ index 6deb3a24b4..4f538bd140 100644
  
    /** @type {MozTabbox} */
    tabbox;
-@@ -716,7 +701,6 @@ export class Tabbrowser {
+@@ -716,7 +699,6 @@ export class Tabbrowser {
    /**
     * @type {Array<{count: number, uris: string[], timestamp: number}>}
     */
@@ -18526,7 +18599,7 @@ index 6deb3a24b4..4f538bd140 100644
  
    /**
     * All tabs in this window, in tab strip order. Includes hidden tabs, tabs in
-@@ -1074,22 +1058,6 @@ export class Tabbrowser {
+@@ -1074,22 +1056,6 @@ export class Tabbrowser {
      browser.fixupAndLoadURIString =
        URILoadingWrapper.fixupAndLoadURIString.bind(URILoadingWrapper, browser);
  
@@ -18549,7 +18622,7 @@ index 6deb3a24b4..4f538bd140 100644
  
      let uniqueId = Tabbrowser.#generateUniquePanelID();
      let panel = this.getPanel(browser);
-@@ -1701,7 +1669,7 @@ export class Tabbrowser {
+@@ -1701,7 +1667,7 @@ export class Tabbrowser {
     *   unknown context.
     */
    pinTab(aTab, { metricsContext = this.TabMetrics.UNKNOWN_CONTEXT } = {}) {
@@ -18558,7 +18631,19 @@ index 6deb3a24b4..4f538bd140 100644
        return;
      }
  
-@@ -2677,7 +2645,6 @@ export class Tabbrowser {
+@@ -2416,10 +2382,7 @@ export class Tabbrowser {
+     let isTemporaryPrivateWindow =
+       docElement.getAttribute("privatebrowsingmode") == "temporary";
+ 
+-    let profileIdentifier =
+-      lazy.SelectableProfileService?.isEnabled &&
+-      lazy.SelectableProfileService.getCachedProfileCount() > 1 &&
+-      lazy.SelectableProfileService.currentProfile?.name.replace(/\0/g, "");
++    let profileIdentifier = false;
+     // Note that empty/falsy bits get filtered below.
+ 
+     let taskbarTabTitle = this.#determineTaskbarTabTitle(profileIdentifier);
+@@ -2677,7 +2640,6 @@ export class Tabbrowser {
        newTab.dispatchEvent(event);
  
        // Check if switched repeatedly between tabs in the last minute
@@ -18566,7 +18651,7 @@ index 6deb3a24b4..4f538bd140 100644
  
        this._tabAttrModified(oldTab, ["selected"]);
        this._tabAttrModified(newTab, ["selected"]);
-@@ -2737,58 +2704,6 @@ export class Tabbrowser {
+@@ -2737,58 +2699,6 @@ export class Tabbrowser {
     * @param {object} oldTab - The tab being switched away from.
     * @param {object} newTab - The tab being switched to.
     */
@@ -18625,7 +18710,7 @@ index 6deb3a24b4..4f538bd140 100644
    /**
     * Prepares focus for a tab switch, just before the switch shows the target
     * tab. Remembers whether the address bar and the previous tab's find bar had
-@@ -3992,10 +3907,7 @@ export class Tabbrowser {
+@@ -3992,10 +3902,7 @@ export class Tabbrowser {
        b.setAttribute("name", name);
      }
  
@@ -18637,7 +18722,7 @@ index 6deb3a24b4..4f538bd140 100644
        b.setAttribute("transparent", "true");
      }
  
-@@ -5830,7 +5742,7 @@ export class Tabbrowser {
+@@ -5830,7 +5737,7 @@ export class Tabbrowser {
        usingPreloadedContent,
      });
  
@@ -18646,7 +18731,7 @@ index 6deb3a24b4..4f538bd140 100644
      // instantaneously, to avoid flickering and improve perceived performance.
      this.setDefaultIcon(tab, uri);
  
-@@ -6526,8 +6438,6 @@ export class Tabbrowser {
+@@ -6526,8 +6433,6 @@ export class Tabbrowser {
              ) + 1;
          } else if (previousTab.visible) {
            elementIndex = previousTab.elementIndex + 1;
@@ -18655,7 +18740,7 @@ index 6deb3a24b4..4f538bd140 100644
          }
  
          if (lastRelatedTab) {
-@@ -6732,8 +6642,6 @@ export class Tabbrowser {
+@@ -6732,8 +6637,6 @@ export class Tabbrowser {
     * container, or as any selected tab when `aTab` is one of them. Pinned tabs,
     * closing tabs and tabs waiting for a restored page are left out, and so are
     * the selected tabs when `aTab` is one of them.
@@ -18664,7 +18749,7 @@ index 6deb3a24b4..4f538bd140 100644
     *
     * @param {MozTabbrowserTab} aTab
     * @returns {MozTabbrowserTab[]}
-@@ -6751,13 +6659,11 @@ export class Tabbrowser {
+@@ -6751,13 +6654,11 @@ export class Tabbrowser {
        return {
          uri,
          userContextId: tab.userContextId,
@@ -18678,7 +18763,7 @@ index 6deb3a24b4..4f538bd140 100644
          a.uri.equals(b.uri)
        );
      };
-@@ -6819,11 +6725,8 @@ export class Tabbrowser {
+@@ -6819,11 +6720,8 @@ export class Tabbrowser {
          // Safest to leave it be.
          continue;
        }
@@ -18691,7 +18776,7 @@ index 6deb3a24b4..4f538bd140 100644
          () => new Set()
        );
        let userContextId = tab.userContextId;
-@@ -7530,15 +7433,6 @@ export class Tabbrowser {
+@@ -7530,15 +7428,6 @@ export class Tabbrowser {
      let tabWidth =
        this.documentGlobal.windowUtils.getBoundsWithoutFlushing(aTab).width;
      let isLastTab = this.#isLastTabInWindow(aTab);
@@ -18707,7 +18792,7 @@ index 6deb3a24b4..4f538bd140 100644
      if (
        !this.#beginRemoveTab(aTab, {
          closeWindowFastpath: true,
-@@ -8262,26 +8156,10 @@ export class Tabbrowser {
+@@ -8262,26 +8151,10 @@ export class Tabbrowser {
          return;
        } else {
          allTabsUnloaded = true;
@@ -18738,7 +18823,7 @@ index 6deb3a24b4..4f538bd140 100644
        }
      }
      let memoryUsageBeforeUnload = await getTotalMemoryUsage();
-@@ -8346,10 +8224,6 @@ export class Tabbrowser {
+@@ -8346,10 +8219,6 @@ export class Tabbrowser {
      if (!aTab.selected) {
        return null;
      }
@@ -18749,7 +18834,7 @@ index 6deb3a24b4..4f538bd140 100644
      let excludeTabs = new Set(aExcludeTabs);
  
      // If this tab has a successor, it should be selectable, since
-@@ -8595,8 +8469,6 @@ export class Tabbrowser {
+@@ -8595,8 +8464,6 @@ export class Tabbrowser {
      }
  
      // Copy tab note-related properties of the tab.
@@ -18758,7 +18843,7 @@ index 6deb3a24b4..4f538bd140 100644
  
      let srcBrowserId = otherBrowser.browserId;
  
-@@ -8955,7 +8827,7 @@ export class Tabbrowser {
+@@ -8955,7 +8822,7 @@ export class Tabbrowser {
     * @param {MozTabbrowserTab} aTab
     */
    showTab(aTab) {
@@ -18767,7 +18852,7 @@ index 6deb3a24b4..4f538bd140 100644
        return;
      }
      aTab.removeAttribute("hidden");
-@@ -11115,10 +10987,6 @@ export class Tabbrowser {
+@@ -11115,10 +10982,6 @@ export class Tabbrowser {
          debugStringArray.push("[A]");
        }
  
@@ -18778,7 +18863,7 @@ index 6deb3a24b4..4f538bd140 100644
        if (debugStringArray.length) {
          labelArray.push(debugStringArray.join(" "));
        }
-@@ -12536,13 +12404,6 @@ class TabProgressListener {
+@@ -12536,13 +12399,6 @@ class TabProgressListener {
            this._browser.originalURI = aRequest.originalURI;
          }
  
@@ -18792,7 +18877,7 @@ index 6deb3a24b4..4f538bd140 100644
        }
  
        let userContextId = this._browser.getAttribute("usercontextid") || 0;
-@@ -12762,10 +12623,6 @@ let URILoadingWrapper = {
+@@ -12762,10 +12618,6 @@ let URILoadingWrapper = {
      { loadFlags, globalHistoryOptions }
    ) {
      if (globalHistoryOptions?.triggeringSponsoredURL) {
@@ -18803,7 +18888,7 @@ index 6deb3a24b4..4f538bd140 100644
        try {
          // Browser may access URL after fixing it up, then store the URL into DB.
          // To match with it, fix the link up explicitly.
-@@ -12782,8 +12639,6 @@ let URILoadingWrapper = {
+@@ -12782,8 +12634,6 @@ let URILoadingWrapper = {
            globalHistoryOptions.triggeringSource
          );
        } catch (e) {}
@@ -783871,7 +783956,7 @@ index 2e7a1843ed..41b54c3c48 100644
  FINAL_LIBRARY = "xul"
  
 diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
-index 52d3e20c67..18e9b1d286 100644
+index 52d3e20c67..f7cb97c0f9 100644
 --- a/toolkit/components/glean/metrics_index.py
 +++ b/toolkit/components/glean/metrics_index.py
 @@ -15,12 +15,6 @@
@@ -783914,7 +783999,7 @@ index 52d3e20c67..18e9b1d286 100644
      "toolkit/components/url-classifier/metrics.yaml",
      "toolkit/content/metrics.yaml",
      "toolkit/content/widgets/metrics.yaml",
-@@ -115,42 +104,26 @@ gecko_metrics = [
+@@ -115,42 +104,25 @@ gecko_metrics = [
  # Order is lexicographical, enforced by t/c/glean/tests/pytest/test_yaml_indices.py
  firefox_desktop_metrics = [
      "browser/actors/metrics.yaml",
@@ -783938,7 +784023,7 @@ index 52d3e20c67..18e9b1d286 100644
      "browser/components/places/metrics.yaml",
      "browser/components/preferences/metrics.yaml",
      "browser/components/privatebrowsing/metrics.yaml",
-     "browser/components/profiles/metrics.yaml",
+-    "browser/components/profiles/metrics.yaml",
      "browser/components/protections/metrics.yaml",
      "browser/components/referrals/metrics.yaml",
 -    "browser/components/screenshots/metrics.yaml",
@@ -783957,7 +784042,7 @@ index 52d3e20c67..18e9b1d286 100644
      "browser/modules/metrics.yaml",
      "dom/media/platforms/wmf/metrics.yaml",
      "services/fxaccounts/metrics.yaml",
-@@ -160,8 +133,6 @@ firefox_desktop_metrics = [
+@@ -160,8 +132,6 @@ firefox_desktop_metrics = [
      "toolkit/components/nimbus/metrics.yaml",
      "toolkit/components/pictureinpicture/metrics.yaml",
      "toolkit/components/places/metrics.yaml",
@@ -783966,17 +784051,18 @@ index 52d3e20c67..18e9b1d286 100644
      "toolkit/components/search/metrics.yaml",
      "toolkit/components/telemetry/metrics.yaml",
      "toolkit/modules/metrics.yaml",
-@@ -227,9 +198,6 @@ gecko_pings = [
+@@ -227,10 +197,6 @@ gecko_pings = [
  # Pings that are sent by Firefox Desktop.
  # Order is lexicographical, enforced by t/c/glean/tests/pytest/test_yaml_indices.py
  firefox_desktop_pings = [
 -    "browser/components/asrouter/pings.yaml",
 -    "browser/components/backup/pings.yaml",
 -    "browser/components/newtab/pings.yaml",
-     "browser/components/profiles/pings.yaml",
+-    "browser/components/profiles/pings.yaml",
      "browser/components/referrals/pings.yaml",
      "browser/components/search/pings.yaml",
-@@ -238,7 +206,6 @@ firefox_desktop_pings = [
+     "browser/components/urlbar/pings.yaml",
+@@ -238,7 +204,6 @@ firefox_desktop_pings = [
      "services/fxaccounts/pings.yaml",
      "services/sync/pings.yaml",
      "toolkit/components/nimbus/pings.yaml",
@@ -786714,6 +786800,19 @@ index 58d7351c6a..e6f29926fa 100644
 -    return true;
 -  },
  };
+diff --git a/toolkit/components/telemetry/core/Telemetry.cpp b/toolkit/components/telemetry/core/Telemetry.cpp
+index ab764887e3..4072ea9550 100644
+--- a/toolkit/components/telemetry/core/Telemetry.cpp
++++ b/toolkit/components/telemetry/core/Telemetry.cpp
+@@ -19,7 +19,7 @@
+ #include "js/GCAPI.h"
+ #include "mozilla/dom/ToJSValue.h"
+ #include "mozilla/dom/Promise.h"
+-#include "mozilla/glean/ProfilesMetrics.h"
++#include "mozilla/glean/ToolkitProfileMetrics.h"
+ #include "mozilla/glean/TelemetryMetrics.h"
+ #include "mozilla/Atomics.h"
+ #include "mozilla/BackgroundHangMonitor.h"
 diff --git a/toolkit/components/telemetry/moz.build b/toolkit/components/telemetry/moz.build
 index 9b6c1918db..699965812d 100644
 --- a/toolkit/components/telemetry/moz.build
@@ -788290,10 +788389,10 @@ index b6ed3c216a..206a84329c 100644
  
    /**
 diff --git a/toolkit/modules/ResetProfile.sys.mjs b/toolkit/modules/ResetProfile.sys.mjs
-index 33a2060ffb..10835f4af6 100644
+index 33a2060ffb..0310af3392 100644
 --- a/toolkit/modules/ResetProfile.sys.mjs
 +++ b/toolkit/modules/ResetProfile.sys.mjs
-@@ -6,23 +6,8 @@ import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
+@@ -6,43 +6,8 @@ import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
  
  const lazy = {};
  
@@ -788314,11 +788413,64 @@ index 33a2060ffb..10835f4af6 100644
 -  }
 -  return undefined;
 -});
+-
+-// Bug 1958916. Migrate profiles code to toolkit
+-ChromeUtils.defineLazyGetter(lazy, "SelectableProfileService", () => {
+-  // SelectableProfileService is currently only available in browser builds.
+-  // Bug 1958916: Migratre browser/profiles code to toolkit
+-  if (AppConstants.MOZ_BUILD_APP != "browser") {
+-    return undefined;
+-  }
+-
+-  try {
+-    let { SelectableProfileService } = ChromeUtils.importESModule(
+-      // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
+-      "resource:///modules/profiles/SelectableProfileService.sys.mjs"
+-    );
+-    return SelectableProfileService;
+-  } catch (e) {
+-    console.error(`Unable to load SelectableProfileService.sys.mjs: ${e}`);
+-  }
+-  return undefined;
+-});
 +// Canfa has no migration support.
 +ChromeUtils.defineLazyGetter(lazy, "MigrationUtils", () => undefined);
  
- // Bug 1958916. Migrate profiles code to toolkit
- ChromeUtils.defineLazyGetter(lazy, "SelectableProfileService", () => {
+ const MOZ_APP_NAME = AppConstants.MOZ_APP_NAME;
+ 
+@@ -66,10 +31,6 @@ export var ResetProfile = {
+     }
+ 
+     // We also need to be using a profile the profile manager knows about.
+-    if (lazy.SelectableProfileService?.currentProfile) {
+-      return true;
+-    }
+-
+     let profileService = Cc[
+       "@mozilla.org/toolkit/profile-service;1"
+     ].getService(Ci.nsIToolkitProfileService);
+@@ -137,20 +98,6 @@ export var ResetProfile = {
+       );
+     }
+ 
+-    if (lazy.SelectableProfileService?.currentProfile) {
+-      Services.env.set(
+-        "SELECTABLE_PROFILE_RESET_PATH",
+-        lazy.SelectableProfileService?.currentProfile.path
+-      );
+-      Services.env.set(
+-        "SELECTABLE_PROFILE_RESET_STORE_ID",
+-        lazy.SelectableProfileService?.storeID
+-      );
+-      lazy.SelectableProfileService.setDefaultProfileForGroup().then(() =>
+-        doRestart()
+-      );
+-    } else {
+-      doRestart();
+-    }
++    doRestart();
+   },
+ };
 diff --git a/toolkit/modules/cld2/LICENSE b/toolkit/modules/cld2/LICENSE
 new file mode 100644
 index 0000000000..f0d84a3b99
@@ -901900,7 +902052,7 @@ index 8f7ef3be78..69d7b6459b 100644
  /**
   * Gets the path to the shared profiles database for a storeID.
 diff --git a/toolkit/profile/metrics.yaml b/toolkit/profile/metrics.yaml
-index f9ed983ac1..67da7a1eff 100644
+index f9ed983ac1..55d1227b8c 100644
 --- a/toolkit/profile/metrics.yaml
 +++ b/toolkit/profile/metrics.yaml
 @@ -332,8 +332,6 @@ profiles:
@@ -901912,6 +902064,29 @@ index f9ed983ac1..67da7a1eff 100644
          backgroundtasks
            A profile created for a background task
          unknown
+@@ -473,3 +471,22 @@ profiles:
+     expires: never
+     send_in_pings:
+       - new-profile
++
++profile.lock:
++  failed_lock_count:
++    type: quantity
++    unit: lock attempts
++    description: |
++      The number of failed profile lock attempts that occurred prior to
++      successfully locking the profile and starting the app.
++      Previously collected in the "main" ping's `simpleMeasurements`.
++    bugs:
++      - https://bugzilla.mozilla.org/show_bug.cgi?id=1972836
++    data_reviews:
++      - https://bugzilla.mozilla.org/show_bug.cgi?id=1972836
++    expires: never
++    data_sensitivity:
++      - interaction
++    notification_emails:
++      - dtownsend@mozilla.com
++      - jhirsch@mozilla.com
 diff --git a/toolkit/profile/moz.build b/toolkit/profile/moz.build
 index db7baf6c97..70f0bc22e3 100644
 --- a/toolkit/profile/moz.build

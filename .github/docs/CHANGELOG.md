@@ -182,3 +182,7 @@ Every change is recorded here.
 - Extension buttons are never placed in the toolbar: they sit in the (hidden) extensions area and are reached through the context menu's Extensions cascade. The unified-extensions button is hidden.
 - Removed about:protections page and the theme picker actor.
 - Notification doorhangers and panel popups open in the bottom right corner of the page.
+- Removed selectable profiles (UI, service, actors, about:profilemanager); the profile lock metric moved to toolkit/profile.
+- Extension menu items (contextMenus API) now appear inside the "Extensions" cascade, not at the top level of the context menu.
+- Extension widgets are kept out of toolbars even when a saved layout places them there.
+- Hovering a link no longer brings back a hidden pill.

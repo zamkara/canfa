@@ -52,7 +52,7 @@ browser/components/places/tests
 browser/components/preferences/tests
 browser/components/preferences/widgets/browser-language-restart-message
 browser/components/privatebrowsing/test
-browser/components/profiles/tests
+browser/components/profiles
 browser/components/protections/content
 browser/components/protections/test
 browser/components/protocolhandler/test
