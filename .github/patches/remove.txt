@@ -476,7 +476,13 @@ security/manager/ssl/tests/unit/test_signed_apps/app
 security/manager/ssl/tests/unit/test_signed_apps/app_cose_tampered
 security/manager/ssl/tests/unit/test_trust_anchors
 security/manager/ssl/tests/unit/tlsserver
-security/nss/gtests/google_test/gtest/docs
+security/nss/automation
+security/nss/doc
+security/nss/fuzz
+security/nss/gtests
+security/nss/pkg
+security/nss/taskcluster
+security/nss/tests
 security/rlbox/docs
 security/sandbox/common/test
 security/sandbox/linux/gtest
@@ -1342,6 +1348,7 @@ security/manager/ssl/tests/unit/test_x509.js
 security/manager/ssl/tests/unit/xpcshell-smartcards-plain.toml
 security/manager/ssl/tests/unit/xpcshell-smartcards-remote.toml
 security/manager/ssl/tests/unit/xpcshell.toml
+security/nss/review-context.toml
 services/settings/dumps/main/ai-window-prompts.json
 services/settings/dumps/main/translations-models.json
 services/settings/dumps/main/translations-wasm.json

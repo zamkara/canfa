@@ -186,3 +186,5 @@ Every change is recorded here.
 - Extension menu items (contextMenus API) now appear inside the "Extensions" cascade, not at the top level of the context menu.
 - Extension widgets are kept out of toolbars even when a saved layout places them there.
 - Hovering a link no longer brings back a hidden pill.
+- Links that ask for a new tab or window (target=_blank) open in the current page, so back/forward keep working (there are no visible tabs).
+- Removed NSS tests, gtests, fuzzers, docs and CI scripts (about 160 MB of sources); the patch file no longer carries a stray 35 MB archive.
