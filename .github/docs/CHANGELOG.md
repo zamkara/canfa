@@ -172,3 +172,7 @@ Every change is recorded here.
 - Build options: `--enable-strip` (libxul.so 297 MB -> about 219 MB installed), `--disable-crashreporter`, `--disable-updater`. Verified to configure; full build being verified.
 - Export: themes removal, testing/ trim, geckodriver removal, strip/no crashreporter/no updater; full local build passes (exit 0).
 - Removed search-detection and crash reporter code (breakpad client, crash helper, client app, Rust crates); full build passes.
+- Removed docs/, tools/lint, third_party/node, zucchini, update-verify, 7zstub (source files under docs/ dirs kept).
+- Address bar is now an overlay above the page (no layout shift when it hides).
+- Scroll state ignores subframes and small movements; the pill returns only after a 60 px scroll up or at the top.
+- Context menu: fixed initialization error that left every item visible.
