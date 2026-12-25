@@ -11874,6 +11874,39 @@ index be4c593d17..6bbf45bcb3 100644
          });
          w.gCustomizeMode.enter(aEntryPoint);
        };
+diff --git a/browser/components/customizableui/PanelMultiView.sys.mjs b/browser/components/customizableui/PanelMultiView.sys.mjs
+index a3c4c73e85..71d96f0b97 100644
+--- a/browser/components/customizableui/PanelMultiView.sys.mjs
++++ b/browser/components/customizableui/PanelMultiView.sys.mjs
+@@ -397,7 +397,12 @@ export var PanelMultiView = class extends AssociatedToNode {
+     if (panelMultiViewNode) {
+       return this.forNode(panelMultiViewNode).openPopup(...args);
+     }
+-    panelNode.openPopup(...args);
++    let corner = panelNode.ownerGlobal.gBrowser?.selectedBrowser;
++    if (corner) {
++      panelNode.openPopup(corner, "bottomright bottomright", -12, -12);
++    } else {
++      panelNode.openPopup(...args);
++    }
+     return true;
+   }
+ 
+@@ -713,7 +718,13 @@ export var PanelMultiView = class extends AssociatedToNode {
+       // "popuphidden" event even if canCancel was set to false.
+       try {
+         canCancel = false;
+-        this.#panel.openPopup(anchor, options, ...args);
++        // Canfa: panels sit in the bottom right corner of the page.
++        let corner = this.#panel.ownerGlobal.gBrowser?.selectedBrowser;
++        if (corner) {
++          this.#panel.openPopup(corner, "bottomright bottomright", -12, -12);
++        } else {
++          this.#panel.openPopup(anchor, options, ...args);
++        }
+         if (cancelCallback == this._openPopupCancelCallback) {
+           // If still current, let go of the cancel callback since it will
+           // capture the entire scope and tie it to the main window.
 diff --git a/browser/components/customizableui/ToolbarContextMenu.sys.mjs b/browser/components/customizableui/ToolbarContextMenu.sys.mjs
 index b4c1a2380e..f9f89d2e85 100644
 --- a/browser/components/customizableui/ToolbarContextMenu.sys.mjs
@@ -788126,7 +788159,7 @@ index 5c75f3840e..69329d4360 100644
  
  function _getContentProperties(doc, hasTheme, data) {
 diff --git a/toolkit/modules/PopupNotifications.sys.mjs b/toolkit/modules/PopupNotifications.sys.mjs
-index 38490ae2ab..6a82cda2f4 100644
+index 38490ae2ab..71eecaaa04 100644
 --- a/toolkit/modules/PopupNotifications.sys.mjs
 +++ b/toolkit/modules/PopupNotifications.sys.mjs
 @@ -67,22 +67,6 @@ function getNotificationFromElement(aElement) {
@@ -788170,7 +788203,25 @@ index 38490ae2ab..6a82cda2f4 100644
      // Use a default anchor icon if it's available
      if (!anchorElement) {
        anchorElement =
-@@ -1664,10 +1637,6 @@ PopupNotifications.prototype = {
+@@ -1463,14 +1436,9 @@ PopupNotifications.prototype = {
+       this._popupshownListenerTarget = target;
+       target.addEventListener("popupshown", this._popupshownListener, true);
+ 
+-      let popupOptions = notificationsToShow.findLast(
+-        n => n.options?.popupOptions
+-      )?.options?.popupOptions;
+-      if (popupOptions) {
+-        this.panel.openPopup(anchorElement, popupOptions);
+-      } else {
+-        this.panel.openPopup(anchorElement, "bottomleft topleft", 0, 0);
+-      }
++      // Canfa: every notification panel sits in the bottom right corner of the page.
++      let corner = this.window.gBrowser?.selectedBrowser ?? anchorElement;
++      this.panel.openPopup(corner, "bottomright bottomright", -12, -12);
+     });
+   },
+ 
+@@ -1664,10 +1632,6 @@ PopupNotifications.prototype = {
      },
  
    _isActiveBrowser(browser) {

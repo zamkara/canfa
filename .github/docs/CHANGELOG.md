@@ -181,3 +181,4 @@ Every change is recorded here.
 - Pill reveals on scroll (up, top of page), Ctrl+L or focus only; the hover zone is gone.
 - Extension buttons are never placed in the toolbar: they sit in the (hidden) extensions area and are reached through the context menu's Extensions cascade. The unified-extensions button is hidden.
 - Removed about:protections page and the theme picker actor.
+- Notification doorhangers and panel popups open in the bottom right corner of the page.
